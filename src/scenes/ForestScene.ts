@@ -16,6 +16,7 @@ import { Rustling, type Spot } from "../world/rustle";
 import { healAll } from "../rules/wild";
 import { inkCover } from "../ui/inkWipe";
 import { RustleView } from "./rustleView";
+import { BookUi } from "../ui/book";
 import type { WildEnd, WildStart } from "./WildScene";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
@@ -147,6 +148,7 @@ export class ForestScene extends Phaser.Scene {
   private swayClock = 0;
   private rustling!: Rustling;
   private rview!: RustleView;
+  private book?: BookUi;
 
   constructor() {
     super("forest");
@@ -281,6 +283,10 @@ export class ForestScene extends Phaser.Scene {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     if (e.code === "ShiftLeft" || e.code === "ShiftRight") this.run = true;
+    if (this.book) {
+      if (!e.repeat) this.book.key(e.code);
+      return;
+    }
     if (this.say.open) {
       if (!e.repeat && ["Enter", "Space", "KeyE", "NumpadEnter"].includes(e.code)) this.say.next();
       return;
@@ -311,6 +317,17 @@ export class ForestScene extends Phaser.Scene {
         return;
       case "Escape":
         if (!this.busy) void this.pauseMenu();
+        return;
+      case "KeyB":
+        if (!this.busy && !this.you.moving) {
+          this.busy = true;
+          this.held = [];
+          playSfx("pick");
+          this.book = new BookUi(this.ui, this.save, () => {
+            this.book = undefined;
+            this.busy = false;
+          });
+        }
         return;
     }
   }

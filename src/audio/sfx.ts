@@ -72,7 +72,8 @@ export type Sfx =
   | "whoosh" | "swish" | "hit" | "thud" | "crit" | "ember" | "fireball" | "puff" | "shout" | "bite" | "leaves"
   | "crouch" | "glare" | "boing" | "splash" | "snore" | "dream" | "roar" | "sparkle" | "wave" | "faint" | "heal"
   | "levelUp" | "learn" | "move" | "pick" | "back" | "hop" | "step" | "whistle" | "readRight" | "spring" | "burnTick"
-  | "drop" | "blip" | "win" | "rustle" | "bell" | "burst" | "brush" | "run";
+  | "drop" | "blip" | "win" | "rustle" | "bell" | "burst" | "brush" | "run"
+  | "paper" | "drum" | "breath" | "inkRun" | "drawn";
 
 /** `pan` −1 (left) to 1 (right) and `gain` 0–1 place a sound in the world: the grass to your left, far away. */
 export function playSfx(name: Sfx, power = 0.5, { pan = 0, gain = 1 }: { pan?: number; gain?: number } = {}): void {
@@ -244,6 +245,26 @@ export function renderSfx(name: Sfx, c: BaseAudioContext, bus: AudioNode, power 
     case "brush": // a stroke of ink across the screen
       burst(c, bus, t, 0.3, 0.32, 600, 3200, "bandpass", 0.06, 1.8);
       burst(c, bus, t + 0.05, 0.12, 0.3, 7000, 2500, "highpass", 0.04);
+      break;
+    case "paper": // a paper charm sliding along the ground
+      burst(c, bus, t, 0.16, 0.42, 2500, 5200, "bandpass", 0.12, 0.7);
+      burst(c, bus, t + 0.38, 0.1, 0.06, 4000, 1500, "lowpass");
+      break;
+    case "drum": // one syllable: a deep, soft drum (a 북), lower and heavier with power
+      tone(c, bus, "sine", 110 - p * 30, 52, t, 0.75, 0.5 + p * 0.3, 0.004);
+      tone(c, bus, "triangle", 220 - p * 50, 90, t, 0.18, 0.12);
+      burst(c, bus, t, 0.22, 0.06, 1800, 300, "lowpass");
+      break;
+    case "breath": // a slow breath out, between syllables
+      burst(c, bus, t, 0.07, 0.55, 700, 1400, "bandpass", 0.25, 0.6);
+      break;
+    case "inkRun": // it breaks free: the ink runs
+      burst(c, bus, t, 0.25, 0.5, 1200, 180, "lowpass", 0.01);
+      wobble(c, bus, "sine", 520, 180, 7, 25, t, 0.1, 0.6, 0.01);
+      break;
+    case "drawn": // caught: it becomes a drawing of itself
+      burst(c, bus, t, 0.2, 0.25, 4000, 9000, "highpass", 0.02);
+      [587.33, 880, 1174.66].forEach((f, i) => tone(c, bus, "sine", f, f, t + 0.12 + i * 0.11, 0.16, 0.9));
       break;
     case "run": // scampering away
       for (let i = 0; i < 5; i++) tone(c, bus, "triangle", 500 + i * 60, 260, t + i * 0.06, 0.08, 0.05);

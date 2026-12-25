@@ -1,7 +1,6 @@
 # Session log
 
-**Now:** plan 02, step 4 is done: rustling spots and wild fights. Next: step 5, the catch and the book, then stop
-and show Rob.
+**Now:** plan 02, step 5 is done (the catch and the book). Stopped to show Rob, as asked. Steps 6–8 wait for his go.
 
 **For Rob:** the balance row "wins in a row on one bowl of soup" doesn't land. Using the plan's rules as written, my
 kitten-alone runs by the inn go 55 / 60 / 60 (the cap) against the plan's 13 / 10 / 6: with XP on, the kitten
@@ -19,6 +18,20 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02, step 5: the catch and the book.** `scenes/catchFx.ts`. Charm (2): the line, then the paper (a generated
+  yellow 부적 with a cinnabar border) slides along the ground to lie between the two spirits. The world goes quiet: a
+  dark veil, the front grass and your spirit dim, the name plate goes. The name is spoken (voice `clue`, browser voice
+  until it is cast) and you pick it from the three `spellings` (1–3, R hears it again); right: it turns to look, wrong:
+  it tilts its head, nothing more. The panel hides; the name writes itself on the paper one syllable at a time, each
+  with a drum beat (heavier as it goes), a small thump of the ground, a lean closer, a breath; a held breath before
+  the last. Caught: it steps onto the paper, flashes, becomes a drawing of itself (its frame turned into ink lines on a
+  paper cut-out, `inkTexture`), holds a second, settles into the paper 2×, 1×, and the paper slides back to you.
+  Breaks free (more often late than early): it springs back, the ink runs (blur and drip), "so close!" when it was on
+  the last syllable; the charm is spent and the spirit takes its turn (`round` with a null move). The odds are
+  `catchChance` from the plan. A catch pays XP like a win, joins the team or a jar, and its first catch opens its page
+  (`ui/book.ts`): picture at 2×, name, sound word, the page line, how often it's seen, the 별난 line, read aloud in the
+  `book` voice (not cast: browser voice). B in the forest opens the whole book (← →, R, B). The kitten sniffs the
+  newcomer. Frames: `docs/reference/catch-sequence.png`. Dev: `game.scene.getScene('wild').forceCatch = true/false`.
 - **Plan 02, step 4: rustling and wild fights.** No new PRs before it. `src/world/rustle.ts` (tested): coming within 4
   tiles of a patch's grass wakes one spot (two, 40% of the time) on your screen, at least 2 tiles from you; it waits
   until you step on it or walk 16 tiles away; after a fight the patch rests 8 steps. `rustleView.ts` shows it: the grass

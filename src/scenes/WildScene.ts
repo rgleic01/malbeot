@@ -6,7 +6,9 @@ import { clock } from "../clock";
 import { script, spirits, type Line } from "../rules/content";
 import type { BattleEvent } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
-import { firstAble, healAfterWin, maxHp, memberFighter, shareXp, wildFighter, type Member, type Rustler } from "../rules/wild";
+import { addCaught, caught, firstAble, healAfterWin, maxHp, memberFighter, shareXp, tryCatch, wildFighter, type Member, type Rustler } from "../rules/wild";
+import { showPage } from "../ui/book";
+import { playCatch } from "./catchFx";
 import { writeSlot, type SaveData } from "../state/save";
 import { Hud, type MoveSlot } from "../ui/hud";
 import { inkReveal } from "../ui/inkWipe";
@@ -41,6 +43,8 @@ export class WildScene extends Phaser.Scene {
   private pv!: FighterView;
   private rv!: FighterView;
   private cursor = 0;
+  /** Dev: every catch works (true) or fails (false). */
+  forceCatch?: boolean;
 
   constructor() {
     super("wild");
@@ -126,8 +130,6 @@ export class WildScene extends Phaser.Scene {
     playSfx("drop");
     this.fx.dust(this.rv.home.x, this.rv.home.y, -1, 8);
     this.fx.dust(this.rv.home.x, this.rv.home.y, 1, 8);
-    this.rv.setChunkyScale(1.15, 0.85);
-    void clock.wait(110).then(() => this.rv.setChunkyScale(1, 1));
     await reveal;
     this.hud.showPlate(true);
     const entry = (save.book[who.id] ??= { seen: 0, caught: 0 });
@@ -148,6 +150,23 @@ export class WildScene extends Phaser.Scene {
         const choice = await this.director.choose(b, false, true);
         if (!choice) continue;
         events = b.resolve(choice.move, undefined, Math.random).events;
+      } else if (action === "charm") {
+        if (save.charms <= 0) {
+          playSfx("back");
+          await this.message(forestScript.catch.none as Line, undefined, 900);
+          continue;
+        }
+        save.charms -= 1;
+        const share = b.rival.hp / b.rival.max;
+        const caught = await playCatch({
+          scene: this, stage: this.stage, fx: this.fx, hud: this.hud, director: this.director, ui: this.ui,
+          pv: this.pv, rv: this.rv, id: who.id, rare: who.rare, rng: Math.random,
+          setKeys: (h) => (this.keyHandler = h),
+          decide: (right) => (this.forceCatch ?? tryCatch(who.id, share, right, Math.random)),
+        });
+        if (caught) return this.caught(b, fought, active);
+        // A failed charm is spent, and the spirit takes its turn.
+        events = b.resolve(null, undefined, Math.random).events;
       } else {
         continue;
       }
@@ -183,7 +202,7 @@ export class WildScene extends Phaser.Scene {
     };
     const slots: MoveSlot[] = ACTIONS.map((a) => ({
       id: a, line: B[a], hint: hints[a],
-      state: (a === "charm") || (a === "swap" && !canSwap) ? "off" : "ok",
+      state: a === "swap" && !canSwap ? "off" : "ok",
     }));
     this.hud.showMoves(slots, this.cursor);
     return new Promise((resolve) => {
@@ -221,10 +240,38 @@ export class WildScene extends Phaser.Scene {
 
   // ── endings ──────────────────────────────────────────────────────────────
 
-  private async won(b: Battle, fought: Set<number>, active: number): Promise<void> {
-    const { who, save } = this.start;
+  private async won(_b: Battle, fought: Set<number>, active: number): Promise<void> {
     playSfx("win");
     await clock.wait(300);
+    await this.reward(fought, active);
+    return this.leave("won");
+  }
+
+  /** Caught: it pays the same as a win; it joins the team (or a jar), gets its page, and your kitten has a sniff. */
+  private async caught(b: Battle, fought: Set<number>, active: number): Promise<void> {
+    const { who, save } = this.start;
+    const m = caught(who, b.rival);
+    await this.reward(fought, active, false);
+    const where = addCaught(this.team, save.jars, m);
+    const entry = (save.book[who.id] ??= { seen: 1, caught: 0 });
+    const first = entry.caught === 0;
+    entry.caught += 1;
+    if (who.rare) entry.rare = true;
+    if (where === "jar") await this.message(forestScript.team.toJars, { B: spirits[who.id].ko }, 900);
+    if (first) {
+      playSfx("learn");
+      await this.message(forestScript.catch.newPage as Line, undefined, 400);
+      await showPage(this.ui, save, who.id, (h) => (this.keyHandler = h));
+    }
+    if (save.team.some((t) => t.id === save.kitten && t.hp > 0)) {
+      await this.message(forestScript.kitten.sniff, { A: spirits[save.kitten].ko, B: spirits[who.id].ko }, 900);
+    }
+    return this.leave("caught");
+  }
+
+  /** XP for everyone (and levels), 20% health back for those who fought, the kitten struts if it was out. */
+  private async reward(fought: Set<number>, active: number, strut = true): Promise<void> {
+    const { who, save } = this.start;
     const before = this.team.map((m) => m.level);
     const xpBefore = this.team.map((m) => m.xp);
     shareXp(this.team, fought, who.level, save.chain);
@@ -244,9 +291,8 @@ export class WildScene extends Phaser.Scene {
     await this.message(B.breath, undefined, 500);
     if (this.team[active].id === save.kitten) {
       void this.fx.tween(this.pv.sprite, { y: this.pv.home.y - art(10) }, 120, "Quad.Out", { yoyo: true, repeat: 1 });
-      await this.message(forestScript.kitten.strut, { A: spirits[save.kitten].ko }, 700);
+      if (strut) await this.message(forestScript.kitten.strut, { A: spirits[save.kitten].ko }, 700);
     }
-    return this.leave("won");
   }
 
   private async allOut(): Promise<void> {
