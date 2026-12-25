@@ -5,15 +5,18 @@
  */
 
 const MUTE_KEY = "malbeot-muted";
+/** ?mute in the address: no effects and no voice for this visit (for testing). M can't undo it, and it isn't saved. */
+export const FORCED_MUTE = new URLSearchParams(location.search).has("mute");
 
 class SoundDirector {
   private context?: AudioContext;
   private master?: GainNode;
   private bus?: GainNode;
-  private muted = localStorage.getItem(MUTE_KEY) === "1";
+  private muted = FORCED_MUTE || localStorage.getItem(MUTE_KEY) === "1";
   private speaking = new Set<symbol>();
 
   unlock(): void {
+    if (FORCED_MUTE) return; // No audio context at all.
     if (!this.context) {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) return;
@@ -44,8 +47,9 @@ class SoundDirector {
   }
 
   setMuted(muted: boolean): void {
+    if (FORCED_MUTE) muted = true;
     this.muted = muted;
-    localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+    if (!FORCED_MUTE) localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
     if (this.master && this.context) this.master.gain.setTargetAtTime(muted ? 0 : 1, this.context.currentTime, 0.02);
     if (muted) window.speechSynthesis?.cancel();
   }

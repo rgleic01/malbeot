@@ -129,6 +129,7 @@ export async function speak(text: string, { rate = 0.95, voice, pitch = 1 }: Spe
   const token = sound.speechStart();
   try {
     const url = await recordingFor(text, voice);
+    if (sound.isMuted()) return; // Muted while the line was being looked up.
     if (url) {
       try {
         await playAudioFile(url, rate);
@@ -137,6 +138,7 @@ export async function speak(text: string, { rate = 0.95, voice, pitch = 1 }: Spe
         // A listed file can still fail to load; use browser speech instead.
       }
     }
+    if (sound.isMuted()) return;
     await speakWithSynthesis(text, rate, pitch);
   } finally {
     sound.speechEnd(token);

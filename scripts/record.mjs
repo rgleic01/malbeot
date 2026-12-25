@@ -7,7 +7,7 @@ mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on("pageerror", (e) => console.log("pageerror:", e.message));
-await page.goto(url);
+await page.goto(withMute(url));
 const cdp = await page.context().newCDPSession(page);
 let n = 0;
 cdp.on("Page.screencastFrame", async (f) => {
@@ -27,3 +27,10 @@ await page.waitForTimeout(Math.max(0, Number(seconds) * 1000 - (Date.now() - t0)
 await cdp.send("Page.stopScreencast");
 await browser.close();
 console.log(`${n} frames in ${seconds}s`);
+
+/** Every test run is silent: ?mute stops the effects and the voice (headless Chrome can still use the Mac's voices). */
+function withMute(u) {
+  const x = new URL(u);
+  x.searchParams.set("mute", "");
+  return x.toString();
+}

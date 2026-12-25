@@ -2,16 +2,32 @@
 //   node scripts/shot.mjs <url> <out.png> [script.json]
 // script.json: a list of steps: {"wait": ms} | {"key": "Enter"} | {"down": "Space"} | {"up": "Space"}
 //   | {"shot": "file.png"} | {"click": [x, y]} | {"eval": "js"}. Without a script it waits 2 s and shoots.
+// --fake-voice: pretends the browser has a ko-KR voice (each line "plays" for 0.9 s), since headless Chrome has none.
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 
-const [url, out, steps] = process.argv.slice(2);
+const fakeVoice = process.argv.includes("--fake-voice");
+const [url, out, steps] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const logs = [];
 page.on("console", (m) => logs.push(`${m.type()}: ${m.text()}`));
 page.on("pageerror", (e) => logs.push(`pageerror: ${e.message}`));
-await page.goto(url);
+if (fakeVoice) {
+  await page.addInitScript(() => {
+    const voice = { name: "Fake Yuna", lang: "ko-KR", default: false, localService: true, voiceURI: "fake" };
+    const synth = {
+      getVoices: () => [voice], speaking: false, pending: false, paused: false,
+      speak(u) { window.__spoken = [...(window.__spoken ?? []), u.text]; setTimeout(() => u.onend?.(), 900); },
+      cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {},
+    };
+    Object.defineProperty(window, "speechSynthesis", { value: synth });
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real { constructor(...a) { super(...a); window.__contexts = (window.__contexts ?? 0) + 1; } };
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  });
+}
+await page.goto(withMute(url));
 const plan = steps ? JSON.parse(readFileSync(steps, "utf8")) : [{ wait: 2000 }, { shot: out }];
 for (const s of plan) {
   if (s.wait) await page.waitForTimeout(s.wait);
@@ -24,3 +40,10 @@ for (const s of plan) {
 }
 for (const l of logs) if (!l.startsWith("debug")) console.log(l);
 await browser.close();
+
+/** Every test run is silent: ?mute stops the effects and the voice (headless Chrome can still use the Mac's voices). */
+function withMute(u) {
+  const x = new URL(u);
+  x.searchParams.set("mute", "");
+  return x.toString();
+}

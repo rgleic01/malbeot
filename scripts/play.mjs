@@ -9,13 +9,15 @@ const browser = await chromium.launch({ executablePath: "/Applications/Google Ch
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on("pageerror", (e) => console.log("pageerror:", e.message));
 page.on("console", (m) => ((m.type() === "error" && !m.text().includes("404")) || m.text().startsWith("turn")) && console.log(m.text()));
-await page.goto(url);
+await page.goto(withMute(url));
 await page.waitForTimeout(1200);
 const list = keys.split(",");
 const t0 = Date.now();
 let n = 0, k = 0, lastShot = 0;
 while (Date.now() - t0 < Number(seconds) * 1000) {
-  await page.keyboard.press(list[k++ % list.length]);
+  const key = list[k++ % list.length];
+  if (key === "HoldSpace") { await page.keyboard.down("Space"); await page.waitForTimeout(800); await page.keyboard.up("Space"); }
+  else await page.keyboard.press(key);
   await page.waitForTimeout(900);
   if (Date.now() - lastShot > Number(every)) {
     lastShot = Date.now();
@@ -24,3 +26,10 @@ while (Date.now() - t0 < Number(seconds) * 1000) {
 }
 await browser.close();
 console.log(`${n} shots`);
+
+/** Every test run is silent: ?mute stops the effects and the voice (headless Chrome can still use the Mac's voices). */
+function withMute(u) {
+  const x = new URL(u);
+  x.searchParams.set("mute", "");
+  return x.toString();
+}

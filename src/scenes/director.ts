@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { playSfx } from "../audio/sfx";
+import { sound } from "../audio/sound";
 import { hasKoreanVoice, speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { moves, script, spirits, type Line, type Stance } from "../rules/content";
@@ -64,6 +65,8 @@ export class Director {
   }
 
   async checkVoice(): Promise<boolean> {
+    // Muted: no voice, so the words show at once (and no "no voice" notice).
+    if (sound.isMuted()) return false;
     this.voiceOk ??= await hasKoreanVoice();
     if (!this.voiceOk) this.noVoice();
     return this.voiceOk;

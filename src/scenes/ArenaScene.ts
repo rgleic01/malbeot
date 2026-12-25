@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { playSfx } from "../audio/sfx";
-import { sound } from "../audio/sound";
+import { FORCED_MUTE, sound } from "../audio/sound";
 import { stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { KITTENS, moves, script, spirits } from "../rules/content";
@@ -101,6 +101,10 @@ export class ArenaScene extends Phaser.Scene {
         return;
       }
       case "KeyM": {
+        if (FORCED_MUTE) {
+          notice(this.ui, "Muted by ?mute in the address", 1500);
+          return;
+        }
         sound.setMuted(!sound.isMuted());
         if (sound.isMuted()) stopSpeaking();
         notice(this.ui, sound.isMuted() ? "Sound off" : "Sound on", 1200);
