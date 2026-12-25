@@ -1,6 +1,6 @@
 # Battle rules (prototype)
 
-These numbers come from about 30,000 simulated duels (`node tools/duel.mjs`). `content/battle/golden.json` has worked
+These numbers come from about 30,000 simulated duels (`npm run balance`). `content/battle/golden.json` has worked
 examples: the engine must reproduce every one. If a rule changes, change it here, in the tool and in the examples together.
 
 ## Stats

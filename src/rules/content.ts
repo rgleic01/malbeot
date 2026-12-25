@@ -1,0 +1,78 @@
+// Typed views of the battle content. All Korean lives in /content; nothing here writes any.
+import spiritsJson from "../../content/battle/spirits.json";
+import movesJson from "../../content/battle/moves.json";
+import typesJson from "../../content/battle/types.json";
+import scriptJson from "../../content/battle/script.json";
+
+export type Line = { ko: string; en: string };
+export type StatKey = "attack" | "defence";
+export type Steps = Partial<Record<StatKey, number>>;
+
+export type Move = {
+  ko: string;
+  en: string;
+  type: string | null;
+  power?: number;
+  crit?: number;
+  burn?: number;
+  self?: Steps;
+  foe?: Steps;
+  heal?: number;
+  uses?: number;
+  ambush?: boolean;
+  fx: string;
+  text?: string;
+  textEn?: string;
+};
+
+export type Spirit = {
+  ko: string;
+  en: string;
+  type: string;
+  stage: number;
+  evolvesTo?: string;
+  evolvesAt?: number;
+  base: { hp: number; attack: number; defence: number; speed: number };
+  moves: string[];
+  firstWord?: Line;
+};
+
+export type TypeInfo = { ko: string; en: string; color: string; strong: string[] };
+
+export type Stance = "block" | "dodge" | "counter";
+export type Shout = Line & { stance: Stance };
+
+export type Script = {
+  choose: Record<string, Line>;
+  rival: {
+    name: Line;
+    intro: Line[];
+    picks: Record<string, Line>;
+    start: Line;
+    loses: Line;
+    wins: Line;
+    rematch: Line;
+    giants: Line;
+  };
+  stances: Record<Stance, Line & { hint: string }>;
+  shouts: Shout[];
+  messages: Record<string, Line>;
+  ui: Record<string, Line>;
+  particleTests: [string, string, string][];
+};
+
+export const spirits = spiritsJson.spirits as Record<string, Spirit>;
+export const counterpick = spiritsJson.counterpick as Record<string, string>;
+export const moves = movesJson.moves as Record<string, Move>;
+export const types = typesJson.types as Record<string, TypeInfo>;
+export const typeMultiplier = typesJson.multiplier as { strong: number; weak: number };
+export const script = scriptJson as unknown as Script;
+
+export const KITTENS = ["norangi", "pulkwaengi", "godeungeo"] as const;
+
+/** The last form a spirit grows into. */
+export function finalForm(id: string): string {
+  let at = id;
+  while (spirits[at]?.evolvesTo) at = spirits[at].evolvesTo!;
+  return at;
+}
