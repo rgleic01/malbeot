@@ -1,7 +1,6 @@
 # Session log
 
-**Now:** plan 02, all 8 steps are built (step 8: 정호 at the shrine). Still open from the plan: the `?dev` panel
-additions, and the full silent playthrough with all three kittens that "Done when" asks for (each piece is tested,
+**Now:** plan 02, all 8 steps are built (step 8: 정호 at the shrine). Still open from the plan: the full silent playthrough with all three kittens that "Done when" asks for (each piece is tested,
 but not one evening start to finish per kitten). Next: those, then show Rob.
 Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Their lines aren't rendered yet: the Gemini daily limit
 (100) ran out; run `npm run audio` again after it resets (122 lines to make, so it takes two days), then
@@ -28,6 +27,11 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02: forest dev panel.** `?dev=forest` opens the normal title (plain `?dev` is still plan 01's arena); in the
+  forest, ` (backquote) shows the panel (`src/ui/forestDev.ts`): jump to a patch, force the next spirit (level, 별난;
+  also the next hunt's target, via `Rustling.force`, tested), set chain/charms/team level, add any spirit (team or
+  jar, with its book page), catches normal/always/never, an overlay with walls in red and each spot's spirit
+  (✓ = hunt target), wipe the slot.
 - **Plan 02, step 8: 정호 at the shrine.** `src/rules/shrine.ts` (tested): his team (두꺼비 8, then `counterpick[kitten]` 9;
   after you've beaten him both at your best level, jars included) and "bring a friend" (team of 2+). The wild scene
   has a match mode: shouts and stances as in plan 01 (H works), his spirits one after the other (`Battle.swapRival`

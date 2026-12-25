@@ -58,6 +58,8 @@ export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rn
 /** Rustling spots in the forest: which are waiting, when a patch may wake again. */
 export class Rustling {
   spots: Spot[] = [];
+  /** Dev: the next spot to rustle (or the next hunt's target) is this one. Used once. */
+  force?: Rustler;
   private resting = new Map<string, number>();
 
   constructor(private map: ForestMap) {}
@@ -69,6 +71,10 @@ export class Rustling {
     const patch = wakingPatch(this.map, x, y);
     if (!patch || this.resting.has(patch.id) || this.spots.some((s) => s.patch === patch.id)) return [];
     const fresh = spawnSpots(patch, x, y, chain, rng);
+    if (this.force && fresh.length) {
+      fresh[0].who = this.force;
+      this.force = undefined;
+    }
     this.spots.push(...fresh);
     return fresh;
   }

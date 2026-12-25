@@ -33,8 +33,8 @@ const game = new Phaser.Game({
   backgroundColor: "#1b2433",
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true },
-  // ?dev, ?test and ?arena go straight to plan 01's battle screen; otherwise the title screen.
-  scene: ["dev", "test", "arena"].some((k) => new URLSearchParams(location.search).has(k)) ? [ArenaScene, TitleScene, ForestScene, WildScene] : [TitleScene, ArenaScene, ForestScene, WildScene],
+  // ?dev, ?test and ?arena go straight to plan 01's battle screen; otherwise (and for ?dev=forest) the title screen.
+  scene: ["dev", "test", "arena"].some((k) => new URLSearchParams(location.search).has(k)) && new URLSearchParams(location.search).get("dev") !== "forest" ? [ArenaScene, TitleScene, ForestScene, WildScene] : [TitleScene, ArenaScene, ForestScene, WildScene],
 });
 window.addEventListener("resize", fit);
 fit();

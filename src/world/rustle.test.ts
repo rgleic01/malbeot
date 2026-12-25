@@ -54,6 +54,15 @@ describe("rustling spots", () => {
     expect(r.step(gx, gy, 0, rng).length).toBeGreaterThan(0);
   });
 
+  it("dev: a forced spirit is the next to rustle, once", () => {
+    const r = new Rustling(map);
+    const [gx, gy] = grass[0];
+    r.force = { id: "mongdang", level: 9, rare: true };
+    const fresh = r.step(gx, gy, 0, seeded(11));
+    expect(fresh[0].who).toEqual({ id: "mongdang", level: 9, rare: true });
+    expect(r.force).toBeUndefined();
+  });
+
   it("never makes a spot out of nothing: no grass near, no spots", () => {
     const r = new Rustling(map);
     const j = map.find("@")!;

@@ -13,7 +13,9 @@ import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
 import { Rustling, type Spot } from "../world/rustle";
-import { healAll } from "../rules/wild";
+import { addCaught, healAll, maxHp } from "../rules/wild";
+import { eraseSlot } from "../state/save";
+import { forestDevOn, mountForestDev, type CatchMode } from "../ui/forestDev";
 import { inkCover } from "../ui/inkWipe";
 import { RustleView } from "./rustleView";
 import { BookUi } from "../ui/book";
@@ -162,6 +164,7 @@ export class ForestScene extends Phaser.Scene {
   private hunt?: { plan: Hunt; shown: HuntSpot[]; box: ClueBox };
   private lastClue: { who?: string; where?: string } = {};
   private chainBadge!: ChainBadge;
+  private dev?: { panel?: HTMLElement; open: boolean; catchMode: CatchMode; overlay?: Phaser.GameObjects.Graphics; labels: Phaser.GameObjects.Text[]; shown: string };
 
   constructor() {
     super("forest");
@@ -196,6 +199,7 @@ export class ForestScene extends Phaser.Scene {
     this.chainBadge = new ChainBadge(this.ui);
     this.chainBadge.set(this.save.chain);
     this.say = new SayBox(this.ui);
+    this.mountDev();
 
     this.add.image(0, 0, "forest-ground").setOrigin(0).setDepth(0);
     this.water = this.add.sprite(SCENE.water.x, SCENE.water.y, "forest-water", 0).setOrigin(0).setDepth(1);
@@ -324,6 +328,11 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     if (e.repeat) return;
+    if (e.code === "Backquote" && this.dev?.panel) {
+      this.dev.open = !this.dev.open;
+      this.dev.panel.hidden = !this.dev.open;
+      return;
+    }
     if (e.code !== "KeyR") this.hunt?.box.other();
     switch (e.code) {
       case "KeyT": {
@@ -387,6 +396,7 @@ export class ForestScene extends Phaser.Scene {
     const done = this.you.update(delta);
     this.kitten.update(delta);
     this.jeongho?.update(delta);
+    this.devLabels();
     if (done) this.arrived();
     if (!this.you.moving && !this.busy && !this.say.open) this.tryStep();
     if (!this.you.moving && !this.kitten.moving) {
@@ -468,6 +478,10 @@ export class ForestScene extends Phaser.Scene {
     if (!patch) return void playSfx("back");
     const plan = planHunt(patch, [this.you.tx, this.you.ty], this.save.chain, cluesJson as unknown as Clues, Math.random, this.lastClue);
     if (!plan) return void playSfx("back");
+    if (this.rustling.force) {
+      plan.target.who = this.rustling.force;
+      this.rustling.force = undefined;
+    }
     this.rustling.hush(patch.id);
     const shown = plan.spots.map((s) => ({ ...s, alike: true }));
     this.rview.keep(this.rustling.spots);
@@ -530,6 +544,7 @@ export class ForestScene extends Phaser.Scene {
     this.chainBadge = new ChainBadge(this.ui);
     this.chainBadge.set(this.save.chain);
     this.say = new SayBox(this.ui);
+    this.mountDev();
     this.held = [];
     this.cameras.main.fadeIn(300, 14, 17, 25);
     if (end === "caught" && !this.save.flags.hunt) {
@@ -649,6 +664,89 @@ export class ForestScene extends Phaser.Scene {
   // ── 정호 at the shrine ───────────────────────────────────────────────────
 
   /** He turns to you. Alone, he sends you off for friends; otherwise it's a match (one more, once you've beaten him). */
+  // ── ?dev=forest ──────────────────────────────────────────────────────────
+
+  private mountDev(): void {
+    if (!forestDevOn()) return;
+    this.dev ??= { open: false, catchMode: "normal", labels: [], shown: "" };
+    const d = this.dev;
+    d.panel = mountForestDev(this.ui, {
+      patches: this.map.patches.map((p) => p.id),
+      jump: (id) => {
+        const p = this.map.patches.find((q) => q.id === id)!;
+        const [x, y] = p.tiles.map((k) => k.split(",").map(Number)).sort((a, b) => Math.hypot(a[0] - p.at[0], a[1] - p.at[1]) - Math.hypot(b[0] - p.at[0], b[1] - p.at[1]))[0];
+        this.endHunt();
+        this.you.tx = x;
+        this.you.ty = y;
+        this.you.place();
+        const k = this.behind(x, y, this.you.dir);
+        this.kitten.tx = k.x;
+        this.kitten.ty = k.y;
+        this.kitten.place();
+        this.store();
+      },
+      force: (id, level, rare) => {
+        this.rustling.force = { id, level, rare };
+        notice(this.ui, `Next: ${id} lv ${level}${rare ? " 별난" : ""}`, 1500);
+      },
+      set: (what, n) => {
+        if (what === "chain") (this.save.chain = n), this.chainBadge.set(n);
+        else if (what === "charms") this.save.charms = n;
+        else for (const m of this.save.team) (m.level = n), (m.xp = 0), (m.hp = maxHp(m));
+        this.store();
+      },
+      addSpirit: (id, level) => {
+        const m = { id, level, xp: 0, hp: 0, rare: false };
+        m.hp = maxHp(m);
+        const where = addCaught(this.save.team, this.save.jars, m);
+        this.save.book[id] = { seen: Math.max(1, this.save.book[id]?.seen ?? 0), caught: Math.max(1, this.save.book[id]?.caught ?? 0) };
+        this.store();
+        notice(this.ui, `${id} → ${where}`, 1200);
+      },
+      catchMode: (mode) => {
+        d.catchMode = mode;
+        const wild = this.scene.get("wild") as unknown as { forceCatch?: boolean };
+        wild.forceCatch = mode === "normal" ? undefined : mode === "always";
+      },
+      overlay: (on) => this.devOverlay(on),
+      wipe: () => {
+        eraseSlot(this.slot);
+        this.scene.start("title");
+      },
+      state: () => ({ chain: this.save.chain, charms: this.save.charms, level: this.save.team[0]?.level ?? 6, catchMode: d.catchMode, overlay: !!d.overlay }),
+    }, d.open);
+  }
+
+  /** Red where you can't walk; each spot's spirit written over it. */
+  private devOverlay(on: boolean): void {
+    const d = this.dev!;
+    d.overlay?.destroy();
+    d.overlay = undefined;
+    for (const t of d.labels) t.destroy();
+    d.labels = [];
+    d.shown = "";
+    if (!on) return;
+    const g = this.add.graphics().setDepth(1e6);
+    g.fillStyle(0xff2040, 0.28);
+    for (let y = 0; y < this.map.height; y++) {
+      for (let x = 0; x < this.map.width; x++) if (!this.map.walkable(this.map.at(x, y), this.save.flags)) g.fillRect(x * T, y * T, T, T);
+    }
+    d.overlay = g;
+  }
+
+  private devLabels(): void {
+    const d = this.dev;
+    if (!d?.overlay) return;
+    const spots = [...this.rustling.spots, ...(this.hunt?.shown ?? [])];
+    const key = spots.map((s) => `${s.x},${s.y},${s.who.id}`).join("|");
+    if (key === d.shown) return;
+    d.shown = key;
+    for (const t of d.labels) t.destroy();
+    d.labels = spots.map((s) =>
+      this.add.text(s.x * T + T / 2, s.y * T - 12, `${s.who.id} ${s.who.level}${s.who.rare ? "★" : ""}${"target" in s && s.target ? " ✓" : ""}`, { fontFamily: "Noto Sans KR", fontSize: "8px", color: "#fff", backgroundColor: "#000a", resolution: 3 }).setOrigin(0.5, 1).setDepth(1e6 + 1),
+    );
+  }
+
   private async meetJeongho(): Promise<void> {
     const j = this.jeongho!;
     const back: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };

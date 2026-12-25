@@ -264,3 +264,6 @@ body.show-en .clue-text .en { font-size: 0.55em; font-weight: 600; color: #7a645
 .chain-badge.full { color: #ffd04a; box-shadow: 0 0 0 3px #ffd04a; }
 body.show-en .chain-badge .en { font-size: 0.55em; }
 .notice.big { font-size: 34px; font-weight: 900; padding: 10px 30px; top: 26%; }
+.forest-dev { left: auto; right: 10px; }
+.forest-dev .wide2 { grid-column: span 2; }
+.forest-dev[hidden] { display: none; }
