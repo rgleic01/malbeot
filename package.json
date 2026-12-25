@@ -1,0 +1,26 @@
+{
+  "name": "malbeot",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "npm test && npm run build",
+    "balance": "tsx tools/duel.mjs",
+    "shot": "node scripts/shot.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-kr": "^5.3.2",
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
