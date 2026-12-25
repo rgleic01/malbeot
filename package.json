@@ -10,7 +10,9 @@
     "test": "vitest run",
     "check": "npm test && npm run build",
     "balance": "tsx tools/duel.mjs",
-    "shot": "node scripts/shot.mjs"
+    "shot": "node scripts/shot.mjs",
+    "audio": "node scripts/audio/generate.mjs",
+    "audio:check": "node scripts/audio/check.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-kr": "^5.3.2",

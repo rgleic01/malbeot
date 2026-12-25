@@ -1,7 +1,7 @@
 import type Phaser from "phaser";
 import { playSfx } from "../audio/sfx";
 import { sound } from "../audio/sound";
-import { hasKoreanVoice, speak, stopSpeaking } from "../audio/speech";
+import { hasKoreanVoice, recordingFor, speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { moves, script, spirits, type Line, type Stance } from "../rules/content";
 import { usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
@@ -62,6 +62,13 @@ export class Director {
     if (this.noVoiceSaid) return;
     this.noVoiceSaid = true;
     this.host.scene.events.emit("notice", "This browser has no Korean voice, so the game carries on with text only.");
+  }
+
+  /** True if this line will be heard: its recording exists, or the browser has a Korean voice. */
+  async canSay(text: string, voice: string): Promise<boolean> {
+    if (sound.isMuted()) return false;
+    if (await recordingFor(text, voice)) return true;
+    return this.checkVoice();
   }
 
   async checkVoice(): Promise<boolean> {
@@ -126,7 +133,7 @@ export class Director {
     this.hud.bubble(bi(line), { x: v.sprite.x - 50, y: Math.max(20, top), small: true });
     v.talk(true);
     playSfx("hop");
-    await this.say(line.ko, "kitten", 1.6);
+    await this.say(line.ko, v.id, 1.6);
     await clock.wait(500);
     v.talk(false);
     this.hud.bubble(null);
@@ -184,7 +191,7 @@ export class Director {
   private async shoutIntro(shout: Line): Promise<void> {
     this.hud.log(null);
     playSfx("whistle");
-    const voice = await this.checkVoice();
+    const voice = await this.canSay(shout.ko, "jeongho");
     const veiled = `<span class="veiled">· · ·</span>`;
     const words = bi(shout);
     const showWords = () => this.hud.bubble(words, { who: script.rival.name, tools: false });

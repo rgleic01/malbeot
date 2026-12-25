@@ -132,7 +132,8 @@ export async function speak(text: string, { rate = 0.95, voice, pitch = 1 }: Spe
     if (sound.isMuted()) return; // Muted while the line was being looked up.
     if (url) {
       try {
-        await playAudioFile(url, rate);
+        // Recordings play as recorded; the rate is for the browser voice.
+        await playAudioFile(url, 1);
         return;
       } catch {
         // A listed file can still fail to load; use browser speech instead.

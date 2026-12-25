@@ -1,0 +1,29 @@
+{
+  "$comment": "Who says what, for `npm run audio` (Gemini TTS). Keys are the voice names the game passes to speak(): jeongho, move, and each spirit's id. `style` holds delivery notes in English: they are sent separately from the text and never read aloud. `styles` overrides it for one kind of line (line, shout, move, firstWord). A null voice is not cast yet: its lines are left to the browser voice.",
+  "model": "gemini-3.8-flash-tts",
+  "voices": {
+    "jeongho": {
+      "voice": null,
+      "style": "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy, talking to an old friend he is happy to see again and keen to beat.",
+      "styles": {
+        "shout": "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy. Yelling a command to his creature across a forest clearing in the middle of a battle: loud, sharp, urgent, projected far."
+      }
+    },
+    "move": {
+      "voice": null,
+      "style": "Calling out the name of an attack in a playful creature battle: bright, energetic, punchy, like an excited announcer. Short and clear."
+    },
+    "norangi": {
+      "voice": null,
+      "style": "A tiny kitten who thinks he is a lion: a small, high voice trying hard to sound big, gruff and fierce. Very proud of what he says."
+    },
+    "pulkwaengi": {
+      "voice": null,
+      "style": "A quiet, dangerous wild cat: low, calm, flat, almost a whisper. Says very little and means it."
+    },
+    "godeungeo": {
+      "voice": null,
+      "style": "A sleepy, round cat who is thinking about lunch: slow, drowsy, soft and polite, a little mumbled, with a small yawn in the voice."
+    }
+  }
+}

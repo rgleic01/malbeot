@@ -52,12 +52,13 @@ const groups = [
 ];
 
 const jobs = groups.flatMap((g) => g.lines.flatMap((l) => g.voices.map((voice) => ({
-  group: g.id, voice, text: l.line.ko, style: l.style, file: join(g.id, `${l.id}-${voice}.wav`),
+  group: g.id, voice, text: l.line.ko, en: l.line.en, style: l.style, file: join(g.id, `${l.id}-${voice}.wav`),
 }))));
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function writePage() {
+  writeFileSync(join(outDir, "clips.json"), JSON.stringify(jobs.map(({ file, text, en, voice }) => ({ file, text, en, voice })), null, 1));
   const section = (g) => `
   <section>
     <h2>${escapeHtml(g.title)} <small>${escapeHtml(g.note)}</small></h2>
