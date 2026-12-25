@@ -3,27 +3,27 @@
   "model": "gemini-3.8-flash-tts",
   "voices": {
     "jeongho": {
-      "voice": null,
+      "voice": "Puck",
       "style": "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy, talking to an old friend he is happy to see again and keen to beat.",
       "styles": {
         "shout": "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy. Yelling a command to his creature across a forest clearing in the middle of a battle: loud, sharp, urgent, projected far."
       }
     },
     "move": {
-      "voice": null,
+      "voice": "Sulafat",
       "style": "Calling out the name of an attack in a playful creature battle: bright, energetic, punchy, like an excited announcer. Short and clear."
     },
     "norangi": {
-      "voice": null,
-      "style": "A tiny kitten who thinks he is a lion: a small, high voice trying hard to sound big, gruff and fierce. Very proud of what he says."
+      "voice": "Fenrir",
+      "style": "A tiny kitten who thinks he is a lion: a small, high voice, puffed up and very proud of what he says. Firm and clear rather than growled, every sound of the word complete, final consonant included."
     },
     "pulkwaengi": {
-      "voice": null,
+      "voice": "Enceladus",
       "style": "A quiet, dangerous wild cat: low, calm, flat, almost a whisper. Says very little and means it."
     },
     "godeungeo": {
-      "voice": null,
-      "style": "A sleepy, round cat who is thinking about lunch: slow, drowsy, soft and polite, a little mumbled, with a small yawn in the voice."
+      "voice": "Umbriel",
+      "style": "A sleepy, round cat who is thinking about lunch: slow, drowsy, soft and polite, a little mumbled, with a small yawn in the voice. Every syllable still clearly pronounced, nothing swallowed."
     }
   }
 }
