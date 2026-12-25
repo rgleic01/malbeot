@@ -104,6 +104,9 @@ These numbers were tested on the real engine. `npm run balance` should print the
   `places.json`, `clues.json` and `script.json` in `content/forest/`.
 - **Clues grow with the chain.** 0–2: only the place. 3–5: the place and what the spirit is like. 6 and up: two spots fit the
   place, and only the description tells them apart.
+  Those two show their sound words, so the description can be matched to one: "the one that can't sing" is 깍깍, not 엉금엉금.
+- Never put the water and the bridge in the same patch: you hear water at both.
+- E on a landmark reads its `look` line, which teaches the word before a clue needs it.
 - A clue is spoken first and written a second later, like a shout. R plays it again; R twice in a row plays it slower. Help
   is always free, and nothing is ever timed.
 - **Three new voices:** `clue`, `aloy` and `book`. Pick the first two from an audition as before. **Leave `book` empty and ask
