@@ -15,6 +15,27 @@ export const sheets = sheetsJson.sheets as Record<string, Sheet>;
 
 export const textureKey = (id: string, rare = false) => `${id}-${rare ? "rare" : "normal"}`;
 
+/** The reference screens put a soft, stepped oval of shade under every fighter's feet. */
+const SHADOW_COLOUR = 0x382a30; // with half alpha, the sand turns exactly the reference shade
+const SHADOW_ALPHA = 0.5;
+
+/** A stepped oval drawn in art pixels; shown at 3× like everything else. Cached by size. */
+function shadowTexture(scene: Phaser.Scene, halfWidth: number): string {
+  const hw = Math.max(3, Math.round(halfWidth));
+  const hh = Math.max(2, Math.round(2.6 + hw / 25));
+  const key = `shadow-${hw}`;
+  if (scene.textures.exists(key)) return key;
+  const g = scene.make.graphics({}, false);
+  g.fillStyle(SHADOW_COLOUR, 1);
+  for (let dy = -hh; dy <= hh; dy++) {
+    const w = Math.round(hw * Math.sqrt(Math.max(0, 1 - (dy / (hh + 0.5)) ** 2)));
+    if (w > 0) g.fillRect(hw - w, dy + hh, w * 2 + 1, 1);
+  }
+  g.generateTexture(key, hw * 2 + 1, hh * 2 + 1);
+  g.destroy();
+  return key;
+}
+
 export function loadSpirit(scene: Phaser.Scene, id: string): void {
   const s = sheets[id];
   for (const rare of [false, true]) {
@@ -29,6 +50,7 @@ export function loadSpirit(scene: Phaser.Scene, id: string): void {
  */
 export class FighterView {
   readonly sprite: Phaser.GameObjects.Sprite;
+  readonly shadow: Phaser.GameObjects.Image;
   readonly sheet: Sheet;
   readonly home: { x: number; y: number };
   /** +1 if it faces right (towards the rival), −1 if it faces left. */
@@ -51,10 +73,31 @@ export class FighterView {
     this.sprite = scene.add.sprite(this.home.x, this.home.y, textureKey(id, rare), this.sheet.idle[0]);
     this.sprite.setOrigin(this.sheet.feet.x / this.sheet.frameWidth, this.sheet.feet.y / this.sheet.frameHeight);
     this.applyScale();
+    // Shadows go to the back of the actors layer, so neither fighter's shade covers the other.
+    this.shadow = scene.add.image(this.home.x, this.home.y, shadowTexture(scene, this.shadowHalfWidth())).setScale(ART).setAlpha(SHADOW_ALPHA);
+    layer.addAt(this.shadow, 0);
     layer.add(this.sprite);
+    scene.events.on(Phaser.Scenes.Events.UPDATE, this.followShadow, this);
     this.step = Math.floor(Math.random() * this.sheet.idle.length);
     this.timer = scene.time.addEvent({ delay: this.sheet.idleMs, loop: true, startAt: Math.random() * this.sheet.idleMs, callback: () => this.tick() });
     this.render();
+  }
+
+  /** About 0.41 of the frame's width, measured from the reference screens (0.39–0.43 for all five shown). */
+  private shadowHalfWidth(lift = 0): number {
+    const shrink = Math.max(0.45, 1 - lift / art(45));
+    return this.sheet.frameWidth * 0.41 * this.kx * shrink;
+  }
+
+  /** The shade stays on the ground: it follows the feet sideways and shrinks when they leave it. */
+  private followShadow(): void {
+    const sp = this.sprite;
+    const lift = Math.max(0, this.home.y - sp.y);
+    const key = shadowTexture(this.scene, this.shadowHalfWidth(lift));
+    if (this.shadow.texture.key !== key) this.shadow.setTexture(key);
+    this.shadow.setPosition(Math.round(sp.x / ART) * ART, this.home.y);
+    this.shadow.setVisible(sp.visible && sp.alpha > 0.05);
+    this.shadow.setAlpha(SHADOW_ALPHA * Math.min(1, sp.alpha));
   }
 
   get x(): number {
@@ -140,7 +183,9 @@ export class FighterView {
 
   destroy(): void {
     this.timer.remove();
+    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.followShadow, this);
     this.scene.tweens.killTweensOf(this.sprite);
     this.sprite.destroy();
+    this.shadow.destroy();
   }
 }
