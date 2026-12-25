@@ -11,7 +11,8 @@ import { ART, art } from "./stage";
 const snap = (n: number) => Math.round(n / ART) * ART;
 
 type Particle = {
-  obj: Phaser.GameObjects.Rectangle;
+  obj: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image;
+  flutter?: number;
   x: number; y: number; vx: number; vy: number; ay: number; drag: number;
   life: number; age: number; fade: boolean; spin?: number; shrink?: boolean; size: number;
   wobble?: number; seed: number;
@@ -79,12 +80,54 @@ export class Fx {
       p.obj.setPosition(snap(p.x + wob), snap(p.y));
       const k = p.age / p.life;
       if (p.fade && k > 0.6) p.obj.setAlpha(1 - (k - 0.6) / 0.4);
-      if (p.shrink && p.size > 1) {
+      if (p.flutter && p.obj instanceof Phaser.GameObjects.Image) p.obj.setFlipX(Math.floor((p.age + p.seed * 100) / p.flutter) % 2 === 0);
+      if (p.shrink && p.size > 1 && p.obj instanceof Phaser.GameObjects.Rectangle) {
         const size = Math.max(1, Math.round(p.size * (1 - k)));
         p.obj.setSize(size * ART, size * ART);
       }
       return true;
     });
+  }
+
+  /** An art-pixel image (a texture from textures.ts) at 3×. */
+  image(key: string, x: number, y: number, layer = this.layer, scale = 1): Phaser.GameObjects.Image {
+    const img = this.scene.add.image(snap(x), snap(y), key).setScale(ART * scale);
+    layer.add(img);
+    return img;
+  }
+
+  /** Throws image particles (leaves, petals, drops). */
+  scatter(key: string, x: number, y: number, n: number, o: {
+    speed: [number, number]; angle?: [number, number]; life: [number, number]; gravity?: number; drag?: number;
+    spread?: number; wobble?: number; flutter?: number; fade?: boolean; layer?: Phaser.GameObjects.Container; scale?: number;
+  }): void {
+    const [a0, a1] = o.angle ?? [0, Math.PI * 2];
+    for (let i = 0; i < n; i++) {
+      const ang = a0 + Math.random() * (a1 - a0);
+      const sp = o.speed[0] + Math.random() * (o.speed[1] - o.speed[0]);
+      const sx = x + (Math.random() * 2 - 1) * (o.spread ?? 0);
+      const sy = y + (Math.random() * 2 - 1) * (o.spread ?? 0);
+      const obj = this.image(key, sx, sy, o.layer, o.scale ?? 1);
+      this.particles.push({
+        obj, x: sx, y: sy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ay: o.gravity ?? 0, drag: o.drag ?? 0,
+        life: o.life[0] + Math.random() * (o.life[1] - o.life[0]), age: 0, fade: o.fade ?? true, size: 1, wobble: o.wobble,
+        flutter: o.flutter, seed: Math.random() * 10,
+      });
+    }
+  }
+
+  /** Flies an image from one point to another along an arc; resolves on arrival. Trail: a spray each frame. */
+  async projectile(key: string, from: { x: number; y: number }, to: { x: number; y: number }, ms: number, arc: number, trail?: (x: number, y: number) => void): Promise<void> {
+    const img = this.image(key, from.x, from.y);
+    let flick = 0;
+    await clock.animate(ms, (t) => {
+      const x = from.x + (to.x - from.x) * t;
+      const y = from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * arc;
+      img.setPosition(snap(x), snap(y));
+      if (++flick % 2 === 0) img.setFlipY(!img.flipY);
+      trail?.(x, y);
+    });
+    img.destroy();
   }
 
   /** An impact star drawn in three steps (big, bigger, gone), no scaling. */

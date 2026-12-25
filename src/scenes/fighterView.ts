@@ -41,6 +41,8 @@ export class FighterView {
   private kx = 1;
   private ky = 1;
   drooped = false;
+  /** Crouched in 숨죽이기. */
+  hidden = false;
 
   constructor(private scene: Phaser.Scene, layer: Phaser.GameObjects.Container, readonly id: string, rare: boolean, mirrored: boolean, feet: { x: number; y: number }) {
     this.sheet = sheets[id];
@@ -131,6 +133,7 @@ export class FighterView {
     this.setChunkyScale(1, 1);
     this.hold = undefined;
     this.drooped = false;
+    this.hidden = false;
     this.paused = false;
     this.render();
   }

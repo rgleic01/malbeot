@@ -7,6 +7,7 @@ import { FighterView, loadSpirit } from "./fighterView";
 import { Fx } from "./fx";
 import { playMove, type Hit } from "./moveAnims";
 import { loadBackdrop, Stage } from "./stage";
+import { makeTextures } from "./textures";
 
 export const PLAYER_FEET = { x: 106, y: 187 };
 export const RIVAL_FEET = { x: 318, y: 179 };
@@ -26,6 +27,7 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   create(): void {
+    makeTextures(this);
     this.stage = new Stage(this, "forest-dusk");
     this.fx = new Fx(this, this.stage.layers.fx);
     this.hud = new Hud(document.getElementById("ui")!);
@@ -35,8 +37,11 @@ export class ArenaScene extends Phaser.Scene {
 
   /** Dev: one move over and over, in every strength, both ways round. */
   private async feelTest(fxName: string): Promise<void> {
-    const pid = new URLSearchParams(location.search).get("p") ?? "norangi";
-    const rid = new URLSearchParams(location.search).get("r") ?? "godeungeo";
+    const q = new URLSearchParams(location.search);
+    // The first spirit (kittens first) that has a move with this effect.
+    const owner = Object.keys(spirits).find((id) => spirits[id].moves.some((m) => moves[m].fx === fxName)) ?? "norangi";
+    const pid = q.get("p") ?? owner;
+    const rid = q.get("r") ?? (spirits[pid].stage === 3 ? "haetae" : pid === "godeungeo" ? "norangi" : "godeungeo");
     const p = makeFighter(pid, 6, "player");
     const r = makeFighter(rid, 6, "rival");
     const pv = new FighterView(this, this.stage.layers.actors, pid, false, true, PLAYER_FEET);
@@ -55,7 +60,7 @@ export class ArenaScene extends Phaser.Scene {
       const hit = variants[(i + Number(new URLSearchParams(location.search).get("v") ?? 0)) % variants.length];
       const playerTurn = Math.floor(i / variants.length) % 2 === 0;
       const [a, d, side, f] = playerTurn ? [pv, rv, "rival", r] as const : [rv, pv, "player", p] as const;
-      const move = Object.entries(moves).find(([, m]) => m.fx === fxName)?.[0] ?? "apbal";
+      const move = spirits[a.id].moves.find((m) => moves[m].fx === fxName) ?? spirits[a.id].moves[0];
       void this.hud.message(moves.apbal.ko ? { ko: `{A}의 {M}!`, en: "{A} used {M}!" } : moves.apbal, { A: spirits[a.id].ko, M: moves[move].ko });
       await clock.wait(450);
       await playMove(fxName, {
@@ -66,6 +71,8 @@ export class ArenaScene extends Phaser.Scene {
         },
       });
       await clock.wait(900);
+      a.reset();
+      d.reset();
       if (f.hp < f.max * 0.3) {
         f.hp = f.max;
         void this.hud.setHp(side, f.hp, 300);
