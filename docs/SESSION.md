@@ -1,7 +1,14 @@
 # Session log
 
-**Now:** plan 02, step 2 is done: the whole forest map, walking, your kitten following, saving. Next: step 3, the
-rules with tests (wild fights, XP, catching, the chain, the team).
+**Now:** plan 02, step 3 is done: the forest's rules (`src/rules/wild.ts`, 17 tests) and the balance table
+(`tools/forest.mjs`, run by `npm run balance`). Next: step 4, rustling spots and wild fights (check for new PRs first).
+
+**For Rob:** the balance row "wins in a row on one bowl of soup" doesn't land. Using the plan's rules as written, my
+kitten-alone runs by the inn go 55 / 60 / 60 (the cap) against the plan's 13 / 10 / 6: with XP on, the kitten
+outgrows level 4–5 spirits and never stops. With XP off and a simple greedy player it is 15 / 24 / 9, the closest,
+but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 or 6 fights, the charm table exactly,
+정호 alone 0–7%, with a team 80–100% / 99–100%). I haven't changed any number. Is there a rule I'm missing (e.g. the
+20% heal being of what was lost, or the run being the walk out through all patches)?
 
 ## Missing or doubtful Korean
 - `content/forest/script.json` → `menu.gameTitle`: added by me as 말벗 / Malbeot (the game's own name, for the title

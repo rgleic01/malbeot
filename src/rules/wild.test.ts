@@ -1,0 +1,151 @@
+import { describe, expect, it } from "vitest";
+import { makeFighter, seeded } from "./engine";
+import {
+  addCaught, addXp, allOut, catchChance, caught, firstAble, healAfterWin, healAll, maxHp, memberFighter, nextChain,
+  pickRustler, rareChance, rustleOdds, shareXp, wildFighter, wildSpirits, xpFor, xpToNext, type Member,
+} from "./wild";
+
+const member = (id: string, level: number, hp?: number): Member => ({ id, level, xp: 0, hp: hp ?? maxHp({ id, level }), rare: false });
+
+describe("who rustles", () => {
+  it("follows the plan's odds at chain 0 and 10, and a straight line between", () => {
+    expect(rustleOdds(0)).toEqual({ often: 0.73, sometimes: 0.22, rarely: 0.05 });
+    const ten = rustleOdds(10);
+    expect(ten.often).toBeCloseTo(0.45);
+    expect(ten.rarely).toBeCloseTo(0.17);
+    expect(rustleOdds(5).sometimes).toBeCloseTo(0.3);
+    expect(rustleOdds(25)).toEqual(ten);
+  });
+
+  it("makes 별난 1 in 400, rising to 1 in 100", () => {
+    expect(rareChance(0)).toBeCloseTo(1 / 400);
+    expect(rareChance(10)).toBeCloseTo(1 / 100);
+  });
+
+  it("knows every wild spirit from the content, and never the kittens", () => {
+    const pool = wildSpirits();
+    expect(pool.often).toEqual(expect.arrayContaining(["solbangul"]));
+    expect(pool.rarely).toContain("mongdang");
+    expect(Object.values(pool).flat()).not.toContain("norangi");
+  });
+
+  it("picks rarities at about the right rate, levels within the patch's range", () => {
+    const rng = seeded(7);
+    const pool = wildSpirits();
+    const count = { often: 0, sometimes: 0, rarely: 0 };
+    for (let i = 0; i < 20000; i++) {
+      const r = pickRustler([5, 6], 0, rng);
+      expect(r.level === 5 || r.level === 6).toBe(true);
+      for (const k of ["often", "sometimes", "rarely"] as const) if (pool[k].includes(r.id)) count[k]++;
+    }
+    expect(count.often / 20000).toBeCloseTo(0.73, 1);
+    expect(count.rarely / 20000).toBeCloseTo(0.05, 1);
+  });
+
+  it("skips a rarity nobody belongs to", () => {
+    const r = pickRustler([4, 4], 0, () => 0.99, { often: ["solbangul"], sometimes: [], rarely: [] });
+    expect(r.id).toBe("solbangul");
+  });
+});
+
+describe("wild fights", () => {
+  it("gives wild spirits 70% of their health", () => {
+    const full = makeFighter("solbangul", 5).max;
+    const w = wildFighter({ id: "solbangul", level: 5, rare: false });
+    expect(w.max).toBe(Math.floor(full * 0.7));
+    expect(w.hp).toBe(w.max);
+  });
+
+  it("brings a team member in with the health it has", () => {
+    expect(memberFighter(member("norangi", 6, 9)).hp).toBe(9);
+  });
+});
+
+describe("catching", () => {
+  it("matches the plan's table at a quarter health", () => {
+    expect(catchChance("solbangul", 0.25, false)).toBeCloseTo(0.5625);
+    expect(catchChance("solbangul", 0.25, true)).toBeCloseTo(0.84375);
+    expect(catchChance("mikkuraji", 0.25, false)).toBeCloseTo(0.4);
+    expect(catchChance("mikkuraji", 0.25, true)).toBeCloseTo(0.6);
+    expect(catchChance("mongdang", 0.25, false)).toBeCloseTo(0.25);
+    expect(catchChance("mongdang", 0.25, true)).toBeCloseTo(0.375);
+  });
+
+  it("never goes above 95%, and a wrong name changes nothing but the bonus", () => {
+    expect(catchChance("solbangul", 0, true)).toBe(0.95);
+    expect(catchChance("solbangul", 1, false)).toBeLessThan(catchChance("solbangul", 1, true));
+  });
+
+  it("keeps the caught spirit's share of health, at its full size", () => {
+    const r = { id: "solbangul", level: 5, rare: true };
+    const foe = wildFighter(r);
+    foe.hp = Math.round(foe.max / 2);
+    const m = caught(r, foe);
+    expect(m.hp / maxHp(r)).toBeCloseTo(0.5, 1);
+    expect(m.rare).toBe(true);
+  });
+
+  it("sends the seventh to a jar", () => {
+    const team = Array.from({ length: 6 }, () => member("solbangul", 5));
+    const jars: Member[] = [];
+    expect(addCaught(team, jars, member("kkachi", 5))).toBe("jar");
+    expect(team.length).toBe(6);
+    expect(jars.length).toBe(1);
+  });
+});
+
+describe("XP", () => {
+  it("follows the plan's formula", () => {
+    expect(xpFor(5, 6, 0)).toBe(20);
+    expect(xpFor(5, 6, 5)).toBe(40);
+    expect(xpFor(5, 6, 30)).toBe(60);
+    expect(xpFor(5, 8, 0)).toBe(Math.round(20 * 0.6));
+    expect(xpFor(2, 30, 0)).toBe(1);
+    expect(xpFor(4, 30, 0)).toBe(Math.round(16 * 0.1));
+    expect(xpToNext(6)).toBe(72);
+  });
+
+  it("levels up and grows health by what the level adds", () => {
+    const m = member("norangi", 6, 10);
+    const before = maxHp(m);
+    expect(addXp(m, 72 + 84)).toBe(2);
+    expect(m.level).toBe(8);
+    expect(m.xp).toBe(0);
+    expect(m.hp).toBe(10 + maxHp(m) - before);
+  });
+
+  it("gives whoever fought all of it and the rest half", () => {
+    const team = [member("norangi", 6), member("solbangul", 6)];
+    shareXp(team, new Set([0]), 5, 0);
+    expect(team[0].xp).toBe(20);
+    expect(team[1].xp).toBe(10);
+  });
+});
+
+describe("healing and the team", () => {
+  it("heals 20% after a win, only those who fought and are still up", () => {
+    const team = [member("norangi", 6, 5), member("solbangul", 6, 0), member("kkachi", 6, 5)];
+    healAfterWin(team, new Set([0, 1]));
+    expect(team[0].hp).toBe(5 + Math.round(maxHp(team[0]) * 0.2));
+    expect(team[1].hp).toBe(0);
+    expect(team[2].hp).toBe(5);
+  });
+
+  it("knows who is next and when everyone is out; soup fixes everything", () => {
+    const team = [member("norangi", 6, 0), member("solbangul", 6, 3)];
+    expect(firstAble(team)).toBe(1);
+    team[1].hp = 0;
+    expect(allOut(team)).toBe(true);
+    healAll(team);
+    expect(team.every((m) => m.hp === maxHp(m))).toBe(true);
+  });
+});
+
+describe("the chain", () => {
+  it("grows when right, drops by one when wrong, never to zero", () => {
+    expect(nextChain(0, true)).toBe(1);
+    expect(nextChain(4, false)).toBe(3);
+    expect(nextChain(1, false)).toBe(1);
+    expect(nextChain(0, false)).toBe(0);
+  });
+});
