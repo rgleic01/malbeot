@@ -6,7 +6,7 @@
 
 const MUTE_KEY = "malbeot-muted";
 /** ?mute in the address: no effects and no voice for this visit (for testing). M can't undo it, and it isn't saved. */
-export const FORCED_MUTE = new URLSearchParams(location.search).has("mute");
+export const FORCED_MUTE = typeof location !== "undefined" && new URLSearchParams(location.search).has("mute");
 
 class SoundDirector {
   private context?: AudioContext;
