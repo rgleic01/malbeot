@@ -26,11 +26,11 @@
       "style": "A sleepy, round cat who is thinking about lunch: slow, drowsy, soft and polite, a little mumbled, with a small yawn in the voice. Every syllable still clearly pronounced, nothing swallowed."
     },
     "clue": {
-      "voice": null,
+      "voice": "Achernar",
       "style": "Someone who knows this forest well, leaning in to tell a friend where a shy animal is hiding: warm, hushed, a little playful, as if a loud word would scare it off. Unhurried, every syllable clear."
     },
     "aloy": {
-      "voice": null,
+      "voice": "Leda",
       "style": "Aloy, a small, plump, very cute calico cat who runs an inn from her cushion and expects to be obeyed: bossy, entitled, completely unhurried, dry and funny. Secretly fond of everyone. Never angry, never shouting unless she is calling an order to the kitchen."
     },
     "book": {

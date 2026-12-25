@@ -13,7 +13,10 @@ import type { Spot } from "../world/rustle";
 const T = 16;
 const LEAF = [0x9a8a3a, 0xc8a048, 0x6e7a34, 0xd8b868];
 
-type Live = { spot: Spot; label: HTMLElement; next: number; heard: boolean; jitter?: Phaser.Tweens.Tween };
+/** A hunt spot rustles in step with the other two and keeps its word to itself unless `showWord`. */
+type Shown = Spot & { showWord?: boolean; alike?: boolean };
+type Live = { spot: Shown; label: HTMLElement; next: number; heard: boolean };
+const ALIKE_MS = 1700;
 
 export class RustleView {
   private live: Live[] = [];
@@ -36,18 +39,19 @@ export class RustleView {
   }
 
   /** New spots: the first rustle comes almost at once. */
-  add(spots: Spot[]): void {
+  add(spots: Shown[]): void {
     spots.forEach((spot, i) => {
       const label = document.createElement("div");
       label.className = "spot-word";
       label.innerHTML = bi(spirits[spot.who.id].sound ?? { ko: "…", en: "…" });
       this.layer.append(label);
-      this.live.push({ spot, label, next: this.now + 250 + i * 700, heard: false });
+      // Spots that rustle alike start together; ordinary ones a little apart.
+      this.live.push({ spot, label, next: this.now + (spot.alike ? 300 : 250 + i * 700), heard: false });
     });
   }
 
   /** Keeps only the spots still waiting (the rules decide which). */
-  keep(spots: Spot[]): void {
+  keep(spots: Shown[]): void {
     for (const l of this.live) if (!spots.includes(l.spot)) l.label.remove();
     this.live = this.live.filter((l) => spots.includes(l.spot));
   }
@@ -78,7 +82,7 @@ export class RustleView {
       if (quiet || this.now < l.next) continue;
       // Wait a little longer between rustles when the spot is far away.
       const tiles = Math.hypot(wx - me.x, wy + 8 - me.y) / T;
-      l.next = this.now + 1500 + Math.random() * 900 + tiles * 40;
+      l.next = l.spot.alike ? l.next + ALIKE_MS : this.now + 1500 + Math.random() * 900 + tiles * 40;
       this.rustle(l, wx - me.x, tiles);
     }
   }
@@ -98,11 +102,12 @@ export class RustleView {
     // The word: heard first, then written a second later. With the sound off, written straight away.
     l.label.classList.add("pulse");
     void clock.wait(500).then(() => l.label.classList.remove("pulse"));
+    if (l.spot.alike && !l.spot.showWord) return;
     if (!l.heard) {
       l.heard = true;
       const word = spirits[spot.who.id].sound?.ko;
       if (word && !sound.isMuted() && tiles < 10) {
-        void speak(word, { voice: spot.who.id, rate: 0.9 }).catch(() => undefined);
+        void speak(word, { voice: "clue", rate: 0.9 }).catch(() => undefined);
         void clock.wait(1000).then(() => l.label.classList.add("shown"));
       } else l.label.classList.add("shown");
     }

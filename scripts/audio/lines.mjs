@@ -43,6 +43,32 @@ export function collectLines(contentDir) {
   // A spirit's first word, in its own voice.
   for (const [id, spirit] of Object.entries(spirits)) if (spirit.firstWord) add(id, "firstWord", spirit.firstWord, `spirits.${id}.firstWord`);
 
+  // The forest (plan 02).
+  const forestDir = join(contentDir, "forest");
+  const forest = readJson(forestDir, "script.json");
+  const clues = readJson(forestDir, "clues.json");
+  const each = (voice, kind, value, source) => {
+    if (Array.isArray(value)) value.forEach((line, i) => add(voice, kind, line, `${source}[${i}]`));
+    else if (value && typeof value.ko === "string") add(voice, kind, value, source);
+  };
+  // 정호 and 에일로이 speak; everything else in the forest script is only written.
+  for (const who of ["jeongho", "aloy"]) {
+    for (const [key, value] of Object.entries(forest[who] ?? {})) if (key !== "name" && !key.startsWith("$")) each(who, "line", value, `forest.${who}.${key}`);
+  }
+  // The clues, in the clue voice; the same voice says a spirit's name in the catch and its sound word in the grass.
+  for (const part of ["where", "who"]) {
+    for (const [k, list] of Object.entries(clues[part] ?? {})) each("clue", "clue", list, `clues.${part}.${k}`);
+  }
+  for (const [id, spirit] of Object.entries(spirits)) {
+    if (!spirit.rarity || spirit.rarity === "only") continue;
+    add("clue", "name", { ko: spirit.ko, en: spirit.en }, `spirits.${id}.ko`);
+    add("clue", "sound", spirit.sound, `spirits.${id}.sound`);
+  }
+  // A book page is read aloud as "name. page".
+  for (const [id, spirit] of Object.entries(spirits)) {
+    if (spirit.page) add("book", "page", { ko: `${spirit.ko}. ${spirit.page.ko}`, en: spirit.page.en }, `spirits.${id}.page`);
+  }
+
   const byKey = new Map();
   for (const line of found) {
     const key = lineKey(line.voice, line.text);

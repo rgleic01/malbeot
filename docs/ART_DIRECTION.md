@@ -18,7 +18,7 @@ and four flat tones per colour, so they read at a glance in front of them.
 Drawn from photos of two real cats, so keep them recognisable at every size, the map included.
 - **에일로이:** small and round. Grey cap and cheeks, a peach blaze down the forehead, white muzzle, chest and belly, peach
   ears, olive eyes. Leans on a silk bolster with one paw on her hip, and never gets up for anybody.
-- **태오:** large and lanky, long white fur. A dark brown cap split by a white blaze, dark ears (the tip of one is white), a
+- **티오:** large and lanky, long white fur. A dark brown cap split by a white blaze, dark ears (the tip of one is white), a
   dark rump and tail, pale green eyes. Sits up very straight, or hides behind a rice chest that is too small for him.
 
 ## Things to avoid

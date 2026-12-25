@@ -1,6 +1,6 @@
 """The innkeepers, drawn from photos of the real Aloy and Theo (December 2026).
 에일로이: small, round, dilute calico (grey, peach and white), olive eyes, brick-pink nose. She does not get up.
-태오: long, lanky, long-haired and white, with a dark cap split by a white blaze, a dark rump and a dark tail. Very polite."""
+티오: long, lanky, long-haired and white, with a dark cap split by a white blaze, a dark rump and a dark tail. Very polite."""
 from starters import *
 WHT=Ramp('6e5f5c','cfc3ba','eae1d7','faf6ef','ffffff')
 def tuft(s,ramp,pts,c=1):

@@ -316,7 +316,7 @@ def jars(seed, w=54, h=30):
 
 
 def ricechest(w=22, h=18):
-    """뒤주: the rice chest 태오 hides behind, too small for him."""
+    """뒤주: the rice chest 티오 hides behind, too small for him."""
     s = Spr(w, h)
     for x in (2, w - 5):
         s.add('leg', WOOD, P((x, h - 1), (x, h - 4), (x + 3, h - 4), (x + 3, h - 1)), flat=1)

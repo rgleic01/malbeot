@@ -98,3 +98,14 @@ export function notice(parent: HTMLElement, text: string, ms = 3500): void {
     window.setTimeout(() => n.remove(), 500);
   }, ms);
 }
+
+/** A notice made from markup that is already safe (bilingual lines from content). */
+export function noticeHtml(parent: HTMLElement, html: string, ms = 3500, big = false): void {
+  const n = el(big ? "notice big" : "notice", html);
+  parent.append(n);
+  requestAnimationFrame(() => n.classList.add("on"));
+  window.setTimeout(() => {
+    n.classList.remove("on");
+    window.setTimeout(() => n.remove(), 500);
+  }, ms);
+}

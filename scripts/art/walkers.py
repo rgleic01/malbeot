@@ -405,7 +405,7 @@ ALOY_ROWS = [
      "..wwWWw.wWWw...."],
 ]
 THEO = palette(key({"D": "4a3224", "d": "2e1e16", "W": "f6f4ee", "w": "d6d2c8", "E": "b8d8a0", "n": "e8a8a0"}, "2a2420"), EYES)
-# 태오 sitting up very straight: long white fur, a dark cap split by a white blaze, dark ears (one tip white).
+# 티오 sitting up very straight: long white fur, a dark cap split by a white blaze, dark ears (one tip white).
 THEO_ROWS = [
     "..W.......d.....",
     ".dDd.....dDd....",
@@ -427,7 +427,7 @@ THEO_ROWS = [
     "..WW.WWW.WW..dD.",
     "..ww.www.ww.dDd.",
 ]
-# 태오 behind the rice chest: only the top of his head, looking over it.
+# 티오 behind the rice chest: only the top of his head, looking over it.
 THEO_PEEK = [
     "..W.......d.....",
     ".dDd.....dDd....",

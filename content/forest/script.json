@@ -34,7 +34,7 @@
     "first": [
       { "ko": "어서 와. 신발 벗고, 발 닦고, 저기 앉아.", "en": "Welcome. Shoes off, wipe your feet, sit over there." },
       { "ko": "나는 에일로이야. 여기 주인이지.", "en": "I’m Aloy. I own this place." },
-      { "ko": "뒤주 뒤에 있는 애는 태오야. 쳐다보지 마. 부끄러움을 많이 타.", "en": "The one behind the rice chest is Theo. Don’t stare. He’s very shy." }
+      { "ko": "뒤주 뒤에 있는 애는 티오야. 쳐다보지 마. 부끄러움을 많이 타.", "en": "The one behind the rice chest is Theo. Don’t stare. He’s very shy." }
     ],
     "greet": [
       { "ko": "또 왔어? 국밥이지?", "en": "You again? Soup, right?" },
@@ -45,12 +45,12 @@
     ],
     "ask": { "ko": "그래서, 뭐 줄까?", "en": "So, what’ll it be?" },
     "order": [
-      { "ko": "태오! 국밥 하나! 계란 넣어서!", "en": "Theo! One soup! With an egg!" },
-      { "ko": "태오! 여기 국밥 하나 더! 빨리!", "en": "Theo! One more soup here! Quick!" }
+      { "ko": "티오! 국밥 하나! 계란 넣어서!", "en": "Theo! One soup! With an egg!" },
+      { "ko": "티오! 여기 국밥 하나 더! 빨리!", "en": "Theo! One more soup here! Quick!" }
     ],
     "serve": [
       { "ko": "뜨거워. 천천히 먹어.", "en": "It’s hot. Eat slowly." },
-      { "ko": "남기지 마. 태오가 속상해해.", "en": "Don’t leave any. It upsets Theo." },
+      { "ko": "남기지 마. 티오가 속상해해.", "en": "Don’t leave any. It upsets Theo." },
       { "ko": "맛있지? 알아.", "en": "Good, isn’t it? I know." }
     ],
     "charms": { "ko": "부적도 열 장 채워 놨어. 아껴 써.", "en": "I’ve topped your charms up to ten, too. Don’t waste them." },
@@ -62,29 +62,29 @@
     "noSoup": { "ko": "안 먹고 그냥 가? 별일이네.", "en": "Leaving without eating? Well, that’s a first." },
     "theo": [
       { "ko": "잘 있지. 네가 안 볼 때는.", "en": "He’s fine. When you’re not looking." },
-      { "ko": "태오? 네 숟가락 놓고 도망갔어.", "en": "Theo? He put your spoon down and ran." }
+      { "ko": "티오? 네 숟가락 놓고 도망갔어.", "en": "Theo? He put your spoon down and ran." }
     ],
     "newFriend": { "ko": "또 데려왔어? 발부터 닦아 줘.", "en": "You’ve brought another one? Wipe its feet first." },
     "tableFull": { "ko": "밥상에는 여섯까지만 앉을 수 있어. 나머지는 마당 항아리에서 쉬라고 해.", "en": "The table only seats six. Tell the rest they can sleep in the jars in the yard." },
     "beatJeongho": { "ko": "정호를 이겼어? 그럼 오늘은 계란 두 개.", "en": "You beat Jeongho? Then it’s two eggs today." },
     "wake": [
       { "ko": "일어났어? 거기 내 자리야.", "en": "You’re awake? That’s my spot." },
-      { "ko": "너 숲에서 쓰러졌어. 태오가 업고 왔어.", "en": "You collapsed in the forest. Theo carried you here." },
+      { "ko": "너 숲에서 쓰러졌어. 티오가 업고 왔어.", "en": "You collapsed in the forest. Theo carried you here." },
       { "ko": "잃어버린 건 없어. 국밥 값은 적어 놨고.", "en": "You haven’t lost anything. And the soup’s on your tab." }
     ]
   },
   "you": {
     "soup": { "ko": "국밥 한 그릇 주세요.", "en": "A bowl of soup, please." },
-    "theo": { "ko": "태오는 잘 있어요?", "en": "How’s Theo?" },
+    "theo": { "ko": "티오는 잘 있어요?", "en": "How’s Theo?" },
     "bye": { "ko": "다음에 올게요.", "en": "I’ll come back later." }
   },
   "theo": [
-    { "ko": "태오가 뒤주 뒤로 쏙 숨었다.", "en": "Theo ducked behind the rice chest." },
-    { "ko": "태오가 뒤주 뒤에서 몰래 보고 있다.", "en": "Theo is watching you in secret from behind the rice chest." },
-    { "ko": "태오가 조용히 고개를 숙여 인사했다.", "en": "Theo bowed quietly." },
-    { "ko": "태오가 옆에 와서 앉았다. 모르는 척하자.", "en": "Theo has come to sit beside you. Let’s pretend not to notice." }
+    { "ko": "티오가 뒤주 뒤로 쏙 숨었다.", "en": "Theo ducked behind the rice chest." },
+    { "ko": "티오가 뒤주 뒤에서 몰래 보고 있다.", "en": "Theo is watching you in secret from behind the rice chest." },
+    { "ko": "티오가 조용히 고개를 숙여 인사했다.", "en": "Theo bowed quietly." },
+    { "ko": "티오가 옆에 와서 앉았다. 모르는 척하자.", "en": "Theo has come to sit beside you. Let’s pretend not to notice." }
   ],
-  "theoName": { "ko": "태오", "en": "Theo" },
+  "theoName": { "ko": "티오", "en": "Theo" },
   "tab": { "ko": "외상: 국밥 {N}그릇", "en": "On your tab: {N} bowls of soup" },
   "catch": {
     "lay": { "ko": "{B} 앞에 부적을 놓았다.", "en": "You laid a charm in front of {B}." },

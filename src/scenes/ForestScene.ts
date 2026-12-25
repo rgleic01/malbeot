@@ -18,6 +18,12 @@ import { inkCover } from "../ui/inkWipe";
 import { RustleView } from "./rustleView";
 import { BookUi } from "../ui/book";
 import { InnYard } from "./inn";
+import cluesJson from "../../content/forest/clues.json";
+import { chainAfter, planHunt, type Clues, type Hunt, type HuntSpot } from "../world/hunt";
+import { wakingPatch } from "../world/rustle";
+import { ChainBadge, ClueBox } from "../ui/huntUi";
+import { noticeHtml } from "../ui/screens";
+import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
@@ -152,6 +158,9 @@ export class ForestScene extends Phaser.Scene {
   private overlay?: { key(code: string): void };
   private inn?: InnYard;
   private talkEnded = 0;
+  private hunt?: { plan: Hunt; shown: HuntSpot[]; box: ClueBox };
+  private lastClue: { who?: string; where?: string } = {};
+  private chainBadge!: ChainBadge;
 
   constructor() {
     super("forest");
@@ -183,6 +192,8 @@ export class ForestScene extends Phaser.Scene {
     this.rustling = new Rustling(this.map);
     this.rview = new RustleView(this, (x, y) => this.grass.get(`${x},${y}`) ?? [], () => this.you.feet, ZOOM);
     this.rview.mount(this.ui);
+    this.chainBadge = new ChainBadge(this.ui);
+    this.chainBadge.set(this.save.chain);
     this.say = new SayBox(this.ui);
 
     this.add.image(0, 0, "forest-ground").setOrigin(0).setDepth(0);
@@ -265,7 +276,7 @@ export class ForestScene extends Phaser.Scene {
     this.glow = this.add.image(lx, ly + 5, "lamp-glow").setBlendMode(Phaser.BlendModes.ADD).setDepth(5000);
   }
 
-  /** 에일로이 on her platform, 태오 behind the rice chest, the jars. */
+  /** 에일로이 on her platform, 티오 behind the rice chest, the jars. */
   private innCats(): void {
     const plat = this.items.find((e) => e.it.s === "platform")?.it;
     const chest = this.items.find((e) => e.it.s === "ricechest")?.it;
@@ -312,6 +323,7 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     if (e.repeat) return;
+    if (e.code !== "KeyR") this.hunt?.box.other();
     switch (e.code) {
       case "KeyT": {
         const on = showEnglish();
@@ -343,6 +355,12 @@ export class ForestScene extends Phaser.Scene {
             this.busy = false;
           });
         }
+        return;
+      case "KeyF":
+        if (!this.busy) this.toggleHunt();
+        return;
+      case "KeyR":
+        this.hunt?.box.again();
         return;
       case "KeyC":
         if (!this.busy && !this.you.moving) {
@@ -415,6 +433,12 @@ export class ForestScene extends Phaser.Scene {
     this.save.at = { x: this.you.tx, y: this.you.ty, dir: this.you.dir };
     if (this.lastJump) playSfx("drop");
     if (this.map.isGrass(this.you.tx, this.you.ty)) this.part(this.you.tx, this.you.ty);
+    if (this.hunt) {
+      const hs = this.hunt.shown.find((s) => s.x === this.you.tx && s.y === this.you.ty);
+      if (hs) return void this.huntStep(hs);
+      // Walked well away: the hunt is quietly over, nothing lost.
+      if (this.hunt.shown.every((s) => Math.max(Math.abs(s.x - this.you.tx), Math.abs(s.y - this.you.ty)) > 16)) this.endHunt();
+    }
     const spot = this.rustling.at(this.you.tx, this.you.ty);
     if (spot) return void this.intoFight(spot);
     const fresh = this.rustling.step(this.you.tx, this.you.ty, this.save.chain, Math.random);
@@ -426,6 +450,54 @@ export class ForestScene extends Phaser.Scene {
       this.kitten.face(toward(this.kitten.tx, this.kitten.ty, s.x, s.y));
       this.tweens.add({ targets: this.kitten.sprite, y: this.kitten.sprite.y - 2, duration: 70, yoyo: true });
     }
+  }
+
+  // ── the sound hunt ───────────────────────────────────────────────────────
+
+  /** F by tall grass: three spots rustle alike and a clue says where the one you want is. F again: stop. */
+  private toggleHunt(): void {
+    if (this.hunt) {
+      playSfx("back");
+      return this.endHunt();
+    }
+    if (!this.save.flags.hunt) return;
+    const patch = wakingPatch(this.map, this.you.tx, this.you.ty);
+    if (!patch) return void playSfx("back");
+    const plan = planHunt(patch, [this.you.tx, this.you.ty], this.save.chain, cluesJson as unknown as Clues, Math.random, this.lastClue);
+    if (!plan) return void playSfx("back");
+    this.rustling.hush(patch.id);
+    const shown = plan.spots.map((s) => ({ ...s, alike: true }));
+    this.rview.keep(this.rustling.spots);
+    this.rview.add(shown);
+    this.lastClue = { who: plan.clue.who?.ko, where: plan.clue.where.ko };
+    playSfx("whistle");
+    this.hunt = { plan, shown, box: new ClueBox(this.ui, plan) };
+    // The kitten's ears go up.
+    this.tweens.add({ targets: this.kitten.sprite, y: this.kitten.sprite.y - 2, duration: 70, yoyo: true });
+  }
+
+  private endHunt(): void {
+    if (!this.hunt) return;
+    this.hunt.box.destroy();
+    this.rustling.release(this.hunt.plan.target.patch);
+    this.hunt = undefined;
+    this.rview.keep(this.rustling.spots);
+  }
+
+  /** Stepped on one of the three: the chain moves, a word says how it went, and the fight starts. */
+  private huntStep(spot: HuntSpot): void {
+    const before = this.save.chain;
+    this.save.chain = chainAfter(before, spot);
+    this.endHunt();
+    const H = forestScript.hunt as unknown as Record<string, Line>;
+    if (spot.target) {
+      playSfx("readRight");
+      noticeHtml(this.ui, bi(this.save.chain >= 10 && before < 10 ? H.chainFull : H.found), 1600, true);
+    } else if (!spot.who.rare) noticeHtml(this.ui, bi(H.notThis), 1600, true);
+    this.chainBadge.set(this.save.chain);
+    this.busy = true;
+    this.held = [];
+    void clock.wait(450).then(() => this.intoFight({ x: spot.x, y: spot.y, who: spot.who, patch: spot.patch }));
   }
 
   // ── into a fight and back ────────────────────────────────────────────────
@@ -452,9 +524,18 @@ export class ForestScene extends Phaser.Scene {
     this.ui.replaceChildren();
     vignette(this.ui);
     this.rview.mount(this.ui);
+    this.chainBadge = new ChainBadge(this.ui);
+    this.chainBadge.set(this.save.chain);
     this.say = new SayBox(this.ui);
     this.held = [];
     this.cameras.main.fadeIn(300, 14, 17, 25);
+    if (end === "caught" && !this.save.flags.hunt) {
+      this.save.flags.hunt = true;
+      this.store();
+      await clock.wait(400);
+      playSfx("learn");
+      await this.talk(forestScript.hunt.unlocked);
+    }
     if (end === "out") {
       healAll(this.save.team);
       const p = this.map.find("P")!;

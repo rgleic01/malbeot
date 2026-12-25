@@ -1,4 +1,4 @@
-// The inn (주막) yard: 에일로이 on her platform takes orders, 태오 hides behind the rice chest whenever you face him and
+// The inn (주막) yard: 에일로이 on her platform takes orders, 티오 hides behind the rice chest whenever you face him and
 // creeps out when you turn away, and the jars hold the friends who aren't travelling with you.
 import Phaser from "phaser";
 import walkersJson from "../../public/assets/walkers/walkers.json";
@@ -9,7 +9,7 @@ import { fromJar, healAll, toFront, toJar, WILD } from "../rules/wild";
 import type { SaveData } from "../state/save";
 import { choose } from "../ui/forestUi";
 import { bi, escapeHtml } from "../ui/lang";
-import { notice } from "../ui/screens";
+import { noticeHtml } from "../ui/screens";
 import { TeamList } from "../ui/team";
 import { STEP, type Dir } from "../world/forest";
 import { forestScript, pickOne } from "../world/forestContent";
@@ -47,7 +47,7 @@ export class InnYard {
     }
   }
 
-  // ── 태오 ─────────────────────────────────────────────────────────────────
+  // ── 티오 ─────────────────────────────────────────────────────────────────
 
   /** Facing him (looking his way, close enough to see him): he hides. Looking away for a moment: he creeps out. */
   update(dt: number): void {
@@ -151,11 +151,11 @@ export class InnYard {
     }
     save.tab += 1;
     await this.say(pickOne(A.pay as Line[]));
-    notice(this.h.ui, `${bi(forestScript.tab, { N: save.tab }, { N: save.tab })}`, 2200);
+    noticeHtml(this.h.ui, bi(forestScript.tab, { N: save.tab }, { N: save.tab }), 2200);
     await this.say(A.done as Line);
   }
 
-  /** 태오 brings the bowl: out from behind the chest, to the platform and back, quick and low. */
+  /** 티오 brings the bowl: out from behind the chest, to the platform and back, quick and low. */
   private async theoRuns(): Promise<void> {
     if (!this.theo || !this.aloy) return;
     this.theoBusy = true;

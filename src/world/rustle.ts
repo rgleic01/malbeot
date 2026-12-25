@@ -78,6 +78,17 @@ export class Rustling {
     return this.spots.find((s) => s.x === x && s.y === y);
   }
 
+  /** A sound hunt is on in this patch: no ordinary spots there until it's released. */
+  hush(patch: string): void {
+    this.spots = this.spots.filter((s) => s.patch !== patch);
+    this.resting.set(patch, Infinity);
+  }
+
+  /** The hunt is over: the patch rests a few steps, then rustles as usual. */
+  release(patch: string): void {
+    this.resting.set(patch, RUSTLE.rest);
+  }
+
   /** A fight started from this spot: the patch's spots go quiet and it rests for a few steps. */
   fought(spot: Spot): void {
     this.spots = this.spots.filter((s) => s.patch !== spot.patch);

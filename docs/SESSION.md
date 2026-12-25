@@ -1,7 +1,9 @@
 # Session log
 
-**Now:** plan 02, step 6 is done (the team, the inn and its cats). Next: step 7, the sound hunt (check for new PRs
-first). Waiting on Rob: pick the `aloy` and `clue` voices from `audio-audition/index.html`.
+**Now:** plan 02, step 7 is done (the sound hunt). Next: step 8, 정호 at the shrine (check for new PRs first).
+Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Their lines aren't rendered yet: the Gemini daily limit
+(100) ran out; run `npm run audio` again after it resets (122 lines to make, so it takes two days), then
+`npm run audio:check`.
 
 **Answered (Dec 2026):** the soup-run balance row stays as the plan has it; revisit only if the forest feels too easy.
 
@@ -13,6 +15,9 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 20% heal being of what was lost, or the run being the walk out through all patches)?
 
 ## Missing or doubtful Korean
+- The inn's tall white cat is now 티오 (was 태오), Rob's call, Dec 2026. Every particle is unchanged (both end in a
+  vowel). The content session may want to glance at the 10 lines that name him in `content/forest/script.json`.
+- `content/forest/clues.json` still says `"reviewed": false`.
 - `content/forest/script.json` → `menu.gameTitle`: added by me as 말벗 / Malbeot (the game's own name, for the title
   screen; nothing else in the content named it). Please confirm or replace.
 
@@ -21,21 +26,33 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02, step 7: the sound hunt.** `src/world/hunt.ts` (tested): `planHunt` puts three spots in the patch, each on
+  the grass tile nearest one of its landmarks; the target sits by the landmark the "where" line names. Chain 3+: a "who"
+  line first. Chain 6+: a decoy shares the target's landmark, is a different spirit, and both show their sound words.
+  Clue lines respect `from` and never repeat the last one. `chainAfter`: right +1, 별난 keeps it, wrong −1 (never to
+  zero from 1). In the forest: the first catch unlocks it (a line says so); F by grass starts a hunt (ordinary spots in
+  that patch go quiet), the three spots rustle in step, and the clue box at the bottom says it (voice `clue`, words a
+  second later; R again, R twice slower; F stops). A bell line shows if one spot is 별난. Stepping on a spot moves the
+  chain ("찾았다!" / "어? 다른 애가 나왔다."), then the fight; walking 16 tiles away ends it quietly. The chain shows top left
+  ("N번 연속"). Sound words in the grass now use the clue voice too (wild spirits have no voices of their own).
+  `scripts/audio/lines.mjs` now collects the forest: 정호's and 에일로이's lines, every clue, each wild spirit's name
+  and sound word (voice clue), and book pages (voice book, not cast). Fixed: the tab notice showed raw markup
+  (`noticeHtml`).
 - **Plan 02, step 6: the team, the inn and its cats.** Rules: `toFront`, `toJar` (never the last one), `fromJar`
   (never a seventh), tested. `ui/team.ts` is one list for three uses: C opens the team (Enter puts one at the front;
   it shows charms and the tab), E on the jars moves friends between the team and the jars (← →), and in a fight
   "누가 나갈까?" chooses who goes out: swapping costs the turn (the kitten sulks when it's swapped out), and when one is
   worn out you choose the next (straight away if only one is left). `scenes/inn.ts`: E on the platform talks to
   에일로이 (her three first lines once, then a random greeting; she notices a newly caught friend and, with a full
-  table and jars in use, says so); then soup / 태오 / goodbye. Soup: 태오 runs the bowl to the platform and back,
+  table and jars in use, says so); then soup / 티오 / goodbye. Soup: 티오 runs the bowl to the platform and back,
   everyone is healed, charms go back to ten (she says so only if they were short), one more bowl on the tab, saved.
-  태오 hides behind the rice chest whenever you face his way within nine tiles, and creeps out (slowly) about a second
+  티오 hides behind the rice chest whenever you face his way within nine tiles, and creeps out (slowly) about a second
   after you look away; E on the chest reads one of his lines. Save: `flags.aloy` and `innFriends` added with defaults,
   so old version-1 saves still load (tested). A 350 ms beat after a conversation ends stops the closing Enter from
   starting it again. Voices: `audio-audition/` has 에일로이 (Leda, Aoede, Despina, Kore) and the clue voice (Achernar,
   Vindemiatrix, Iapetus, Gacrux); Sulafat was left out of 에일로이's list because it is already the move voice. The
   daily Gemini limit (100) stopped two clips: `clue/name` for Iapetus and Gacrux. The transcriber misheard the shouted
-  "태오!" in every 에일로이 voice and 구르는 in every clue voice: listen closely to those.
+  "티오!" in every 에일로이 voice and 구르는 in every clue voice: listen closely to those.
 - **Plan 02, step 5: the catch and the book.** `scenes/catchFx.ts`. Charm (2): the line, then the paper (a generated
   yellow 부적 with a cinnabar border) slides along the ground to lie between the two spirits. The world goes quiet: a
   dark veil, the front grass and your spirit dim, the name plate goes. The name is spoken (voice `clue`, browser voice
@@ -73,7 +90,7 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
   `scripts/art/forest_map.py --build` paints `public/assets/forest/` (ground, water frames, atlas, scene.json); trees
   are only as tall as the blocked rows behind them, so none hides a path; a tree you walk behind goes see-through.
   `walkers.py` writes the map-size people and cats (`public/assets/walkers/`): you, 정호, the three kittens (walk in
-  four directions, sit), 에일로이 on her bolster and 태오 peeking over the rice chest, drawn from the markings in
+  four directions, sit), 에일로이 on her bolster and 티오 peeking over the rice chest, drawn from the markings in
   ART_DIRECTION.md. Full map: `docs/reference/forest-map.png`.
   Game: a title screen with two slots (a new one asks your name, then the kitten pick and first fight as in plan 01,
   then a fade to the inn where 정호 says he'll wait at the shrine and runs off); `ForestScene` walks on the grid
