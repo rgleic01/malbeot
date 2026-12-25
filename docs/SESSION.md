@@ -1,7 +1,7 @@
 # Session log
 
-**Now:** plan 02, step 3 is done: the forest's rules (`src/rules/wild.ts`, 17 tests) and the balance table
-(`tools/forest.mjs`, run by `npm run balance`). Next: step 4, rustling spots and wild fights (check for new PRs first).
+**Now:** plan 02, step 4 is done: rustling spots and wild fights. Next: step 5, the catch and the book, then stop
+and show Rob.
 
 **For Rob:** the balance row "wins in a row on one bowl of soup" doesn't land. Using the plan's rules as written, my
 kitten-alone runs by the inn go 55 / 60 / 60 (the cap) against the plan's 13 / 10 / 6: with XP on, the kitten
@@ -19,6 +19,18 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02, step 4: rustling and wild fights.** No new PRs before it. `src/world/rustle.ts` (tested): coming within 4
+  tiles of a patch's grass wakes one spot (two, 40% of the time) on your screen, at least 2 tiles from you; it waits
+  until you step on it or walk 16 tiles away; after a fight the patch rests 8 steps. `rustleView.ts` shows it: the grass
+  shakes, leaves jump, sometimes a glint (gold for 별난, which also rings a faint bell); the rustle is panned and louder
+  as you get closer; the sound word is spoken, then written over the grass a second later (straight away when muted).
+  The kitten stands and faces the nearest spot instead of sitting. Stepping on a spot: the grass bursts, a stroke of ink
+  wipes across (`ui/inkWipe.ts`), and the spirit drops onto the battle screen as the ink lifts (about 0.9 s).
+  `WildScene`: the panel asks fight / charm / swap / run (1–4); the move list goes back with Esc. Charm is greyed until
+  step 5, swap until there is someone to swap to. Running always works. A win gives XP (shown), levels, 20% health back,
+  and the kitten struts; if your spirit is worn out the next able one comes out; if all are, you wake at the inn to
+  에일로이's lines. The forest sleeps during the fight and keeps your place; the save is written after every fight.
+  Engine: `round()` takes a null move for a turn spent on something else; `Battle` takes ready-made fighters.
 - **Plan 02, step 2: the forest.** Merged PR #2 (art: 두꺼비, 까치, 반딧불이, the inn cats) and PR #3 (all the forest's
   Korean). `content/forest/layout.txt` is the map (72×54 tiles; legend in `map.json`), drawn once by a throwaway
   generator and edited by hand since. `map.json` lists the five patches with their levels and landmarks; a test checks

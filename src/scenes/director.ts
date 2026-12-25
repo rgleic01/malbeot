@@ -166,7 +166,7 @@ export class Director {
       const turnStart = performance.now();
       const shout = start.shout !== undefined ? script.shouts[start.shout] : undefined;
       if (shout) await this.shoutIntro(shout);
-      const choice = await this.choose(b, !!shout);
+      const choice = (await this.choose(b, !!shout))!;
       this.hud.showStances(false);
       this.hud.bubble(null);
       this.revealShout = undefined;
@@ -219,8 +219,8 @@ export class Director {
 
   private chosen = false;
 
-  /** The player picks a move (and maybe a stance). */
-  private choose(b: Battle, shoutTurn: boolean): Promise<{ move: string; stance?: Stance }> {
+  /** The player picks a move (and maybe a stance). With `allowBack`, Esc or Backspace gives null: back to the menu before. */
+  choose(b: Battle, shoutTurn: boolean, allowBack = false): Promise<{ move: string; stance?: Stance } | null> {
     const p = b.player;
     const ids = spirits[p.id].moves;
     const slots = (): MoveSlot[] => ids.map((id) => ({
@@ -283,12 +283,18 @@ export class Director {
         if (k.code === "ArrowUp" || k.code === "KeyW") return move(0, -1);
         if (k.code === "ArrowDown" || k.code === "KeyS") return move(0, 1);
         if (CONFIRM.has(k.code)) return void pick(this.cursor);
+        if (allowBack && (k.code === "Escape" || k.code === "Backspace")) {
+          playSfx("back");
+          this.host.setKeys(undefined);
+          this.hud.onMoveClick = this.hud.onMoveHover = this.hud.onStanceClick = undefined;
+          resolve(null);
+        }
       });
     });
   }
 
   /** Plays a turn's events: each move's animation, then what it did. */
-  private async play(events: BattleEvent[], b: Battle, views: Record<Side, FighterView>, giant: boolean): Promise<void> {
+  async play(events: BattleEvent[], b: Battle, views: Record<Side, FighterView>, giant: boolean): Promise<void> {
     const name = (side: Side) => spirits[b.fighter(side).id].ko;
     const nameEn = (side: Side) => spirits[b.fighter(side).id].en;
     const other = (side: Side): Side => (side === "player" ? "rival" : "player");

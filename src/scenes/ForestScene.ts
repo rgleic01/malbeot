@@ -12,6 +12,11 @@ import { showEnglish } from "../ui/lang";
 import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
+import { Rustling, type Spot } from "../world/rustle";
+import { healAll } from "../rules/wild";
+import { inkCover } from "../ui/inkWipe";
+import { RustleView } from "./rustleView";
+import type { WildEnd, WildStart } from "./WildScene";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
 type WalkerSheet = { frameWidth: number; frameHeight: number; feet: { x: number; y: number }; poses: Record<string, number[]> };
@@ -140,6 +145,8 @@ export class ForestScene extends Phaser.Scene {
   private sinceSave = 0;
   private moved = false;
   private swayClock = 0;
+  private rustling!: Rustling;
+  private rview!: RustleView;
 
   constructor() {
     super("forest");
@@ -168,6 +175,9 @@ export class ForestScene extends Phaser.Scene {
     this.ui = document.getElementById("ui")!;
     this.ui.replaceChildren();
     vignette(this.ui);
+    this.rustling = new Rustling(this.map);
+    this.rview = new RustleView(this, (x, y) => this.grass.get(`${x},${y}`) ?? [], () => this.you.feet, ZOOM);
+    this.rview.mount(this.ui);
     this.say = new SayBox(this.ui);
 
     this.add.image(0, 0, "forest-ground").setOrigin(0).setDepth(0);
@@ -209,7 +219,10 @@ export class ForestScene extends Phaser.Scene {
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", this.releaseAll);
+    const wake = (_sys: unknown, d: { end: WildEnd }) => void this.back(d.end);
+    this.events.on(Phaser.Scenes.Events.WAKE, wake);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.WAKE, wake);
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", this.releaseAll);
@@ -320,7 +333,13 @@ export class ForestScene extends Phaser.Scene {
     if (!this.you.moving && !this.busy && !this.say.open) this.tryStep();
     if (!this.you.moving && !this.kitten.moving) {
       this.idleMs += delta;
-      if (this.idleMs > 450 && !this.kitten.sitting) {
+      // Something rustling nearby: the kitten stands and turns its ears that way. Otherwise it sits.
+      const spot = this.rview.nearest();
+      const near = spot && Math.abs(spot.x - this.kitten.tx) + Math.abs(spot.y - this.kitten.ty) <= 9;
+      if (near) {
+        const dir = toward(this.kitten.tx, this.kitten.ty, spot.x, spot.y);
+        if (this.kitten.sitting || this.kitten.dir !== dir) this.kitten.face(dir);
+      } else if (this.idleMs > 450 && !this.kitten.sitting) {
         this.kitten.sitting = true;
         this.kitten.pose();
       }
@@ -328,6 +347,7 @@ export class ForestScene extends Phaser.Scene {
     this.sinceSave += delta;
     if (this.moved && this.sinceSave > 8000 && !this.you.moving) this.store();
     this.animate(delta);
+    this.rview.update(delta, this.cameras.main, this.busy);
   }
 
   private tryStep(): void {
@@ -355,6 +375,64 @@ export class ForestScene extends Phaser.Scene {
     this.save.at = { x: this.you.tx, y: this.you.ty, dir: this.you.dir };
     if (this.lastJump) playSfx("drop");
     if (this.map.isGrass(this.you.tx, this.you.ty)) this.part(this.you.tx, this.you.ty);
+    const spot = this.rustling.at(this.you.tx, this.you.ty);
+    if (spot) return void this.intoFight(spot);
+    const fresh = this.rustling.step(this.you.tx, this.you.ty, this.save.chain, Math.random);
+    this.rview.keep(this.rustling.spots);
+    if (fresh.length) {
+      this.rview.add(fresh);
+      // Ears up: a little hop toward the sound.
+      const s = fresh[0];
+      this.kitten.face(toward(this.kitten.tx, this.kitten.ty, s.x, s.y));
+      this.tweens.add({ targets: this.kitten.sprite, y: this.kitten.sprite.y - 2, duration: 70, yoyo: true });
+    }
+  }
+
+  // ── into a fight and back ────────────────────────────────────────────────
+
+  /** The grass bursts open, a stroke of ink wipes the screen, and the fight begins. Under a second. */
+  private async intoFight(spot: Spot): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    this.buffered = undefined;
+    this.rustling.fought(spot);
+    this.rview.burst(spot);
+    this.rview.keep(this.rustling.spots);
+    await clock.wait(140);
+    playSfx("brush");
+    await inkCover(260);
+    this.unpart();
+    const data: WildStart = { slot: this.slot, save: this.save, who: spot.who };
+    this.scene.launch("wild", data);
+    this.scene.sleep();
+  }
+
+  /** Back from a fight: rebuild the words on screen, and wake at the inn if everyone was worn out. */
+  private async back(end: WildEnd): Promise<void> {
+    this.ui.replaceChildren();
+    vignette(this.ui);
+    this.rview.mount(this.ui);
+    this.say = new SayBox(this.ui);
+    this.held = [];
+    this.cameras.main.fadeIn(300, 14, 17, 25);
+    if (end === "out") {
+      healAll(this.save.team);
+      const p = this.map.find("P")!;
+      this.you.tx = p.x;
+      this.you.ty = p.y + 2;
+      this.you.place();
+      this.you.face("up");
+      const k = this.behind(this.you.tx, this.you.ty, "up");
+      this.kitten.tx = k.x;
+      this.kitten.ty = k.y;
+      this.kitten.place();
+      this.rustling = new Rustling(this.map);
+      this.rview.keep([]);
+      this.store();
+      await clock.wait(400);
+      for (const line of forestScript.aloy.wake as Line[]) await this.talk(line, forestScript.aloy.name as Line, "aloy");
+    }
+    this.busy = false;
   }
 
   /** The tile behind you, for the kitten to stand on. */
@@ -488,4 +566,10 @@ export class ForestScene extends Phaser.Scene {
       this.scene.start("title");
     }
   }
+}
+
+/** The way from one tile to another, for turning to face it. */
+function toward(fx: number, fy: number, tx: number, ty: number): Dir {
+  const dx = tx - fx, dy = ty - fy;
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
 }

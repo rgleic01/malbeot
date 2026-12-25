@@ -6,6 +6,7 @@ import "./ui/ui.css";
 import { ArenaScene } from "./scenes/ArenaScene";
 import { ForestScene } from "./scenes/ForestScene";
 import { TitleScene } from "./scenes/TitleScene";
+import { WildScene } from "./scenes/WildScene";
 import { sound } from "./audio/sound";
 import { clock } from "./clock";
 import { restoreEnglish } from "./ui/lang";
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true },
   // ?dev, ?test and ?arena go straight to plan 01's battle screen; otherwise the title screen.
-  scene: ["dev", "test", "arena"].some((k) => new URLSearchParams(location.search).has(k)) ? [ArenaScene, TitleScene, ForestScene] : [TitleScene, ArenaScene, ForestScene],
+  scene: ["dev", "test", "arena"].some((k) => new URLSearchParams(location.search).has(k)) ? [ArenaScene, TitleScene, ForestScene, WildScene] : [TitleScene, ArenaScene, ForestScene, WildScene],
 });
 window.addEventListener("resize", fit);
 fit();

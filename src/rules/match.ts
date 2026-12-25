@@ -85,15 +85,21 @@ export type TurnStart = { turn: number; shout?: number; rivalMove: string };
 
 /** One battle in progress. */
 export class Battle {
-  readonly player: Fighter;
+  player: Fighter;
   readonly rival: Fighter;
   turn = 0;
   lastShout = -1;
   private planned?: TurnStart;
 
-  constructor(readonly setup: BattleSetup) {
-    this.player = makeFighter(setup.player.id, setup.player.level, "player", setup.player);
-    this.rival = makeFighter(setup.rival.id, setup.rival.level, "rival", setup.rival);
+  /** `given`: fighters already built (a wild spirit at 70% health, a team member as hurt as it is). */
+  constructor(readonly setup: BattleSetup, given: { player?: Fighter; rival?: Fighter } = {}) {
+    this.player = given.player ?? makeFighter(setup.player.id, setup.player.level, "player", setup.player);
+    this.rival = given.rival ?? makeFighter(setup.rival.id, setup.rival.level, "rival", setup.rival);
+  }
+
+  /** A different spirit of yours comes out. */
+  swapPlayer(f: Fighter): void {
+    this.player = f;
   }
 
   fighter(side: Side): Fighter {
@@ -123,8 +129,8 @@ export class Battle {
     return this.planned;
   }
 
-  /** Plays the turn. `stance` is the player's answer to a shout, if any. */
-  resolve(playerMove: string, stance: Stance | undefined, rng: Rng): { events: BattleEvent[]; readRight: boolean } {
+  /** Plays the turn. `stance` is the player's answer to a shout, if any. `playerMove` null: only the rival acts. */
+  resolve(playerMove: string | null, stance: Stance | undefined, rng: Rng): { events: BattleEvent[]; readRight: boolean } {
     if (!this.planned) throw new Error("resolve() before begin()");
     const { shout, rivalMove: rm } = this.planned;
     this.planned = undefined;

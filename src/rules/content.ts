@@ -37,6 +37,12 @@ export type Spirit = {
   base: { hp: number; attack: number; defence: number; speed: number };
   moves: string[];
   firstWord?: Line;
+  /** Forest spirits (plan 02): how often seen, the sound word, the book page, the 별난 line, three spellings. */
+  rarity?: string;
+  sound?: Line;
+  page?: Line;
+  odd?: Line;
+  spellings?: string[];
 };
 
 export type TypeInfo = { ko: string; en: string; color: string; strong: string[] };

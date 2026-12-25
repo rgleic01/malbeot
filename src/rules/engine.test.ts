@@ -190,3 +190,14 @@ describe("content", () => {
     for (const s of Object.values(spirits)) for (const m of s.moves) expect(moves[m]?.fx).toBeTruthy();
   });
 });
+
+describe("a turn spent on something else", () => {
+  it("lets only the other side act", () => {
+    const a = makeFighter("norangi", 6, "player"), b = makeFighter("solbangul", 5, "rival");
+    const events: string[] = [];
+    round(a, b, null, "momkung", seeded(1), (e) => events.push(e.k + ":" + ("who" in e ? e.who : "")));
+    expect(events.filter((e) => e.startsWith("use"))).toEqual(["use:rival"]);
+    expect(a.hp).toBeLessThan(a.max);
+    expect(b.hp).toBe(b.max);
+  });
+});

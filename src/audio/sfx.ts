@@ -72,11 +72,26 @@ export type Sfx =
   | "whoosh" | "swish" | "hit" | "thud" | "crit" | "ember" | "fireball" | "puff" | "shout" | "bite" | "leaves"
   | "crouch" | "glare" | "boing" | "splash" | "snore" | "dream" | "roar" | "sparkle" | "wave" | "faint" | "heal"
   | "levelUp" | "learn" | "move" | "pick" | "back" | "hop" | "step" | "whistle" | "readRight" | "spring" | "burnTick"
-  | "drop" | "blip" | "win";
+  | "drop" | "blip" | "win" | "rustle" | "bell" | "burst" | "brush" | "run";
 
-export function playSfx(name: Sfx, power = 0.5): void {
+/** `pan` −1 (left) to 1 (right) and `gain` 0–1 place a sound in the world: the grass to your left, far away. */
+export function playSfx(name: Sfx, power = 0.5, { pan = 0, gain = 1 }: { pan?: number; gain?: number } = {}): void {
   const out = sound.sfxOutput();
-  if (out) renderSfx(name, out.context, out.bus, power);
+  if (!out) return;
+  let bus: AudioNode = out.bus;
+  if (pan !== 0 || gain !== 1) {
+    const c = out.context;
+    const g = c.createGain();
+    g.gain.value = Math.max(0, Math.min(1, gain));
+    const panner = c.createStereoPanner();
+    panner.pan.value = Math.max(-1, Math.min(1, pan));
+    g.connect(panner);
+    panner.connect(out.bus);
+    bus = g;
+    // Let the nodes go once the sound has died away.
+    window.setTimeout(() => (g.disconnect(), panner.disconnect()), 2500);
+  }
+  renderSfx(name, out.context, bus, power);
 }
 
 export function renderSfx(name: Sfx, c: BaseAudioContext, bus: AudioNode, power = 0.5): void {
@@ -214,6 +229,24 @@ export function renderSfx(name: Sfx, c: BaseAudioContext, bus: AudioNode, power 
       break;
     case "win": // a short fanfare
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, bus, "square", f, f, t + i * 0.09, 0.07, i === 3 ? 0.6 : 0.1));
+      break;
+    case "rustle": // something moving in tall grass: a few dry, uneven swishes
+      for (let i = 0; i < 4; i++) burst(c, bus, t + i * 0.07 + Math.random() * 0.04, 0.12 + Math.random() * 0.08, 0.06 + Math.random() * 0.05, 3500 + Math.random() * 2500, 1500, "bandpass", 0.015, 1.2);
+      break;
+    case "bell": // 별난: a faint, high little bell under the rustle
+      tone(c, bus, "sine", 2093, 2093, t, 0.05, 1.1, 0.003);
+      tone(c, bus, "sine", 5274, 5274, t, 0.015, 0.5, 0.003);
+      break;
+    case "burst": // the grass bursts open
+      burst(c, bus, t, 0.45, 0.22, 6000, 900, "bandpass", 0.005, 0.8);
+      tone(c, bus, "sine", 180, 70, t, 0.35, 0.14);
+      break;
+    case "brush": // a stroke of ink across the screen
+      burst(c, bus, t, 0.3, 0.32, 600, 3200, "bandpass", 0.06, 1.8);
+      burst(c, bus, t + 0.05, 0.12, 0.3, 7000, 2500, "highpass", 0.04);
+      break;
+    case "run": // scampering away
+      for (let i = 0; i < 5; i++) tone(c, bus, "triangle", 500 + i * 60, 260, t + i * 0.06, 0.08, 0.05);
       break;
   }
 }

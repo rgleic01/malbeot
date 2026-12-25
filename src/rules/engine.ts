@@ -192,12 +192,19 @@ export function goesFirst(f: Fighter, id: string): boolean {
   return (f.ambush && !!moves[id].power) || !!moves[id].ambush;
 }
 
-/** One turn: order, both actions, burns. `a` and `b` read the shout via their `read` flag. */
-export function round(a: Fighter, b: Fighter, ma: string, mb: string, rng: Rng, sink?: Sink): void {
-  const pa = goesFirst(a, ma) ? 1 : 0;
-  const pb = goesFirst(b, mb) ? 1 : 0;
-  const first = pa !== pb ? pa > pb : a.s.speed !== b.s.speed ? a.s.speed > b.s.speed : rng() < 0.5;
-  const order: [Fighter, Fighter, string][] = first ? [[a, b, ma], [b, a, mb]] : [[b, a, mb], [a, b, ma]];
+/**
+ * One turn: order, both actions, burns. `a` and `b` read the shout via their `read` flag.
+ * `ma` null: `a` spent the turn on something else (a charm, a swap), so only `b` acts.
+ */
+export function round(a: Fighter, b: Fighter, ma: string | null, mb: string, rng: Rng, sink?: Sink): void {
+  let order: [Fighter, Fighter, string][];
+  if (ma === null) order = [[b, a, mb]];
+  else {
+    const pa = goesFirst(a, ma) ? 1 : 0;
+    const pb = goesFirst(b, mb) ? 1 : 0;
+    const first = pa !== pb ? pa > pb : a.s.speed !== b.s.speed ? a.s.speed > b.s.speed : rng() < 0.5;
+    order = first ? [[a, b, ma], [b, a, mb]] : [[b, a, mb], [a, b, ma]];
+  }
   for (const [x, y, m] of order) {
     if (x.hp <= 0 || y.hp <= 0) break;
     act(x, y, m, rng, sink);

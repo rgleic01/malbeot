@@ -190,3 +190,9 @@ body.show-en .say .who .en { color: #d8c8b0; font-size: 0.7em; margin-top: -0.1e
 .choose .opt.sel { background: var(--pick); border-color: var(--pick-edge); }
 .choose .opt.sel::before { content: ""; position: absolute; left: 16px; top: 50%; margin-top: -8px; border-left: 13px solid #8a4a22; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
 .game-title { font-size: 72px; top: 70px; letter-spacing: 2px; }
+.ink-wipe { position: absolute; left: 0; top: 0; width: 1281px; height: 720px; image-rendering: pixelated; pointer-events: none; z-index: 20; display: none; }
+.spot-words { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.spot-word { position: absolute; transform: translate(-50%, -100%); font-weight: 900; font-size: 30px; color: #fff3d6; text-shadow: 0 2px 0 #1a1420, 0 0 8px rgba(20,16,30,0.9); opacity: 0; transition: opacity 0.4s, transform 0.25s; white-space: nowrap; display: flex; flex-direction: column; align-items: center; }
+.spot-word.shown { opacity: 0.8; }
+.spot-word.shown.pulse { opacity: 1; transform: translate(-50%, -115%); }
+body.show-en .spot-word .en { font-size: 0.6em; font-weight: 700; }
