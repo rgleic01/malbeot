@@ -21,3 +21,7 @@ and four flat tones per colour, so they read at a glance in front of them.
 ## How it's made
 `scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py`, `forest_spirits.py` and `inn_cats.py` draw the
 creatures, `forest_dusk.py` the backdrop, and `export.py` writes the strips. `inn_cats.py` is a draft: it waits for photos.
+The forest map (plan 02): `map_kit.py` paints the ground from an ASCII layout (light + ramp, dithered, blue dusk shadows),
+`map_props.py` draws what stands on it with `sprite_kit` in the backdrop's colours, `walkers.py` holds the hand-drawn
+pixel grids for you and the kittens, and `forest_map.py` puts it together. They need numpy, scipy, Pillow, opencv and
+cairocffi: `python3 -m venv ~/artvenv && ~/artvenv/bin/pip install numpy scipy pillow opencv-python-headless cairocffi`.

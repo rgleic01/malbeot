@@ -1,8 +1,7 @@
 # Session log
 
-**Now:** plan 01 is done and signed off: Rob played all of it with sound, giants included, and answered the five
-questions "all good". All 40 spoken lines are recorded with Gemini voices, T shows English under the Korean, and the
-move panel says what the highlighted move does. Next is plan 02, which doesn't exist yet.
+**Now:** plan 02 (one evening in the forest) has started. Step 1, one still picture of the forest map, is done and
+waiting for Rob's verdict before the rest of the map is painted: `docs/reference/forest-still.png`.
 
 ## Missing or doubtful Korean
 (none yet)
@@ -12,6 +11,15 @@ move panel says what the highlighted move does. Next is plan 02, which doesn't e
 
 ## Notes
 (newest first)
+- **Plan 02, step 1: the forest still** (`~/artvenv/bin/python scripts/art/forest_map.py --still <out.png>`). One screen,
+  27×15 tiles: a path, a patch of 억새 (silver grass) with its three landmarks (a mossy rock, a big maple, the stream), a
+  persimmon tree, pines and maples, you facing the camera and 노랑이 sitting beside you. The ground follows the Polish
+  game's method (an ASCII layout turned into soft shapes, light + colour ramp, ordered dither), with our own palette:
+  the darkest step of every ground ramp leans ink blue, so shade reads as evening air, and a final dusk pass cools
+  the shadows and sinks the edges. Fixed twice after looking: (1) stair-stepped stream, flat navy water, a block of
+  wheat-yellow grass, daylight; (2) blotchy sky reflections, repeated bushes, pancake pines, box-bottomed grass clumps.
+  The art scripts need a Python with numpy, scipy, Pillow, opencv and cairocffi (`~/artvenv`, see ART_DIRECTION.md);
+  `export.py` rebuilds every existing PNG pixel for pixel in it.
 - **Plan 01 signed off (2026-12-25).** Rob is the only tester. The five questions at the end of the plan: all good.
   "One more" after the giants stays as it is.
 - **Move hints.** Each move in `moves.json` has a `hint`: one English line saying what it does, shown at the bottom of
