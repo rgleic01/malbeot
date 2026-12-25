@@ -18,6 +18,7 @@ import { inkCover } from "../ui/inkWipe";
 import { RustleView } from "./rustleView";
 import { BookUi } from "../ui/book";
 import { InnYard } from "./inn";
+import { bestLevel, jeonghoTeam, readyForJeongho } from "../rules/shrine";
 import cluesJson from "../../content/forest/clues.json";
 import { chainAfter, planHunt, type Clues, type Hunt, type HuntSpot } from "../world/hunt";
 import { wakingPatch } from "../world/rustle";
@@ -412,7 +413,9 @@ export class ForestScene extends Phaser.Scene {
     const dir = this.held[this.held.length - 1] ?? this.buffered;
     this.buffered = undefined;
     if (!dir) return;
-    const next = this.map.step(this.you.tx, this.you.ty, dir, this.save.flags);
+    let next = this.map.step(this.you.tx, this.you.ty, dir, this.save.flags);
+    // 정호 stands his ground.
+    if (next && this.jeongho && next.x === this.jeongho.tx && next.y === this.jeongho.ty) next = null;
     if (!next) {
       if (this.you.dir !== dir) this.you.face(dir);
       return;
@@ -536,7 +539,8 @@ export class ForestScene extends Phaser.Scene {
       playSfx("learn");
       await this.talk(forestScript.hunt.unlocked);
     }
-    if (end === "out") {
+    if (end === "beat" && !this.save.flags.shortcut) await this.openShortcut();
+    if (end === "out" || end === "lost") {
       healAll(this.save.team);
       const p = this.map.find("P")!;
       this.you.tx = p.x;
@@ -614,8 +618,13 @@ export class ForestScene extends Phaser.Scene {
     const { dx, dy } = STEP[this.you.dir];
     const x = this.you.tx + dx, y = this.you.ty + dy;
     const c = this.map.at(x, y);
+    if (this.jeongho && this.jeongho.tx === x && this.jeongho.ty === y) return this.meetJeongho();
     if (LOOK[c]) return this.talk(places[LOOK[c]].look);
-    if (c === "S") return this.talk(forestScript.map.shrineLocked);
+    if (c === "S") {
+      await this.talk(forestScript.map.shrineLocked);
+      if (this.jeongho) await this.talk(forestScript.jeongho.door, script.rival.name, "jeongho");
+      return;
+    }
     if (c === "x") return this.talk(forestScript.map.shortcutClosed);
     if (c === "P" || c === "a") return this.inn?.talkToAloy();
     if (c === "J") return this.inn?.openJars();
@@ -635,6 +644,49 @@ export class ForestScene extends Phaser.Scene {
     stopSpeaking();
     this.talkEnded = performance.now();
     this.busy = false;
+  }
+
+  // ── 정호 at the shrine ───────────────────────────────────────────────────
+
+  /** He turns to you. Alone, he sends you off for friends; otherwise it's a match (one more, once you've beaten him). */
+  private async meetJeongho(): Promise<void> {
+    const j = this.jeongho!;
+    const back: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };
+    j.face(back[this.you.dir]);
+    const J = forestScript.jeongho;
+    const who = script.rival.name;
+    if (!readyForJeongho(this.save.team)) return this.talk(J.alone, who, "jeongho");
+    const beaten = this.save.flags.jeongho;
+    if (!beaten && !this.save.flags.met) {
+      for (const line of J.arrive) await this.talk(line, who, "jeongho");
+      this.save.flags.met = true;
+    }
+    await this.talk(beaten ? J.again : J.start, who, "jeongho");
+    const team = jeonghoTeam(this.save.kitten, beaten, bestLevel(this.save.team, this.save.jars));
+    this.busy = true;
+    this.held = [];
+    this.buffered = undefined;
+    playSfx("whistle");
+    await clock.wait(200);
+    playSfx("brush");
+    await inkCover(260);
+    this.unpart();
+    const data: WildStart = { slot: this.slot, save: this.save, who: { ...team[0], rare: false }, jeongho: { team, again: beaten } };
+    this.scene.launch("wild", data);
+    this.scene.sleep();
+  }
+
+  /** You beat him the first time: the branches on the way home are gone. */
+  private async openShortcut(): Promise<void> {
+    this.save.flags.shortcut = true;
+    for (const e of this.items.filter((e) => e.it.tag === "branches")) {
+      this.tweens.add({ targets: e.img, alpha: 0, y: e.img.y + 6, duration: 500, onComplete: () => e.img.destroy() });
+    }
+    this.items = this.items.filter((e) => e.it.tag !== "branches");
+    this.store();
+    await clock.wait(500);
+    playSfx("learn");
+    await this.talk(forestScript.map.shortcutOpen);
   }
 
   // ── arriving ─────────────────────────────────────────────────────────────

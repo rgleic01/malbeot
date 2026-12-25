@@ -86,7 +86,7 @@ export type TurnStart = { turn: number; shout?: number; rivalMove: string };
 /** One battle in progress. */
 export class Battle {
   player: Fighter;
-  readonly rival: Fighter;
+  rival: Fighter;
   turn = 0;
   lastShout = -1;
   private planned?: TurnStart;
@@ -100,6 +100,12 @@ export class Battle {
   /** A different spirit of yours comes out. */
   swapPlayer(f: Fighter): void {
     this.player = f;
+  }
+
+  /** The rival sends out his next spirit: a fresh count of turns, so the shouts come on the same beat. */
+  swapRival(f: Fighter): void {
+    this.rival = f;
+    this.turn = 0;
   }
 
   fighter(side: Side): Fighter {

@@ -6,6 +6,8 @@ import { clock } from "../clock";
 import { script, spirits, type Line } from "../rules/content";
 import type { BattleEvent } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
+import { makeFighter } from "../rules/engine";
+import type { Foe } from "../rules/shrine";
 import { addCaught, caught, firstAble, healAfterWin, maxHp, memberFighter, shareXp, tryCatch, wildFighter, type Member, type Rustler } from "../rules/wild";
 import { showPage } from "../ui/book";
 import { TeamList } from "../ui/team";
@@ -23,9 +25,12 @@ import { Fx } from "./fx";
 import { art, loadBackdrop, Stage } from "./stage";
 import { makeTextures } from "./textures";
 
-export type WildStart = { slot: number; save: SaveData; who: Rustler };
-/** How a wild fight ended, for the forest. */
-export type WildEnd = "won" | "ran" | "caught" | "out";
+/** `jeongho`: a match at the shrine instead of a wild spirit (`who` is then his first spirit). */
+export type WildStart = { slot: number; save: SaveData; who: Rustler; jeongho?: { team: Foe[]; again: boolean } };
+/** How a fight ended, for the forest. "beat": you beat 정호; "lost": he beat you. */
+export type WildEnd = "won" | "ran" | "caught" | "out" | "beat" | "lost";
+const J = forestScript.jeongho as unknown as Record<string, Line | Line[]>;
+const lines = (v: Line | Line[]) => (Array.isArray(v) ? v : [v]);
 
 type Action = "fight" | "charm" | "swap" | "run";
 const ACTIONS: Action[] = ["fight", "charm", "swap", "run"];
@@ -98,6 +103,12 @@ export class WildScene extends Phaser.Scene {
       case "KeyR":
         this.director.hearAgain();
         return;
+      case "KeyH": {
+        if (!this.start.jeongho) break;
+        const mode = this.director.pressH();
+        if (mode !== undefined) notice(this.ui, mode ? "Shout words hidden until you ask (H shows them)" : "Shout words shown", 2200);
+        return;
+      }
     }
     this.keyHandler?.({ key: e.key, code: e.code });
   }
@@ -109,12 +120,15 @@ export class WildScene extends Phaser.Scene {
   // ── the fight ────────────────────────────────────────────────────────────
 
   private async fight(): Promise<void> {
-    const { who, save } = this.start;
+    const { who, save, jeongho } = this.start;
     let active = Math.max(0, firstAble(this.team));
     const me = this.team[active];
-    const setup: BattleSetup = { stage: "rematch", player: { id: me.id, level: me.level }, rival: { id: who.id, level: who.level }, brain: "random", shouts: false };
-    const b = new Battle(setup, { player: memberFighter(me), rival: wildFighter(who) });
-    const fought = new Set([active]);
+    const setup: BattleSetup = jeongho
+      ? { stage: "rematch", player: { id: me.id, level: me.level }, rival: jeongho.team[0], brain: "proper", shouts: true }
+      : { stage: "rematch", player: { id: me.id, level: me.level }, rival: { id: who.id, level: who.level }, brain: "random", shouts: false };
+    const b = new Battle(setup, { player: memberFighter(me), rival: jeongho ? makeFighter(jeongho.team[0].id, jeongho.team[0].level, "rival") : wildFighter(who) });
+    let fought = new Set([active]);
+    let foe = 0;
 
     // It lands as the ink lifts; your spirit is already standing there.
     this.hud.showPanel(true);
@@ -135,22 +149,34 @@ export class WildScene extends Phaser.Scene {
     this.hud.showPlate(true);
     const entry = (save.book[who.id] ??= { seen: 0, caught: 0 });
     entry.seen += 1;
-    if (who.rare) playSfx("sparkle");
-    await this.message(who.rare ? B.appearOdd : B.appear, { B: spirits[who.id].ko }, 500);
+    if (jeongho) await this.message(script.messages.sendOut, { B: spirits[who.id].ko }, 500);
+    else {
+      if (who.rare) playSfx("sparkle");
+      await this.message(who.rare ? B.appearOdd : B.appear, { B: spirits[who.id].ko }, 500);
+    }
 
+    // A turn begins once and stays begun while you look at the menus and back out of them.
+    let shout: Line | undefined;
+    let begun = false;
     for (;;) {
-      b.begin(Math.random);
+      if (!begun) {
+        const start = b.begin(Math.random);
+        begun = true;
+        shout = start.shout !== undefined ? script.shouts[start.shout] : undefined;
+        if (shout) await this.director.shoutIntro(shout);
+      }
       const action = await this.chooseAction();
       let events: BattleEvent[];
+      let readRight = false;
       if (action === "run") {
         playSfx("run");
         await this.message(B.ran, undefined, 200);
         await this.fx.tween(this.pv.sprite, { x: -art(70) }, 380, "Quad.In");
         return this.leave("ran");
       } else if (action === "fight") {
-        const choice = await this.director.choose(b, false, true);
+        const choice = await this.director.choose(b, !!shout, true);
         if (!choice) continue;
-        events = b.resolve(choice.move, undefined, Math.random).events;
+        ({ events, readRight } = b.resolve(choice.move, choice.stance, Math.random));
       } else if (action === "charm") {
         if (save.charms <= 0) {
           playSfx("back");
@@ -182,13 +208,26 @@ export class WildScene extends Phaser.Scene {
       } else {
         continue;
       }
+      begun = false;
+      this.director.endShout();
+      if (readRight) await this.director.readRight(this.pv);
       await this.director.play(events, b, { player: this.pv, rival: this.rv }, false);
+      if (shout) this.hud.log(`${script.rival.name.en}: “${shout.en}”`);
       this.team[active].hp = Math.max(0, b.player.hp);
 
+      if (b.rival.hp <= 0 && jeongho) {
+        // Each of his spirits pays like a wild one; then the next comes out, or you've won.
+        await this.reward(fought, active, false, jeongho.team[foe].level);
+        foe += 1;
+        if (foe >= jeongho.team.length) return this.beatJeongho();
+        await this.sendOutHis(b, jeongho.team[foe]);
+        fought = new Set([active]);
+        continue;
+      }
       if (b.rival.hp <= 0) return this.won(b, fought, active);
       if (b.player.hp <= 0) {
         const next = firstAble(this.team);
-        if (next < 0) return this.allOut();
+        if (next < 0) return jeongho ? this.lostToJeongho() : this.allOut();
         // Worn out: you choose who goes next.
         const others = this.team.filter((m) => m.hp > 0).length;
         active = others === 1 ? next : (await this.chooseMember(active, false))!;
@@ -247,15 +286,16 @@ export class WildScene extends Phaser.Scene {
   private chooseAction(): Promise<Action> {
     const { save } = this.start;
     const canSwap = this.team.filter((m) => m.hp > 0).length > 1;
+    const match = !!this.start.jeongho;
     const hints: Record<Action, string> = {
       fight: "Choose a move.",
-      charm: `Lay a paper charm to catch it. ${save.charms} left.`,
+      charm: match ? "Not in a match: his spirits are his friends." : `Lay a paper charm to catch it. ${save.charms} left.`,
       swap: canSwap ? "Send out another friend. It costs your turn." : "Nobody else to send out yet.",
-      run: "Get away. It always works.",
+      run: match ? "Not from a match." : "Get away. It always works.",
     };
     const slots: MoveSlot[] = ACTIONS.map((a) => ({
       id: a, line: B[a], hint: hints[a],
-      state: a === "swap" && !canSwap ? "off" : "ok",
+      state: (a === "swap" && !canSwap) || (match && (a === "charm" || a === "run")) ? "off" : "ok",
     }));
     this.hud.showMoves(slots, this.cursor);
     return new Promise((resolve) => {
@@ -323,11 +363,12 @@ export class WildScene extends Phaser.Scene {
   }
 
   /** XP for everyone (and levels), 20% health back for those who fought, the kitten struts if it was out. */
-  private async reward(fought: Set<number>, active: number, strut = true): Promise<void> {
-    const { who, save } = this.start;
+  private async reward(fought: Set<number>, active: number, strut = true, level = this.start.who.level): Promise<void> {
+    const { save } = this.start;
     const before = this.team.map((m) => m.level);
     const xpBefore = this.team.map((m) => m.xp);
-    shareXp(this.team, fought, who.level, save.chain);
+    // The chain is the sound hunt's: a match with 정호 pays without it.
+    shareXp(this.team, fought, level, this.start.jeongho ? 0 : save.chain);
     for (const i of fought) {
       const m = this.team[i];
       const gained = gainedXp(before[i], xpBefore[i], m);
@@ -346,6 +387,37 @@ export class WildScene extends Phaser.Scene {
       void this.fx.tween(this.pv.sprite, { y: this.pv.home.y - art(10) }, 120, "Quad.Out", { yoyo: true, repeat: 1 });
       if (strut) await this.message(forestScript.kitten.strut, { A: spirits[save.kitten].ko }, 700);
     }
+  }
+
+  /** His next spirit drops in. */
+  private async sendOutHis(b: Battle, f: Foe): Promise<void> {
+    this.rv.destroy();
+    b.swapRival(makeFighter(f.id, f.level, "rival"));
+    const entry = (this.start.save.book[f.id] ??= { seen: 0, caught: 0 });
+    entry.seen += 1;
+    this.rv = new FighterView(this, this.stage.layers.actors, f.id, false, false, RIVAL_FEET);
+    this.rv.sprite.y = this.rv.home.y - art(90);
+    this.hud.setFighter("rival", f.id, f.level, b.rival.hp, b.rival.max);
+    await this.fx.tween(this.rv.sprite, { y: this.rv.home.y }, 220, "Quad.In");
+    playSfx("drop");
+    this.fx.dust(this.rv.home.x, this.rv.home.y, -1, 8);
+    this.fx.dust(this.rv.home.x, this.rv.home.y, 1, 8);
+    await this.message(script.messages.sendOut, { B: spirits[f.id].ko }, 500);
+  }
+
+  private async beatJeongho(): Promise<void> {
+    const { save, jeongho } = this.start;
+    playSfx("win");
+    await clock.wait(400);
+    for (const line of lines(jeongho!.again ? J.againYouWin : J.youWin)) await this.director.jeongho(line);
+    save.flags.jeongho = true;
+    return this.leave("beat");
+  }
+
+  private async lostToJeongho(): Promise<void> {
+    await this.message(B.allTired, undefined, 900);
+    for (const line of lines(this.start.jeongho!.again ? J.againYouLose : J.youLose)) await this.director.jeongho(line);
+    return this.leave("lost");
   }
 
   private async allOut(): Promise<void> {

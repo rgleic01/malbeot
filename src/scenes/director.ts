@@ -167,16 +167,10 @@ export class Director {
       const shout = start.shout !== undefined ? script.shouts[start.shout] : undefined;
       if (shout) await this.shoutIntro(shout);
       const choice = (await this.choose(b, !!shout))!;
-      this.hud.showStances(false);
-      this.hud.bubble(null);
-      this.revealShout = undefined;
+      this.endShout();
       const { events, readRight } = b.resolve(choice.move, choice.stance, this.host.rng);
       const resolveStart = performance.now();
-      if (readRight) {
-        playSfx("readRight");
-        this.host.fx.spray(pv.centre().x, pv.sprite.y - pv.height, 14, { colors: [0xffe08a, 0xffffff], speed: [80, 220], angle: [-Math.PI * 0.9, -Math.PI * 0.1], life: [300, 600], drag: 3, size: [1, 2] });
-        await this.message(script.messages.readRight, undefined, 420);
-      }
+      if (readRight) await this.readRight(pv);
       await this.play(events, b, views, giant);
       if (shout) this.hud.log(`${script.rival.name.en}: “${shout.en}”`);
       if (import.meta.env.DEV) console.info(`turn ${b.turn}: played in ${Math.round(performance.now() - resolveStart)} ms (choosing took ${Math.round(resolveStart - turnStart)} ms)`);
@@ -188,7 +182,7 @@ export class Director {
   }
 
   /** 정호 shouts before you choose: the voice first, the words a second later (or when asked). */
-  private async shoutIntro(shout: Line): Promise<void> {
+  async shoutIntro(shout: Line): Promise<void> {
     this.hud.log(null);
     playSfx("whistle");
     const voice = await this.canSay(shout.ko, "jeongho");
@@ -218,6 +212,20 @@ export class Director {
   }
 
   private chosen = false;
+
+  /** The turn's choice is made: the shout bubble and the stances go away. */
+  endShout(): void {
+    this.hud.showStances(false);
+    this.hud.bubble(null);
+    this.revealShout = undefined;
+  }
+
+  /** You read the shout right: a little burst and the line that says so. */
+  async readRight(pv: FighterView): Promise<void> {
+    playSfx("readRight");
+    this.host.fx.spray(pv.centre().x, pv.sprite.y - pv.height, 14, { colors: [0xffe08a, 0xffffff], speed: [80, 220], angle: [-Math.PI * 0.9, -Math.PI * 0.1], life: [300, 600], drag: 3, size: [1, 2] });
+    await this.message(script.messages.readRight, undefined, 420);
+  }
 
   /** The player picks a move (and maybe a stance). With `allowBack`, Esc or Backspace gives null: back to the menu before. */
   choose(b: Battle, shoutTurn: boolean, allowBack = false): Promise<{ move: string; stance?: Stance } | null> {

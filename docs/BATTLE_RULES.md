@@ -52,3 +52,26 @@ Nothing ever misses. There are no move points. A move with `uses` runs out after
 | 고등어 | 13% | 63% | 83% |
 
 Most duels last 5 to 8 turns.
+
+## The forest (plan 02)
+The same turns, damage and shouts, plus the rules in `src/rules/wild.ts`, `src/world/hunt.ts` and `src/rules/shrine.ts`.
+
+- **Wild spirits** have 70% health until caught, pick moves at random and never shout. Running always works.
+- **Your turn in a wild fight:** fight, charm, swap or run. A swap or a failed charm costs the turn: only the other side
+  acts. Backing out of the move list keeps the same turn.
+- **Catching:** rate × (1.5 − the share of health it has left), × 1.5 for the right spelling, at most 95%. Rate: often
+  0.45, sometimes 0.32, rarely 0.2. A failed charm is used up. You carry 10; a bowl of soup fills them.
+- **After a win** (or a catch): XP = 4 × the foe's level × (1 + 0.2 × chain, up to ten), 20% less for each level beyond one
+  that you're above it (at least a tenth). Whoever fought gets all of it, the rest of the team half. The next level
+  costs 12 × your level. Those who fought get 20% of their health back.
+- **Everyone worn out:** you wake at the inn, healed, with nothing lost.
+- **The team:** up to six; the rest wait in jars. The last spirit always stays with you.
+- **Who rustles:** often 73%, sometimes 22%, rarely 5%; at a chain of ten 45%, 38%, 17%, in a straight line between.
+  별난 (rare colours): 1 in 400, rising to 1 in 100 at a full chain.
+- **The sound hunt:** three spots, each by a different landmark; the target is by the landmark the clue names. Right:
+  chain +1. Wrong: an ordinary fight, chain −1, never from 1 to 0. A 별난 spot never costs the chain. From a chain of 6,
+  a decoy shares the target's landmark and is a different spirit.
+- **정호 at the shrine:** you need at least two spirits. He sends out 두꺼비 at 8, then the kitten that beats yours at 9,
+  plays properly and shouts every third turn (counted afresh for each of his spirits). No charms and no running. Each of
+  his spirits pays XP like a wild one, without the chain. The first win opens the shortcut. After that he's always up for
+  one more, with both spirits at your best level (team and jars).

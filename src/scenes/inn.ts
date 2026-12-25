@@ -115,6 +115,10 @@ export class InnYard {
     } else {
       await this.say(pickOne(A.greet as Line[]));
     }
+    if (save.flags.jeongho && !save.flags.eggs) {
+      await this.say(A.beatJeongho as Line);
+      save.flags.eggs = true;
+    }
     const caught = Object.values(save.book).reduce((s, b) => s + (b.caught > 0 ? 1 : 0), 0);
     if (caught > save.innFriends) {
       await this.say(A.newFriend as Line);

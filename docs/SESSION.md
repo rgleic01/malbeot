@@ -1,6 +1,8 @@
 # Session log
 
-**Now:** plan 02, step 7 is done (the sound hunt). Next: step 8, 정호 at the shrine (check for new PRs first).
+**Now:** plan 02, all 8 steps are built (step 8: 정호 at the shrine). Still open from the plan: the `?dev` panel
+additions, and the full silent playthrough with all three kittens that "Done when" asks for (each piece is tested,
+but not one evening start to finish per kitten). Next: those, then show Rob.
 Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Their lines aren't rendered yet: the Gemini daily limit
 (100) ran out; run `npm run audio` again after it resets (122 lines to make, so it takes two days), then
 `npm run audio:check`.
@@ -26,6 +28,17 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02, step 8: 정호 at the shrine.** `src/rules/shrine.ts` (tested): his team (두꺼비 8, then `counterpick[kitten]` 9;
+  after you've beaten him both at your best level, jars included) and "bring a friend" (team of 2+). The wild scene
+  has a match mode: shouts and stances as in plan 01 (H works), his spirits one after the other (`Battle.swapRival`
+  restarts the turn count so shouts stay on the beat), charm and run greyed out, XP per spirit without the chain.
+  Fixed on the way: backing out of the move list used to begin a new turn (rerolled the wild move; in a match it
+  would have skipped a shout). In the forest: E facing 정호 (you can no longer walk through him). Alone → `alone`;
+  first time `arrive` (once, flags.met) then `start`; beaten → `again`. Win → `youWin`/`againYouWin`, flags.jeongho;
+  the first win removes the branches (flags.shortcut, `shortcutOpen`). Loss → `youLose`/`againYouLose`, then you
+  wake at the inn like any wipe-out. 에일로이 says `beatJeongho` once (flags.eggs). Looking at the shrine door adds
+  his `door` line. Save flags met and eggs default to false for older saves. `docs/BATTLE_RULES.md` has the forest
+  rules. Balance: 정호 with a team 80–100% ignoring shouts, 99–100% reading them (plan 58–99, 98+).
 - **Plan 02, step 7: the sound hunt.** `src/world/hunt.ts` (tested): `planHunt` puts three spots in the patch, each on
   the grass tile nearest one of its landmarks; the target sits by the landmark the "where" line names. Chain 3+: a "who"
   line first. Chain 6+: a decoy shares the target's landmark, is a different spirit, and both show their sound words.
