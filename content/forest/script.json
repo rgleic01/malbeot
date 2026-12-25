@@ -1,0 +1,190 @@
+{
+  "$comment": "The forest’s other lines. Spoken: jeongho (voice jeongho) and aloy (voice aloy). Everything else is only written. Placeholders as in content/battle/script.json: {A} = your spirit, {B} = the other one, {N} and {P} = numbers. A list means: say them in order, unless its name is in $pickOne.",
+  "$pickOne": ["aloy.greet", "aloy.order", "aloy.serve", "aloy.pay", "aloy.theo", "catch.free", "theo"],
+  "reviewed": false,
+  "jeongho": {
+    "leave": [
+      { "ko": "좋아, 그럼 산꼭대기 서낭당에서 다시 붙자!", "en": "All right, then let’s have another match, at the shrine at the top!" },
+      { "ko": "이 부적 가져가. 마음에 드는 애 앞에 놓고 이름을 불러 봐.", "en": "Take these paper charms. Lay one in front of a spirit you like and call its name." },
+      { "ko": "숲에서 친구를 좀 데려와. 너희 둘만 오면 재미없어!", "en": "Bring some friends from the forest. It’s no fun if it’s just the two of you!" },
+      { "ko": "나 먼저 간다! 늦지 마!", "en": "I’m off! Don’t be late!" }
+    ],
+    "alone": { "ko": "너희 둘만 왔어? 친구를 더 데려와. 기다릴게.", "en": "Just the two of you? Bring more friends. I’ll wait." },
+    "arrive": [
+      { "ko": "왜 이렇게 늦었어? 기다리다가 잠들 뻔했잖아.", "en": "What took you so long? I nearly fell asleep waiting." },
+      { "ko": "나도 새 친구가 생겼어. 보면 깜짝 놀랄걸?", "en": "I’ve made a new friend too. Wait till you see." }
+    ],
+    "start": { "ko": "이번에는 진짜다. 덤벼!", "en": "This time it’s for real. Come on!" },
+    "youWin": [
+      { "ko": "우아, 졌다! 너 언제 이렇게 세졌어?", "en": "Wow, I lost! When did you get this strong?" },
+      { "ko": "저쪽에 지름길이 있어. 주막까지 금방이야.", "en": "There’s a shortcut over there. The inn’s no distance." },
+      { "ko": "또 하고 싶으면 언제든지 와!", "en": "If you want another go, come any time!" }
+    ],
+    "youLose": [
+      { "ko": "이겼다! 봤지? 봤지?", "en": "I won! Did you see that? Did you?" },
+      { "ko": "너무 속상해하지 마. 국밥 한 그릇 먹고 다시 와.", "en": "Don’t be too upset. Have a bowl of soup and come back." }
+    ],
+    "again": { "ko": "또 왔어? 좋아, 한 판 더!", "en": "You again? All right, one more!" },
+    "againYouWin": { "ko": "또 졌네… 두꺼비야, 우리 연습 좀 더 하자.", "en": "Lost again… Toad, let’s get some more practice in." },
+    "againYouLose": { "ko": "오늘은 내가 이겼다! 기분 최고야!", "en": "I win today! I feel amazing!" },
+    "door": { "ko": "거기 잠겼어. 나도 열어 봤는데 안 돼.", "en": "It’s locked. I tried it too, no luck." }
+  },
+  "aloy": {
+    "name": { "ko": "에일로이", "en": "Aloy" },
+    "first": [
+      { "ko": "어서 와. 신발 벗고, 발 닦고, 저기 앉아.", "en": "Welcome. Shoes off, wipe your feet, sit over there." },
+      { "ko": "나는 에일로이야. 여기 주인이지.", "en": "I’m Aloy. I own this place." },
+      { "ko": "뒤주 뒤에 있는 애는 태오야. 쳐다보지 마. 부끄러움을 많이 타.", "en": "The one behind the rice chest is Theo. Don’t stare. He’s very shy." }
+    ],
+    "greet": [
+      { "ko": "또 왔어? 국밥이지?", "en": "You again? Soup, right?" },
+      { "ko": "왜 이제 와? 국 다 식겠어.", "en": "What kept you? The soup’s getting cold." },
+      { "ko": "거기 서 있지 말고 앉아.", "en": "Don’t just stand there. Sit." },
+      { "ko": "내 방석에는 앉지 마. 절대로.", "en": "Don’t sit on my cushion. Ever." },
+      { "ko": "쉿. 나 지금 자고 있어.", "en": "Shh. I’m asleep." }
+    ],
+    "ask": { "ko": "그래서, 뭐 줄까?", "en": "So, what’ll it be?" },
+    "order": [
+      { "ko": "태오! 국밥 하나! 계란 넣어서!", "en": "Theo! One soup! With an egg!" },
+      { "ko": "태오! 여기 국밥 하나 더! 빨리!", "en": "Theo! One more soup here! Quick!" }
+    ],
+    "serve": [
+      { "ko": "뜨거워. 천천히 먹어.", "en": "It’s hot. Eat slowly." },
+      { "ko": "남기지 마. 태오가 속상해해.", "en": "Don’t leave any. It upsets Theo." },
+      { "ko": "맛있지? 알아.", "en": "Good, isn’t it? I know." }
+    ],
+    "charms": { "ko": "부적도 열 장 채워 놨어. 아껴 써.", "en": "I’ve topped your charms up to ten, too. Don’t waste them." },
+    "pay": [
+      { "ko": "돈은 됐어. 장부에 적어 놨으니까.", "en": "Never mind the money. I’ve put it on your tab." },
+      { "ko": "이게 몇 그릇째인지 알아? 나는 알아.", "en": "Do you know how many bowls that makes? I do." }
+    ],
+    "done": { "ko": "다 먹었으면 가. 또 와.", "en": "If you’re finished, off you go. Come again." },
+    "noSoup": { "ko": "안 먹고 그냥 가? 별일이네.", "en": "Leaving without eating? Well, that’s a first." },
+    "theo": [
+      { "ko": "잘 있지. 네가 안 볼 때는.", "en": "He’s fine. When you’re not looking." },
+      { "ko": "태오? 네 숟가락 놓고 도망갔어.", "en": "Theo? He put your spoon down and ran." }
+    ],
+    "newFriend": { "ko": "또 데려왔어? 발부터 닦아 줘.", "en": "You’ve brought another one? Wipe its feet first." },
+    "tableFull": { "ko": "밥상에는 여섯까지만 앉을 수 있어. 나머지는 마당 항아리에서 쉬라고 해.", "en": "The table only seats six. Tell the rest they can sleep in the jars in the yard." },
+    "beatJeongho": { "ko": "정호를 이겼어? 그럼 오늘은 계란 두 개.", "en": "You beat Jeongho? Then it’s two eggs today." },
+    "wake": [
+      { "ko": "일어났어? 거기 내 자리야.", "en": "You’re awake? That’s my spot." },
+      { "ko": "너 숲에서 쓰러졌어. 태오가 업고 왔어.", "en": "You collapsed in the forest. Theo carried you here." },
+      { "ko": "잃어버린 건 없어. 국밥 값은 적어 놨고.", "en": "You haven’t lost anything. And the soup’s on your tab." }
+    ]
+  },
+  "you": {
+    "soup": { "ko": "국밥 한 그릇 주세요.", "en": "A bowl of soup, please." },
+    "theo": { "ko": "태오는 잘 있어요?", "en": "How’s Theo?" },
+    "bye": { "ko": "다음에 올게요.", "en": "I’ll come back later." }
+  },
+  "theo": [
+    { "ko": "태오가 뒤주 뒤로 쏙 숨었다.", "en": "Theo ducked behind the rice chest." },
+    { "ko": "태오가 뒤주 뒤에서 몰래 보고 있다.", "en": "Theo is watching you in secret from behind the rice chest." },
+    { "ko": "태오가 조용히 고개를 숙여 인사했다.", "en": "Theo bowed quietly." },
+    { "ko": "태오가 옆에 와서 앉았다. 모르는 척하자.", "en": "Theo has come to sit beside you. Let’s pretend not to notice." }
+  ],
+  "theoName": { "ko": "태오", "en": "Theo" },
+  "tab": { "ko": "외상: 국밥 {N}그릇", "en": "On your tab: {N} bowls of soup" },
+  "catch": {
+    "lay": { "ko": "{B} 앞에 부적을 놓았다.", "en": "You laid a charm in front of {B}." },
+    "which": { "ko": "방금 들은 이름은?", "en": "Which name did you just hear?" },
+    "right": { "ko": "{B:이/가} 이쪽을 돌아봤다!", "en": "{B} turned to look at you!" },
+    "wrong": { "ko": "{B:은/는} 고개를 갸웃했다.", "en": "{B} tilted its head." },
+    "free": [
+      { "ko": "{B:이/가} 빠져나갔다! 먹물이 번졌다.", "en": "{B} got away! The ink ran." },
+      { "ko": "아깝다! 거의 다 썼는데!", "en": "So close! It was nearly written!" }
+    ],
+    "caught": { "ko": "{B:이/가} 친구가 되었다!", "en": "{B} is your friend now!" },
+    "newPage": { "ko": "사전에 새 쪽이 생겼다.", "en": "There’s a new page in the dictionary." },
+    "count": { "ko": "부적 {N}장", "en": "{N} charms" },
+    "none": { "ko": "부적이 없다. 주막에 가면 에일로이가 채워 준다.", "en": "You’re out of charms. Aloy will give you more at the inn." },
+    "notYours": { "ko": "정호의 친구에게는 부적을 쓸 수 없다.", "en": "You can’t use a charm on Jeongho’s friends." }
+  },
+  "battle": {
+    "appear": { "ko": "{B:이/가} 풀숲에서 나왔다!", "en": "{B} came out of the grass!" },
+    "appearOdd": { "ko": "별난 {B:이/가} 나왔다! 색이 다르다!", "en": "An odd {B} came out! It’s a different colour!" },
+    "fight": { "ko": "싸우기", "en": "Fight" },
+    "charm": { "ko": "부적 놓기", "en": "Lay a charm" },
+    "swap": { "ko": "바꾸기", "en": "Swap" },
+    "run": { "ko": "도망가기", "en": "Run away" },
+    "back": { "ko": "뒤로", "en": "Back" },
+    "ran": { "ko": "얼른 도망갔다.", "en": "You got away quickly." },
+    "whoNext": { "ko": "누가 나갈까?", "en": "Who’s going out?" },
+    "rest": { "ko": "{A:은/는} 잠깐 쉬기로 했다.", "en": "{A} is taking a break." },
+    "go": { "ko": "{A}, 부탁해!", "en": "{A}, it’s up to you!" },
+    "tooTired": { "ko": "{A:은/는} 너무 지쳤다.", "en": "{A} is too tired." },
+    "alreadyOut": { "ko": "{A:은/는} 벌써 나와 있다.", "en": "{A} is already out." },
+    "allTired": { "ko": "모두 지쳤다…", "en": "Everyone is worn out…" },
+    "xp": { "ko": "{A:은/는} 경험치 {N:을/를} 얻었다.", "en": "{A} gained {N} experience." },
+    "breath": { "ko": "모두 잠깐 숨을 돌렸다.", "en": "Everyone caught their breath for a moment." }
+  },
+  "kitten": {
+    "strut": { "ko": "{A:은/는} 아주 신이 났다.", "en": "{A} is over the moon." },
+    "sulk": { "ko": "{A:은/는} 조금 삐졌다.", "en": "{A} is sulking a little." },
+    "sniff": { "ko": "{A:이/가} {B}의 냄새를 맡아 본다.", "en": "{A} has a sniff at {B}." }
+  },
+  "hunt": {
+    "name": { "ko": "소리 사냥", "en": "Sound hunt" },
+    "unlocked": { "ko": "이제 소리 사냥을 할 수 있다! 풀숲 옆에서 F를 누르자.", "en": "You can go on a sound hunt now! Press F next to tall grass." },
+    "where": { "ko": "어디에 있을까?", "en": "Where could it be?" },
+    "found": { "ko": "찾았다!", "en": "Found it!" },
+    "notThis": { "ko": "어? 다른 애가 나왔다.", "en": "Huh? Somebody else came out." },
+    "chain": { "ko": "{N}번 연속", "en": "{N} in a row" },
+    "chainFull": { "ko": "귀가 아주 밝아졌다!", "en": "Your ears have become very sharp!" },
+    "bell": { "ko": "어디선가 방울 소리가 들린다.", "en": "You hear a little bell somewhere." },
+    "slower": { "ko": "천천히 듣기", "en": "Hear it slowly" },
+    "stop": { "ko": "그만하기", "en": "Stop" }
+  },
+  "map": {
+    "inn": { "ko": "주막", "en": "Inn" },
+    "bridge": { "ko": "다리", "en": "Bridge" },
+    "shrine": { "ko": "서낭당", "en": "Shrine" },
+    "shrineLocked": { "ko": "문이 잠겨 있다. 안은 조용하다.", "en": "The door is locked. It’s quiet inside." },
+    "broom": [
+      { "ko": "낡은 빗자루가 나무에 기대어 있다.", "en": "An old broom is leaning against a tree." },
+      { "ko": "이렇게 깊은 숲에 왜 빗자루가 있을까?", "en": "Why would there be a broom this deep in the forest?" },
+      { "ko": "빗자루가 눈을 떴다!", "en": "The broom opened its eyes!" }
+    ],
+    "shortcutClosed": { "ko": "나뭇가지가 길을 막고 있다.", "en": "Branches are blocking the way." },
+    "shortcutOpen": { "ko": "지름길이 열렸다!", "en": "The shortcut is open!" }
+  },
+  "team": {
+    "title": { "ko": "함께 가는 친구들", "en": "Friends travelling with you" },
+    "jars": { "ko": "항아리에서 쉬는 친구들", "en": "Friends resting in the jars" },
+    "first": { "ko": "맨 앞에 세우기", "en": "Put at the front" },
+    "rest": { "ko": "항아리에서 쉬게 하기", "en": "Let it rest in a jar" },
+    "bring": { "ko": "데려가기", "en": "Bring along" },
+    "full": { "ko": "여섯까지만 데려갈 수 있다.", "en": "You can only bring six." },
+    "last": { "ko": "적어도 하나는 데려가야 한다.", "en": "You have to bring at least one." },
+    "toJars": { "ko": "{B:은/는} 주막 마당에 있는 항아리로 갔다.", "en": "{B} went to a jar in the inn yard." },
+    "empty": { "ko": "항아리가 비어 있다.", "en": "The jars are empty." }
+  },
+  "book": {
+    "title": { "ko": "사전", "en": "Dictionary" },
+    "often": { "ko": "자주 보여요.", "en": "Seen often." },
+    "sometimes": { "ko": "가끔 보여요.", "en": "Seen sometimes." },
+    "rarely": { "ko": "드물게 보여요.", "en": "Seen rarely." },
+    "only": { "ko": "세상에 하나뿐이에요.", "en": "The only one in the world." },
+    "blank": { "ko": "아직 빈 쪽이에요.", "en": "This page is still blank." },
+    "page": { "ko": "{N}쪽", "en": "Page {N}" },
+    "odd": { "ko": "별난 친구", "en": "An odd one" },
+    "read": { "ko": "소리 내어 읽기", "en": "Read aloud" }
+  },
+  "menu": {
+    "continue": { "ko": "이어서 하기", "en": "Continue" },
+    "new": { "ko": "새로 시작하기", "en": "Start a new game" },
+    "emptySlot": { "ko": "비어 있음", "en": "Empty" },
+    "slot": { "ko": "레벨 {N}, 사전 {P}쪽", "en": "Level {N}, {P} dictionary pages" },
+    "askName": { "ko": "이름이 뭐야?", "en": "What’s your name?" },
+    "erase": { "ko": "지우기", "en": "Erase" },
+    "eraseSure": { "ko": "정말 지울까?", "en": "Really erase it?" },
+    "yes": { "ko": "응", "en": "Yes" },
+    "no": { "ko": "아니", "en": "No" },
+    "resume": { "ko": "계속하기", "en": "Keep playing" },
+    "toTitle": { "ko": "처음 화면으로", "en": "Back to the title screen" },
+    "saved": { "ko": "저장했다.", "en": "Saved." },
+    "sound": { "ko": "소리", "en": "Sound" },
+    "words": { "ko": "글자 보기", "en": "Show the words" }
+  }
+}

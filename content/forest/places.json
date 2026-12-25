@@ -1,0 +1,30 @@
+{
+  "$comment": "The six landmarks the clues use. name = its label. look = what you read when you press E on it: it teaches the word before a clue needs it. Every patch of grass has three DIFFERENT landmarks, and never the water and the bridge together (you hear water at both). The big tree must be clearly the biggest on the screen.",
+  "reviewed": false,
+  "places": {
+    "rock": {
+      "name": { "ko": "바위", "en": "rock" },
+      "look": { "ko": "이끼가 낀 바위다. 만져 보니까 차갑다.", "en": "A mossy rock. It’s cold to the touch." }
+    },
+    "tree": {
+      "name": { "ko": "큰 나무", "en": "big tree" },
+      "look": { "ko": "아주 큰 나무다. 끝이 안 보인다.", "en": "A very big tree. You can’t see the top." }
+    },
+    "water": {
+      "name": { "ko": "물가", "en": "water’s edge" },
+      "look": { "ko": "시냇물이 맑다. 작은 물고기가 지나간다.", "en": "The stream is clear. A little fish goes by." }
+    },
+    "bridge": {
+      "name": { "ko": "다리", "en": "bridge" },
+      "look": { "ko": "나무로 만든 다리다. 밟으면 삐걱삐걱 소리가 난다.", "en": "A wooden bridge. It creaks when you step on it." }
+    },
+    "stump": {
+      "name": { "ko": "그루터기", "en": "tree stump" },
+      "look": { "ko": "나무를 베고 남은 그루터기다. 앉기 딱 좋다.", "en": "A stump, all that’s left of a tree somebody cut down. Just right for sitting on." }
+    },
+    "stones": {
+      "name": { "ko": "돌무더기", "en": "pile of stones" },
+      "look": { "ko": "사람들이 소원을 빌면서 쌓은 돌이다. 하나 더 올려놓았다.", "en": "Stones that people piled up while making a wish. You put one more on top." }
+    }
+  }
+}

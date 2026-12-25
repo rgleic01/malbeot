@@ -2,25 +2,49 @@
   "$comment": "type null = plain move, always x1. No move ever misses and there are no move points. 'uses' = limit per battle. 'hint' = one English line under the highlighted move, saying what it does. Steps: attack/defence change by one step, see BATTLE_RULES.md.",
   "moves": {
     "apbal": { "ko": "앞발치기", "en": "Paw swat", "type": null, "power": 40, "fx": "swat", "hint": "A plain hit, the same against every type." },
-    "bulssi": { "ko": "불씨", "en": "Ember", "type": "fire", "power": 42, "burn": 0.15, "fx": "ember", "hint": "Fire hit: strong against grass, weak against water. May burn." },
+    "bulssi": { "ko": "불씨", "en": "Ember", "type": "fire", "power": 42, "burn": 0.15, "fx": "ember", "hint": "Fire hit: strong against grass, weak against water and ghost. May burn." },
     "eusdaegi": { "ko": "으스대기", "en": "Show off", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A:이/가} 가슴을 쭉 폈다.", "textEn": "{A} puffed out its chest.", "hint": "Raises your attack." },
     "keunsori": { "ko": "큰소리치기", "en": "Talk big", "type": null, "foe": { "attack": -1 }, "fx": "shout", "text": "{B:이/가} 조금 겁을 먹었다.", "textEn": "{B} is a little intimidated.", "hint": "Lowers the other side's attack." },
 
     "kkaemul": { "ko": "깨물기", "en": "Bite", "type": null, "power": 40, "fx": "bite", "hint": "A plain hit, the same against every type." },
-    "pullipkal": { "ko": "풀잎칼", "en": "Leaf blade", "type": "grass", "power": 42, "crit": 0.2, "fx": "leaves", "hint": "Grass hit: strong against water, weak against fire. Lands critical hits more often." },
+    "pullipkal": { "ko": "풀잎칼", "en": "Leaf blade", "type": "grass", "power": 42, "crit": 0.2, "fx": "leaves", "hint": "Grass hit: strong against water and earth, weak against fire and wind. Crits more." },
     "sumjugigi": { "ko": "숨죽이기", "en": "Hold its breath", "type": null, "ambush": true, "fx": "crouch", "text": "{A:은/는} 숨을 죽이고 기다린다.", "textEn": "{A} holds its breath and waits.", "hint": "Go first and take half damage; your next attack goes first and hits much harder." },
     "jjaeryeobogi": { "ko": "째려보기", "en": "Glare", "type": null, "foe": { "defence": -1 }, "fx": "glare", "text": "{B:이/가} 눈을 피했다.", "textEn": "{B} looked away.", "hint": "Lowers the other side's defence." },
 
     "baechigi": { "ko": "배치기", "en": "Belly bump", "type": null, "power": 40, "fx": "bump", "hint": "A plain hit, the same against every type." },
-    "mulbyeorak": { "ko": "물벼락", "en": "Dousing", "type": "water", "power": 42, "fx": "splash", "hint": "Water hit: strong against fire, weak against grass." },
+    "mulbyeorak": { "ko": "물벼락", "en": "Dousing", "type": "water", "power": 42, "fx": "splash", "hint": "Water hit: strong against fire, weak against grass and ghost." },
     "natjam": { "ko": "낮잠", "en": "Nap", "type": null, "heal": 0.3, "uses": 1, "fx": "sleep", "text": "{A:은/는} 잠깐 자고 일어났다.", "textEn": "{A} had a quick nap.", "hint": "Heals 30% of your health. Once per battle." },
     "ttansaenggak": { "ko": "딴생각", "en": "Mind elsewhere", "type": null, "self": { "defence": 1 }, "fx": "daydream", "text": "{A:은/는} 점심 생각을 하고 있다.", "textEn": "{A} is thinking about lunch.", "hint": "Raises your defence." },
 
-    "bulmeori": { "ko": "불머리 박치기", "en": "Blazing headbutt", "type": "fire", "power": 65, "fx": "ember", "hint": "Big fire hit: strong against grass, weak against water." },
-    "sanbul": { "ko": "산불", "en": "Forest fire", "type": "fire", "power": 80, "burn": 0.2, "fx": "wildfire", "hint": "Huge fire hit: strong against grass, weak against water. May burn." },
-    "deombul": { "ko": "덤불 덮치기", "en": "Bramble pounce", "type": "grass", "power": 65, "crit": 0.2, "fx": "leaves", "hint": "Big grass hit: strong against water, weak against fire. Lands critical hits more often." },
-    "kkotbora": { "ko": "꽃보라", "en": "Blossom storm", "type": "grass", "power": 80, "crit": 0.2, "fx": "blossoms", "hint": "Huge grass hit: strong against water, weak against fire. Lands critical hits more often." },
-    "mulgong": { "ko": "물공 던지기", "en": "Water ball", "type": "water", "power": 65, "fx": "splash", "hint": "Big water hit: strong against fire, weak against grass." },
-    "keunpado": { "ko": "큰 파도", "en": "Great wave", "type": "water", "power": 80, "fx": "wave", "hint": "Huge water hit: strong against fire, weak against grass." }
+    "bulmeori": { "ko": "불머리 박치기", "en": "Blazing headbutt", "type": "fire", "power": 65, "fx": "ember", "hint": "Big fire hit: strong against grass, weak against water and ghost." },
+    "sanbul": { "ko": "산불", "en": "Forest fire", "type": "fire", "power": 80, "burn": 0.2, "fx": "wildfire", "hint": "Huge fire hit: strong against grass, weak against water and ghost. May burn." },
+    "deombul": { "ko": "덤불 덮치기", "en": "Bramble pounce", "type": "grass", "power": 65, "crit": 0.2, "fx": "leaves", "hint": "Big grass hit: strong against water and earth, weak against fire and wind. Crits more." },
+    "kkotbora": { "ko": "꽃보라", "en": "Blossom storm", "type": "grass", "power": 80, "crit": 0.2, "fx": "blossoms", "hint": "Huge grass hit: strong against water and earth, weak against fire and wind. Crits more." },
+    "mulgong": { "ko": "물공 던지기", "en": "Water ball", "type": "water", "power": 65, "fx": "splash", "hint": "Big water hit: strong against fire, weak against grass and ghost." },
+    "keunpado": { "ko": "큰 파도", "en": "Great wave", "type": "water", "power": 80, "fx": "wave", "hint": "Huge water hit: strong against fire, weak against grass and ghost." },
+
+    "momkung": { "ko": "몸으로 쿵", "en": "Body thud", "type": null, "power": 38, "fx": "bump", "hint": "A plain hit, the same against every type." },
+    "sollipchim": { "ko": "솔잎 침", "en": "Pine-needle jab", "type": "grass", "power": 42, "fx": "leaves", "hint": "Grass hit: strong against water and earth, weak against fire and wind." },
+    "ungkeurigi": { "ko": "웅크리기", "en": "Curl up", "type": null, "self": { "defence": 1 }, "fx": "crouch", "text": "{A:은/는} 몸을 동그랗게 웅크렸다.", "textEn": "{A} curled up into a ball.", "hint": "Raises your defence." },
+
+    "hyeochalssak": { "ko": "혀로 찰싹", "en": "Tongue slap", "type": null, "power": 38, "fx": "swat", "hint": "A plain hit, the same against every type." },
+    "heulkppurigi": { "ko": "흙 뿌리기", "en": "Throw dirt", "type": "earth", "power": 42, "fx": "bump", "hint": "Earth hit: strong against wind, weak against grass." },
+    "sichimi": { "ko": "시치미 떼기", "en": "Play innocent", "type": null, "self": { "defence": 1 }, "fx": "daydream", "text": "{A:은/는} 아무것도 모르는 척했다.", "textEn": "{A} pretended to know nothing about it.", "hint": "Raises your defence." },
+
+    "burikok": { "ko": "부리로 콕", "en": "Beak peck", "type": null, "power": 38, "fx": "bite", "hint": "A plain hit, the same against every type." },
+    "dolgaebaram": { "ko": "돌개바람", "en": "Whirlwind", "type": "wind", "power": 42, "fx": "leaves", "hint": "Wind hit: strong against grass and ghost, weak against earth." },
+    "jansori": { "ko": "잔소리", "en": "Nagging", "type": null, "foe": { "attack": -1 }, "fx": "shout", "text": "{B:은/는} 듣기만 해도 피곤하다.", "textEn": "{B} is tired just from listening.", "hint": "Lowers the other side's attack." },
+
+    "kkoricheolsseok": { "ko": "꼬리로 철썩", "en": "Tail smack", "type": null, "power": 38, "fx": "swat", "hint": "A plain hit, the same against every type." },
+    "heuktangmul": { "ko": "흙탕물 튀기기", "en": "Muddy splash", "type": "water", "power": 42, "fx": "splash", "hint": "Water hit: strong against fire, weak against grass and ghost." },
+    "mikkeulmikkeul": { "ko": "미끌미끌", "en": "Slippery", "type": null, "foe": { "attack": -1 }, "fx": "crouch", "text": "{B:은/는} 자꾸 미끄러져서 힘이 빠졌다.", "textEn": "{B} kept slipping and lost its strength.", "hint": "Lowers the other side's attack." },
+
+    "meorikong": { "ko": "머리로 콩", "en": "Head bonk", "type": null, "power": 38, "fx": "bump", "hint": "A plain hit, the same against every type." },
+    "bulttong": { "ko": "불똥", "en": "Sparks", "type": "fire", "power": 42, "fx": "ember", "hint": "Fire hit: strong against grass, weak against water and ghost." },
+    "bulbalkhigi": { "ko": "불 밝히기", "en": "Light up", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A}의 꼬리가 환하게 빛났다.", "textEn": "{A}'s tail shone brightly.", "hint": "Raises your attack." },
+
+    "jaruttak": { "ko": "자루로 딱", "en": "Handle whack", "type": null, "power": 38, "fx": "swat", "hint": "A plain hit, the same against every type." },
+    "dokkaebijangnan": { "ko": "도깨비장난", "en": "Goblin prank", "type": "ghost", "power": 42, "fx": "bump", "hint": "Ghost hit: strong against water and fire, weak against wind." },
+    "meonjiteolgi": { "ko": "먼지 털기", "en": "Dust off", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A:은/는} 먼지를 털고 똑바로 섰다.", "textEn": "{A} dusted itself off and stood up straight.", "hint": "Raises your attack." }
   }
 }
