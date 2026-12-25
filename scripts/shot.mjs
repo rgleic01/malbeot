@@ -7,6 +7,8 @@ import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
 
 const fakeVoice = process.argv.includes("--fake-voice");
+// --sound: the one exception to silent testing (ask Rob first). Logs each spoken line and still speaks it.
+const withSound = process.argv.includes("--sound");
 const [url, out, steps] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
@@ -27,7 +29,13 @@ if (fakeVoice) {
     window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
   });
 }
-await page.goto(withMute(url));
+if (withSound) {
+  await page.addInitScript(() => {
+    const real = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = (u) => { (window.__spoken ??= []).push(u.text); real(u); };
+  });
+}
+await page.goto(withSound ? url : withMute(url));
 const plan = steps ? JSON.parse(readFileSync(steps, "utf8")) : [{ wait: 2000 }, { shot: out }];
 for (const s of plan) {
   if (s.wait) await page.waitForTimeout(s.wait);
