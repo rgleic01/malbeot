@@ -29,7 +29,10 @@ export type SaveData = {
   chain: number;
   /** Bowls of soup on your tab at the inn. */
   tab: number;
-  flags: { shortcut: boolean; broom: boolean; jeongho: boolean; hunt: boolean };
+  /** aloy: met her. */
+  flags: { shortcut: boolean; broom: boolean; jeongho: boolean; hunt: boolean; aloy: boolean };
+  /** Spirits caught the last time 에일로이 saw you, so she notices a new one. */
+  innFriends: number;
   savedAt: number;
 };
 
@@ -40,7 +43,8 @@ export function newSave(name: string, kitten: string, at: { x: number; y: number
     team: [{ id: kitten, level, xp: 0, hp, rare: false }], jars: [],
     book: { [kitten]: { seen: 1, caught: 1 } },
     charms: 10, chain: 0, tab: 0,
-    flags: { shortcut: false, broom: false, jeongho: false, hunt: false },
+    flags: { shortcut: false, broom: false, jeongho: false, hunt: false, aloy: false },
+    innFriends: 1,
     savedAt: Date.now(),
   };
 }
@@ -86,7 +90,8 @@ function check(raw: Raw): SaveData | null {
     charms: num(r.charms, 10),
     chain: num(r.chain, 0),
     tab: num(r.tab, 0),
-    flags: { shortcut: !!r.flags?.shortcut, broom: !!r.flags?.broom, jeongho: !!r.flags?.jeongho, hunt: !!r.flags?.hunt },
+    flags: { shortcut: !!r.flags?.shortcut, broom: !!r.flags?.broom, jeongho: !!r.flags?.jeongho, hunt: !!r.flags?.hunt, aloy: !!r.flags?.aloy },
+    innFriends: num(r.innFriends, 1),
     savedAt: num(r.savedAt, 0),
   };
 }

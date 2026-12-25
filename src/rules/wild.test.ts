@@ -149,3 +149,22 @@ describe("the chain", () => {
     expect(nextChain(0, false)).toBe(0);
   });
 });
+
+describe("arranging the team", () => {
+  it("puts one at the front, rests one in a jar, brings one back, with the limits", async () => {
+    const { toFront, toJar, fromJar } = await import("./wild");
+    const team = [member("norangi", 6), member("solbangul", 5), member("kkachi", 5)];
+    const jars: Member[] = [];
+    toFront(team, 2);
+    expect(team.map((m) => m.id)).toEqual(["kkachi", "norangi", "solbangul"]);
+    expect(toJar(team, jars, 1)).toBe("ok");
+    expect(jars.map((m) => m.id)).toEqual(["norangi"]);
+    expect(toJar(team, jars, 0)).toBe("ok");
+    expect(toJar(team, jars, 0)).toBe("last");
+    while (team.length < 6) team.push(member("solbangul", 5));
+    expect(fromJar(team, jars, 0)).toBe("full");
+    team.pop();
+    expect(fromJar(team, jars, 0)).toBe("ok");
+    expect(team.length).toBe(6);
+  });
+});

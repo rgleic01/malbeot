@@ -43,3 +43,12 @@ describe("saves", () => {
     expect(parseSave(JSON.stringify({ ...newSave("A", "norangi", { x: 0, y: 0 }), version: SAVE_VERSION + 1 }))).toBeNull();
   });
 });
+
+describe("fields added later", () => {
+  it("gives an older version-1 save the defaults for meeting Aloy", () => {
+    const old = { version: 1, name: "Ana", kitten: "norangi", at: { x: 1, y: 2, dir: "up" }, team: [{ id: "norangi", level: 6, xp: 0, hp: 20, rare: false }], flags: { shortcut: true } };
+    const s = parseSave(JSON.stringify(old))!;
+    expect(s.flags).toEqual({ shortcut: true, broom: false, jeongho: false, hunt: false, aloy: false });
+    expect(s.innFriends).toBe(1);
+  });
+});

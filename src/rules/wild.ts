@@ -174,3 +174,24 @@ export function nextChain(chain: number, right: boolean): number {
   if (right) return chain + 1;
   return chain > 0 ? Math.max(1, chain - 1) : 0;
 }
+
+/** Puts team member i at the front: it goes out first. */
+export function toFront(team: Member[], i: number): void {
+  if (i <= 0 || i >= team.length) return;
+  const [m] = team.splice(i, 1);
+  team.unshift(m);
+}
+
+/** Team member i goes to rest in a jar. Refused for the last one: you always bring at least one. */
+export function toJar(team: Member[], jars: Member[], i: number): "ok" | "last" {
+  if (team.length <= 1) return "last";
+  jars.push(...team.splice(i, 1));
+  return "ok";
+}
+
+/** Brings jar j along. Refused when the team is full. */
+export function fromJar(team: Member[], jars: Member[], j: number): "ok" | "full" {
+  if (team.length >= WILD.teamSize) return "full";
+  team.push(...jars.splice(j, 1));
+  return "ok";
+}

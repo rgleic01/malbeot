@@ -22,7 +22,27 @@ const allShouts = script.shouts ?? script.rival.shouts;
 const shouts = ["dodge", "block", "counter"].map((stance) => allShouts.find((s) => s.stance === stance));
 
 const JEONGHO = "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy";
+const forest = (file) => JSON.parse(readFileSync(join(root, "content", "forest", file), "utf8"));
+const forestScript = forest("script.json");
+const clues = forest("clues.json");
+const voices = JSON.parse(readFileSync(join(root, "content", "voices.json"), "utf8")).voices;
 const groups = [
+  {
+    id: "aloy", title: `${forestScript.aloy.name.ko} (Aloy)`, note: "bossy calico innkeeper, dry and funny", voices: ["Leda", "Aoede", "Despina", "Kore"],
+    lines: [
+      { id: "first", line: forestScript.aloy.first[0], style: voices.aloy.style },
+      { id: "greet", line: forestScript.aloy.greet[3], style: voices.aloy.style },
+      { id: "order", line: forestScript.aloy.order[0], style: `${voices.aloy.style} Here she is calling an order to the kitchen, loud and imperious.` },
+    ],
+  },
+  {
+    id: "clue", title: "Clues (and spirit names in the catch)", note: "hushed, warm, playful", voices: ["Achernar", "Vindemiatrix", "Iapetus", "Gacrux"],
+    lines: [
+      { id: "where", line: clues.where.rock[1], style: voices.clue.style },
+      { id: "who", line: clues.who.solbangul[1], style: voices.clue.style },
+      { id: "name", line: { ko: spirits.mongdang.ko, en: "the old broom's name" }, style: `${voices.clue.style} Saying just a name, slowly and clearly, once.` },
+    ],
+  },
   {
     id: "jeongho", title: `${script.rival.name.ko} (${script.rival.name.en})`, note: "14, cocky and excited", voices: ["Puck", "Fenrir", "Leda", "Zephyr"],
     lines: [

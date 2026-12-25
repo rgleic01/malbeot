@@ -1,8 +1,11 @@
 # Session log
 
-**Now:** plan 02, step 5 is done (the catch and the book). Stopped to show Rob, as asked. Steps 6–8 wait for his go.
+**Now:** plan 02, step 6 is done (the team, the inn and its cats). Next: step 7, the sound hunt (check for new PRs
+first). Waiting on Rob: pick the `aloy` and `clue` voices from `audio-audition/index.html`.
 
-**For Rob:** the balance row "wins in a row on one bowl of soup" doesn't land. Using the plan's rules as written, my
+**Answered (Dec 2026):** the soup-run balance row stays as the plan has it; revisit only if the forest feels too easy.
+
+**Was for Rob:** the balance row "wins in a row on one bowl of soup" doesn't land. Using the plan's rules as written, my
 kitten-alone runs by the inn go 55 / 60 / 60 (the cap) against the plan's 13 / 10 / 6: with XP on, the kitten
 outgrows level 4–5 spirits and never stops. With XP off and a simple greedy player it is 15 / 24 / 9, the closest,
 but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 or 6 fights, the charm table exactly,
@@ -18,6 +21,21 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02, step 6: the team, the inn and its cats.** Rules: `toFront`, `toJar` (never the last one), `fromJar`
+  (never a seventh), tested. `ui/team.ts` is one list for three uses: C opens the team (Enter puts one at the front;
+  it shows charms and the tab), E on the jars moves friends between the team and the jars (← →), and in a fight
+  "누가 나갈까?" chooses who goes out: swapping costs the turn (the kitten sulks when it's swapped out), and when one is
+  worn out you choose the next (straight away if only one is left). `scenes/inn.ts`: E on the platform talks to
+  에일로이 (her three first lines once, then a random greeting; she notices a newly caught friend and, with a full
+  table and jars in use, says so); then soup / 태오 / goodbye. Soup: 태오 runs the bowl to the platform and back,
+  everyone is healed, charms go back to ten (she says so only if they were short), one more bowl on the tab, saved.
+  태오 hides behind the rice chest whenever you face his way within nine tiles, and creeps out (slowly) about a second
+  after you look away; E on the chest reads one of his lines. Save: `flags.aloy` and `innFriends` added with defaults,
+  so old version-1 saves still load (tested). A 350 ms beat after a conversation ends stops the closing Enter from
+  starting it again. Voices: `audio-audition/` has 에일로이 (Leda, Aoede, Despina, Kore) and the clue voice (Achernar,
+  Vindemiatrix, Iapetus, Gacrux); Sulafat was left out of 에일로이's list because it is already the move voice. The
+  daily Gemini limit (100) stopped two clips: `clue/name` for Iapetus and Gacrux. The transcriber misheard the shouted
+  "태오!" in every 에일로이 voice and 구르는 in every clue voice: listen closely to those.
 - **Plan 02, step 5: the catch and the book.** `scenes/catchFx.ts`. Charm (2): the line, then the paper (a generated
   yellow 부적 with a cinnabar border) slides along the ground to lie between the two spirits. The world goes quiet: a
   dark veil, the front grass and your spirit dim, the name plate goes. The name is spoken (voice `clue`, browser voice

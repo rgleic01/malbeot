@@ -17,6 +17,7 @@ import { healAll } from "../rules/wild";
 import { inkCover } from "../ui/inkWipe";
 import { RustleView } from "./rustleView";
 import { BookUi } from "../ui/book";
+import { InnYard } from "./inn";
 import type { WildEnd, WildStart } from "./WildScene";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
@@ -148,7 +149,9 @@ export class ForestScene extends Phaser.Scene {
   private swayClock = 0;
   private rustling!: Rustling;
   private rview!: RustleView;
-  private book?: BookUi;
+  private overlay?: { key(code: string): void };
+  private inn?: InnYard;
+  private talkEnded = 0;
 
   constructor() {
     super("forest");
@@ -262,12 +265,23 @@ export class ForestScene extends Phaser.Scene {
     this.glow = this.add.image(lx, ly + 5, "lamp-glow").setBlendMode(Phaser.BlendModes.ADD).setDepth(5000);
   }
 
-  /** 에일로이 on her platform, 태오 peeking over the rice chest. */
+  /** 에일로이 on her platform, 태오 behind the rice chest, the jars. */
   private innCats(): void {
-    const plat = this.items.find((e) => e.it.s === "platform");
-    if (plat) this.add.sprite(plat.it.x - 10, plat.it.y - 6, "w-aloy", WALKERS.aloy.poses.idle[0]).setOrigin(0.5, 1).setDepth(plat.it.y + 0.2);
-    const chest = this.items.find((e) => e.it.s === "ricechest");
-    if (chest) this.add.sprite(chest.it.x - 1, chest.it.y - 14, "w-theo", WALKERS.theo.poses.peek[0]).setOrigin(0.5, 1).setDepth(chest.it.y - 0.5);
+    const plat = this.items.find((e) => e.it.s === "platform")?.it;
+    const chest = this.items.find((e) => e.it.s === "ricechest")?.it;
+    this.inn = new InnYard({
+      scene: this,
+      ui: this.ui,
+      save: this.save,
+      you: () => ({ tx: this.you.tx, ty: this.you.ty, dir: this.you.dir, moving: this.you.moving }),
+      talk: (line, who, voice, vars) => this.talk(line, who, voice, vars),
+      store: () => this.store(),
+      setBusy: (on) => {
+        this.busy = on;
+        this.held = [];
+      },
+      setOverlay: (o) => (this.overlay = o),
+    }, plat, chest);
   }
 
   // ── keys ─────────────────────────────────────────────────────────────────
@@ -283,8 +297,8 @@ export class ForestScene extends Phaser.Scene {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
     if (e.code === "ShiftLeft" || e.code === "ShiftRight") this.run = true;
-    if (this.book) {
-      if (!e.repeat) this.book.key(e.code);
+    if (this.overlay) {
+      if (!e.repeat) this.overlay.key(e.code);
       return;
     }
     if (this.say.open) {
@@ -313,7 +327,8 @@ export class ForestScene extends Phaser.Scene {
       case "KeyE":
       case "Enter":
       case "NumpadEnter":
-        if (!this.busy && !this.you.moving) void this.look();
+        // A beat after a conversation ends, so the Enter that closed it doesn't start it again.
+        if (!this.busy && !this.you.moving && performance.now() - this.talkEnded > 350) void this.look();
         return;
       case "Escape":
         if (!this.busy) void this.pauseMenu();
@@ -323,10 +338,17 @@ export class ForestScene extends Phaser.Scene {
           this.busy = true;
           this.held = [];
           playSfx("pick");
-          this.book = new BookUi(this.ui, this.save, () => {
-            this.book = undefined;
+          this.overlay = new BookUi(this.ui, this.save, () => {
+            this.overlay = undefined;
             this.busy = false;
           });
+        }
+        return;
+      case "KeyC":
+        if (!this.busy && !this.you.moving) {
+          this.held = [];
+          playSfx("pick");
+          this.inn?.openTeam();
         }
         return;
     }
@@ -365,6 +387,7 @@ export class ForestScene extends Phaser.Scene {
     if (this.moved && this.sinceSave > 8000 && !this.you.moving) this.store();
     this.animate(delta);
     this.rview.update(delta, this.cameras.main, this.busy);
+    this.inn?.update(delta);
   }
 
   private tryStep(): void {
@@ -513,19 +536,23 @@ export class ForestScene extends Phaser.Scene {
     if (LOOK[c]) return this.talk(places[LOOK[c]].look);
     if (c === "S") return this.talk(forestScript.map.shrineLocked);
     if (c === "x") return this.talk(forestScript.map.shortcutClosed);
+    if (c === "P" || c === "a") return this.inn?.talkToAloy();
+    if (c === "J") return this.inn?.openJars();
+    if (c === "C" || c === "t") return this.inn?.lookAtTheo();
     if (c === "b" && !this.save.flags.broom) {
       for (const line of forestScript.map.broom.slice(0, 2)) await this.talk(line);
     }
   }
 
   /** A line in the box; spoken first when someone says it. */
-  private async talk(line: Line, who?: Line, voice?: string): Promise<void> {
+  private async talk(line: Line, who?: Line, voice?: string, vars?: Record<string, string | number>): Promise<void> {
     this.busy = true;
     this.held = [];
-    const shown = this.say.show(line, who);
-    if (voice && !sound.isMuted()) void speak(line.ko, { voice });
+    const shown = this.say.show(line, who, vars);
+    if (voice && !sound.isMuted()) void speak(line.ko, { voice }).catch(() => undefined);
     await shown;
     stopSpeaking();
+    this.talkEnded = performance.now();
     this.busy = false;
   }
 

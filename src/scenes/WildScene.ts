@@ -8,6 +8,7 @@ import type { BattleEvent } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
 import { addCaught, caught, firstAble, healAfterWin, maxHp, memberFighter, shareXp, tryCatch, wildFighter, type Member, type Rustler } from "../rules/wild";
 import { showPage } from "../ui/book";
+import { TeamList } from "../ui/team";
 import { playCatch } from "./catchFx";
 import { writeSlot, type SaveData } from "../state/save";
 import { Hud, type MoveSlot } from "../ui/hud";
@@ -167,6 +168,17 @@ export class WildScene extends Phaser.Scene {
         if (caught) return this.caught(b, fought, active);
         // A failed charm is spent, and the spirit takes its turn.
         events = b.resolve(null, undefined, Math.random).events;
+      } else if (action === "swap") {
+        const next = await this.chooseMember(active, true);
+        if (next === null) continue;
+        const old = this.team[active];
+        await this.message(B.rest, { A: spirits[old.id].ko }, 300);
+        if (old.id === save.kitten) await this.message(forestScript.kitten.sulk, { A: spirits[old.id].ko }, 500);
+        active = next;
+        fought.add(active);
+        await this.sendOut(b, active);
+        // Swapping costs the turn: the wild spirit acts.
+        events = b.resolve(null, undefined, Math.random).events;
       } else {
         continue;
       }
@@ -177,17 +189,58 @@ export class WildScene extends Phaser.Scene {
       if (b.player.hp <= 0) {
         const next = firstAble(this.team);
         if (next < 0) return this.allOut();
-        // The next one comes out (choosing who is part of the team screen, in step 6).
-        active = next;
+        // Worn out: you choose who goes next.
+        const others = this.team.filter((m) => m.hp > 0).length;
+        active = others === 1 ? next : (await this.chooseMember(active, false))!;
         fought.add(active);
-        const m = this.team[active];
-        b.swapPlayer(memberFighter(m));
-        this.pv.destroy();
-        this.pv = new FighterView(this, this.stage.layers.actors, m.id, m.rare, true, PLAYER_FEET);
-        this.hud.setFighter("player", m.id, m.level, b.player.hp, b.player.max);
-        await this.message(B.go, { A: spirits[m.id].ko }, 500);
+        await this.sendOut(b, active);
       }
     }
+  }
+
+  /** "Who's going out?": the team list. Resolves with an index, or null if you backed out (only when it was your choice). */
+  private chooseMember(active: number, voluntary: boolean): Promise<number | null> {
+    const list = new TeamList(this.ui, { title: B.whoNext, team: this.team, active, foot: "<b>↑ ↓</b> choose · <b>Enter</b> send out" + (voluntary ? " · <b>Esc</b> back" : "") });
+    return new Promise((resolve) => {
+      let busy = false;
+      const done = (i: number | null) => {
+        this.keyHandler = undefined;
+        list.destroy();
+        resolve(i);
+      };
+      list.onPick = async ({ i }) => {
+        if (busy) return;
+        const m = this.team[i];
+        if (m.hp <= 0 || i === active) {
+          busy = true;
+          playSfx("back");
+          await this.message(m.hp <= 0 ? B.tooTired : B.alreadyOut, { A: spirits[m.id].ko }, 600);
+          busy = false;
+          return;
+        }
+        playSfx("pick");
+        done(i);
+      };
+      if (voluntary) list.onBack = () => (playSfx("back"), done(null));
+      this.keyHandler = (k) => !busy && list.key(k.code);
+    });
+  }
+
+  /** Your spirit goes back (if still standing) and the chosen one comes out. */
+  private async sendOut(b: Battle, active: number): Promise<void> {
+    const m = this.team[active];
+    if (this.pv.sprite.alpha > 0.1) await this.fx.tween(this.pv.sprite, { x: -art(70) }, 260, "Quad.In");
+    this.pv.destroy();
+    b.swapPlayer(memberFighter(m));
+    this.pv = new FighterView(this, this.stage.layers.actors, m.id, m.rare, true, PLAYER_FEET);
+    const home = this.pv.home.x;
+    this.pv.sprite.x = -art(70);
+    this.hud.setFighter("player", m.id, m.level, b.player.hp, b.player.max);
+    playSfx("hop");
+    await this.fx.tween(this.pv.sprite, { x: home }, 300, "Quad.Out");
+    playSfx("drop");
+    this.fx.dust(home, this.pv.home.y, 1, 6);
+    await this.message(B.go, { A: spirits[m.id].ko }, 400);
   }
 
   /** Fight, charm, swap or run, in the move panel's four places (keys 1–4). */
