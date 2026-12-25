@@ -36,17 +36,28 @@ export class QuotaError extends Error {}
 
 export async function post(url, body) {
   for (let attempt = 1; ; attempt += 1) {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey() },
-      body: JSON.stringify(body),
-    });
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey() },
+        body: JSON.stringify(body),
+      });
+    } catch (error) {
+      // A dropped connection: try again a little later.
+      if (attempt < 4) {
+        await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+        continue;
+      }
+      throw error;
+    }
     if (response.ok) return response.json();
     const message = await response.text();
     // A daily quota won't come back by retrying: stop at once instead of spending more requests.
     if (response.status === 429 && /per day/i.test(message)) throw new QuotaError(`Gemini daily limit reached: ${scrub(message).slice(0, 300)}`);
-    if ((response.status === 429 || response.status >= 500) && attempt < 5) {
-      await new Promise((resolve) => setTimeout(resolve, 1500 * 2 ** attempt));
+    // Per-minute limits (Tier 1: 10 a minute) need waits that add up to more than a minute.
+    if ((response.status === 429 || response.status >= 500) && attempt < 6) {
+      await new Promise((resolve) => setTimeout(resolve, Math.min(30000, 2500 * 2 ** attempt)));
       continue;
     }
     throw new Error(`Gemini ${response.status}: ${scrub(message).slice(0, 600)}`);

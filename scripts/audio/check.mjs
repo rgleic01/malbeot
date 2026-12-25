@@ -4,7 +4,7 @@
 //
 //   npm run audio:check               every recording in public/audio/manifest.json
 //   npm run audio:check -- --audition the audition clips in audio-audition/
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnv, pool, post, root, scrub } from "./gemini.mjs";
 import { collectLines } from "./lines.mjs";
@@ -71,6 +71,11 @@ async function main() {
   console.log(`${results.length - bad.length - unsure.length - failed.length} match, ${unsure.length} heard right by ${SECOND} only, ${bad.length} differ for both models.`);
   for (const r of unsure) console.log(`- probably fine: ${r.label}: script "${r.text}"; ${MODEL} heard "${r.heard}", ${SECOND} heard it right`);
   for (const r of bad) console.log(`- DIFFERS: ${r.label}: script "${r.text}" (${r.en}); ${MODEL} heard "${r.heard}", ${SECOND} heard "${r.second}"`);
+  if (process.argv.includes("--audition")) {
+    // The audition page marks these clips.
+    const marks = Object.fromEntries(results.filter((r) => r.ok !== true).map((r) => [r.label, { ok: r.ok, heard: r.heard, second: r.second ?? null }]));
+    writeFileSync(join(root, "audio-audition", "check.json"), JSON.stringify(marks, null, 1));
+  }
   if (bad.length || failed.length) process.exitCode = 1;
 }
 

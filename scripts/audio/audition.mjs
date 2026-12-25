@@ -58,6 +58,8 @@ const jobs = groups.flatMap((g) => g.lines.flatMap((l) => g.voices.map((voice) =
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function writePage() {
+  const checkPath = join(outDir, "check.json");
+  const marks = existsSync(checkPath) ? JSON.parse(readFileSync(checkPath, "utf8")) : {};
   writeFileSync(join(outDir, "clips.json"), JSON.stringify(jobs.map(({ file, text, en, voice }) => ({ file, text, en, voice })), null, 1));
   const section = (g) => `
   <section>
@@ -68,7 +70,11 @@ function writePage() {
         <td class="line"><span class="ko">${escapeHtml(l.line.ko)}</span><span class="en">${escapeHtml(l.line.en)}</span></td>
         ${g.voices.map((v) => {
           const file = `${g.id}/${l.id}-${v}.wav`;
-          return existsSync(join(outDir, file)) ? `<td><button data-src="${file}">▶ ${v}</button></td>` : `<td class="missing">—</td>`;
+          const mark = marks[file];
+          const note = !mark ? "" : mark.ok === false
+            ? `<span class="flag bad" title="Both transcribers heard something else">⚠ heard “${escapeHtml(mark.heard)}” / “${escapeHtml(mark.second ?? "")}”</span>`
+            : mark.ok === "probably" ? `<span class="flag" title="One transcriber misheard; the second heard it right">? heard “${escapeHtml(mark.heard)}”</span>` : "";
+          return existsSync(join(outDir, file)) ? `<td><button data-src="${file}">▶ ${v}</button>${note}</td>` : `<td class="missing">—</td>`;
         }).join("")}
       </tr>`).join("")}
     </table>
@@ -81,11 +87,13 @@ function writePage() {
   h1 { margin: 0 0 4px; } h2 { margin: 32px 0 8px; } h2 small { font-weight: 400; color: #7a6060; font-size: 15px; }
   table { border-collapse: collapse; } td, th { padding: 6px 10px; text-align: left; border-bottom: 1px solid #c8a878; }
   .line .ko { display: block; font-size: 20px; font-weight: 700; } .line .en { display: block; font-size: 13px; color: #7a6060; }
-  button { font: inherit; padding: 6px 12px; border: 2px solid #b0642c; background: #fffaf0; border-radius: 8px; cursor: pointer; }
-  button.playing { background: #ecd3a0; } .missing { color: #b0a090; } .style { font-size: 13px; color: #7a6060; max-width: 760px; }
+  button { white-space: nowrap; font: inherit; padding: 6px 12px; border: 2px solid #b0642c; background: #fffaf0; border-radius: 8px; cursor: pointer; }
+  button.playing { background: #ecd3a0; }
+  .flag { display: block; font-size: 12px; color: #8a7060; margin-top: 3px; max-width: 190px; } .flag.bad { color: #b0342c; font-weight: 600; } .missing { color: #b0a090; } .style { font-size: 13px; color: #7a6060; max-width: 760px; }
 </style></head><body>
 <h1>Malbeot voice audition</h1>
 <p>Model: ${TTS_MODEL}. Click to play; the same voice name in two groups is the same voice with different delivery notes.</p>
+<p class="style">Each clip was transcribed by gemini-3.8-flash without seeing the script. <b style="color:#b0342c">⚠</b> = both it and gemini-3.1-pro-preview heard something other than the script: listen closely. ? = only the first one misheard. Transcription varies a little between runs, so these are hints, not verdicts.</p>
 ${groups.map(section).join("")}
 <script>
   let current;
