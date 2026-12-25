@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 const [url, dir, seconds, steps] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
-const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
+const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--mute-audio"] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on("pageerror", (e) => console.log("pageerror:", e.message));
 await page.goto(withMute(url));

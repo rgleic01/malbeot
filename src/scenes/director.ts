@@ -110,7 +110,7 @@ export class Director {
 
   /** 정호 says a line: bubble with his name, voice, wait for Enter. */
   async jeongho(line: Line, vars?: Vars, { wait = true }: { wait?: boolean } = {}): Promise<void> {
-    this.hud.bubble(bi(line, vars) + (wait ? `<span class="more">▼</span>` : ""), { who: script.rival.name.ko });
+    this.hud.bubble(bi(line, vars) + (wait ? `<span class="more">▼</span>` : ""), { who: script.rival.name });
     playSfx("blip");
     void this.say(koText(line, vars), "jeongho", 0.85);
     if (wait) {
@@ -187,9 +187,9 @@ export class Director {
     const voice = await this.checkVoice();
     const veiled = `<span class="veiled">· · ·</span>`;
     const words = bi(shout);
-    const showWords = () => this.hud.bubble(words, { who: script.rival.name.ko, tools: false });
+    const showWords = () => this.hud.bubble(words, { who: script.rival.name, tools: false });
     const hidden = voice && this.hardMode;
-    this.hud.bubble(veiled, { who: script.rival.name.ko, tools: hidden });
+    this.hud.bubble(veiled, { who: script.rival.name, tools: hidden });
     this.hud.showStances(true);
     void this.say(shout.ko, "jeongho", 0.85);
     if (!voice) {

@@ -20,8 +20,16 @@ export function enText(line: Line, vars?: Vars): string {
   return fill(line.en, vars ?? {});
 }
 
+const EN_KEY = "malbeot-english";
+
+/** T: English under every Korean line on screen. Remembered between visits. */
 export function showEnglish(on?: boolean): boolean {
   const next = on ?? !document.body.classList.contains("show-en");
   document.body.classList.toggle("show-en", next);
+  localStorage.setItem(EN_KEY, next ? "1" : "0");
   return next;
+}
+
+export function restoreEnglish(): void {
+  document.body.classList.toggle("show-en", localStorage.getItem(EN_KEY) === "1");
 }

@@ -1,7 +1,7 @@
 import { clock, easeOut } from "../clock";
 import { script, spirits, types, type Line, type Stance } from "../rules/content";
 import type { Side } from "../rules/engine";
-import { bi, escapeHtml, koText, type Vars } from "./lang";
+import { bi, type Vars } from "./lang";
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, html = ""): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -49,7 +49,7 @@ export class Hud {
   private makeStatus(root: HTMLElement): Status {
     const name = el("div", "name");
     const lvl = el("div", "lvl");
-    const label = el("div", "hp-label", escapeHtml(script.ui.health.ko));
+    const label = el("div", "hp-label", bi(script.ui.health));
     const track = el("div", "hp-track");
     const fill = el("div", "hp-fill");
     track.append(fill);
@@ -65,7 +65,7 @@ export class Hud {
     const s = this.status[side];
     const sp = spirits[id];
     const t = types[sp.type];
-    s.name.innerHTML = `<span>${escapeHtml(sp.ko)}</span><span class="badge" style="background:${t.color}">${escapeHtml(t.ko)}</span>`;
+    s.name.innerHTML = `<span class="nm">${bi(sp)}</span><span class="badge" style="background:${t.color}">${bi(t)}</span>`;
     this.setLevel(side, level);
     s.hp = hp;
     s.max = max;
@@ -73,7 +73,7 @@ export class Hud {
   }
 
   setLevel(side: Side, level: number): void {
-    this.status[side].lvl.textContent = koText(script.ui.level, { N: level });
+    this.status[side].lvl.innerHTML = bi(script.ui.level, { N: level });
   }
 
   private paintHp(s: Status, hp: number): void {
@@ -177,15 +177,15 @@ export class Hud {
   }
 
   /** 정호's bubble. `body` is HTML; null hides it. */
-  bubble(body: string | null, opts: { who?: string; x?: number; y?: number; small?: boolean; tools?: boolean } = {}): void {
+  bubble(body: string | null, opts: { who?: Line; x?: number; y?: number; small?: boolean; tools?: boolean } = {}): void {
     if (body === null) {
       this.bubbleEl.classList.add("hidden");
       return;
     }
     const tools = opts.tools
-      ? `<div class="tools"><span class="tool hit" data-tool="show">H ${escapeHtml(script.ui.showText.ko)}</span><span class="tool hit" data-tool="again">R ${escapeHtml(script.ui.hearAgain.ko)}</span></div>`
+      ? `<div class="tools"><span class="tool hit" data-tool="show"><span class="key">H</span><span class="tl">${bi(script.ui.showText)}</span></span><span class="tool hit" data-tool="again"><span class="key">R</span><span class="tl">${bi(script.ui.hearAgain)}</span></span></div>`
       : "";
-    this.bubbleEl.innerHTML = (opts.who ? `<span class="who">${escapeHtml(opts.who)}</span>` : "") + body + tools;
+    this.bubbleEl.innerHTML = (opts.who ? `<span class="who">${bi(opts.who)}</span>` : "") + body + tools;
     this.bubbleEl.classList.toggle("small", !!opts.small);
     this.bubbleEl.style.left = `${opts.x ?? 517}px`;
     this.bubbleEl.style.top = `${opts.y ?? 214}px`;

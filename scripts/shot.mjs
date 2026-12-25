@@ -1,7 +1,9 @@
 // Screenshots of the running game in Chrome (playwright-core, no browser download).
 //   node scripts/shot.mjs <url> <out.png> [script.json]
 // script.json: a list of steps: {"wait": ms} | {"key": "Enter"} | {"down": "Space"} | {"up": "Space"}
-//   | {"shot": "file.png"} | {"click": [x, y]} | {"eval": "js"}. Without a script it waits 2 s and shoots.
+//   | {"shot": "file.png"} | {"click": [x, y]} | {"eval": "js"}
+//   | {"until": "css selector", "press": "Digit1"}: presses the key every 1.5 s until the element is visible (30 s max).
+// Without a script it waits 2 s and shoots.
 // --fake-voice: pretends the browser has a ko-KR voice (each line "plays" for 0.9 s), since headless Chrome has none.
 import { chromium } from "playwright-core";
 import { readFileSync } from "node:fs";
@@ -10,7 +12,7 @@ const fakeVoice = process.argv.includes("--fake-voice");
 // --sound: the one exception to silent testing (ask Rob first). Logs each spoken line and still speaks it.
 const withSound = process.argv.includes("--sound");
 const [url, out, steps] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
+const browser = await chromium.launch({ executablePath: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", args: ["--autoplay-policy=no-user-gesture-required", ...(withSound ? [] : ["--mute-audio"])] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const logs = [];
 page.on("console", (m) => logs.push(`${m.type()}: ${m.text()}`));
@@ -35,7 +37,9 @@ if (withSound) {
     speechSynthesis.speak = (u) => { (window.__spoken ??= []).push(u.text); real(u); };
   });
 }
-await page.goto(withSound ? url : withMute(url));
+// --fake-voice replaces the speech engine (it can't reach the Mac's voices) and Chrome runs with --mute-audio,
+// so it skips ?mute to let the game behave as if it had a voice.
+await page.goto(withSound || fakeVoice ? url : withMute(url));
 const plan = steps ? JSON.parse(readFileSync(steps, "utf8")) : [{ wait: 2000 }, { shot: out }];
 for (const s of plan) {
   if (s.wait) await page.waitForTimeout(s.wait);
@@ -43,6 +47,13 @@ for (const s of plan) {
   if (s.down) await page.keyboard.down(s.down);
   if (s.up) await page.keyboard.up(s.up);
   if (s.click) await page.mouse.click(s.click[0], s.click[1]);
+  if (s.until) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < 30000 && !(await page.locator(s.until).first().isVisible().catch(() => false))) {
+      if (s.press) await page.keyboard.press(s.press);
+      await page.waitForTimeout(s.press ? 1500 : 200);
+    }
+  }
   if (s.eval) console.log("eval:", JSON.stringify(await page.evaluate(s.eval)));
   if (s.shot) await page.screenshot({ path: s.shot });
 }

@@ -38,7 +38,7 @@ export class PickUi {
   show(id: string): void {
     const sp = spirits[id];
     this.caption.innerHTML =
-      `<div class="pc-name">${escapeHtml(sp.ko)}</div><div class="pc-line">${bi(script.choose[id])}</div>` +
+      `<div class="pc-name">${bi(sp)}</div><div class="pc-line">${bi(script.choose[id])}</div>` +
       `<div class="pc-confirm hit">▶ ${bi(script.choose.confirm)}</div>`;
     this.caption.querySelector(".pc-confirm")?.addEventListener("click", () => this.onClick?.(-1));
   }

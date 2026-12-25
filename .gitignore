@@ -6,3 +6,6 @@ __pycache__/
 .DS_Store
 # Story spoilers: this repo is public
 docs/DESIGN.md
+
+# Voice auditions: local only
+audio-audition/

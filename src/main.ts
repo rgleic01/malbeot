@@ -6,6 +6,9 @@ import "./ui/ui.css";
 import { ArenaScene } from "./scenes/ArenaScene";
 import { sound } from "./audio/sound";
 import { clock } from "./clock";
+import { restoreEnglish } from "./ui/lang";
+
+restoreEnglish();
 
 const stage = document.getElementById("stage")!;
 

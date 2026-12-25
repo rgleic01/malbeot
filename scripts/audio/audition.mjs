@@ -1,0 +1,133 @@
+// Voice audition: renders a few lines from content/battle in several Gemini voices to
+// audio-audition/ (git ignores it) with a page of play buttons. No new Korean: every line is
+// looked up in content by key. Delivery notes go in `style` only.
+//
+//   node scripts/audio/audition.mjs            render what's missing, then write the page
+//   node scripts/audio/audition.mjs --redo     render everything again
+//   node scripts/audio/audition.mjs --dry-run  list what would be rendered
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { loadEnv, pool, root, scrub, speakLine, TTS_MODEL } from "./gemini.mjs";
+
+const outDir = join(root, "audio-audition");
+const args = process.argv.slice(2);
+const read = (file) => JSON.parse(readFileSync(join(root, "content", "battle", file), "utf8"));
+const script = read("script.json");
+const spirits = read("spirits.json").spirits;
+const movesJson = read("moves.json");
+const moves = movesJson.moves ?? movesJson;
+const allShouts = script.shouts ?? script.rival.shouts;
+// One shout per stance, so each kind of call is heard.
+const shouts = ["dodge", "block", "counter"].map((stance) => allShouts.find((s) => s.stance === stance));
+
+const JEONGHO = "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy";
+const groups = [
+  {
+    id: "jeongho", title: "정호 (Jeongho)", note: "14, cocky and excited", voices: ["Puck", "Fenrir", "Leda", "Zephyr"],
+    lines: [
+      { id: "intro1", line: script.rival.intro[0], style: `${JEONGHO}. He has just recognised an old friend he hasn't seen in six years: delighted, loud, grinning.` },
+      { id: "intro2", line: script.rival.intro[1], style: `${JEONGHO}. Teasing his friend, half laughing, a little puzzled.` },
+      ...shouts.map((s, i) => ({ id: `shout${i + 1}`, line: s, style: `${JEONGHO}. Yelling a command to his creature across a forest clearing in the middle of a battle: loud, sharp, urgent, projected far.` })),
+    ],
+  },
+  {
+    id: "moves", title: "Move names", note: "called out with energy", voices: ["Sulafat", "Achird", "Laomedeia"],
+    lines: ["apbal", "bulssi", "mulbyeorak", "pullipkal"].map((id) => ({
+      id, line: moves[id], style: "Calling out the name of an attack in a playful creature battle: bright, energetic, punchy, like an excited announcer. Short and clear.",
+    })),
+  },
+  {
+    id: "norangi", title: `${spirits.norangi.ko} (Norangi)`, note: "tiny, thinks he's a lion", voices: ["Fenrir", "Puck"],
+    lines: [{ id: "first", line: spirits.norangi.firstWord, style: "A tiny kitten who thinks he is a lion: a small, high voice trying hard to sound big, gruff and fierce. One word, very proud of it." }],
+  },
+  {
+    id: "pulkwaengi", title: `${spirits.pulkwaengi.ko} (Pulkwaengi)`, note: "quiet, dangerous", voices: ["Kore", "Enceladus"],
+    lines: [{ id: "first", line: spirits.pulkwaengi.firstWord, style: "A quiet, dangerous wild cat: low, calm, flat, almost a whisper. Says very little and means it." }],
+  },
+  {
+    id: "godeungeo", title: `${spirits.godeungeo.ko} (Godeungeo)`, note: "sleepy, thinking about lunch", voices: ["Algieba", "Umbriel"],
+    lines: [{ id: "first", line: spirits.godeungeo.firstWord, style: "A sleepy, round cat who is thinking about lunch: slow, drowsy, soft and polite, a little mumbled, with a small yawn in the voice." }],
+  },
+];
+
+const jobs = groups.flatMap((g) => g.lines.flatMap((l) => g.voices.map((voice) => ({
+  group: g.id, voice, text: l.line.ko, style: l.style, file: join(g.id, `${l.id}-${voice}.wav`),
+}))));
+
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function writePage() {
+  const section = (g) => `
+  <section>
+    <h2>${escapeHtml(g.title)} <small>${escapeHtml(g.note)}</small></h2>
+    <table>
+      <tr><th></th>${g.voices.map((v) => `<th>${v}</th>`).join("")}</tr>
+      ${g.lines.map((l) => `<tr>
+        <td class="line"><span class="ko">${escapeHtml(l.line.ko)}</span><span class="en">${escapeHtml(l.line.en)}</span></td>
+        ${g.voices.map((v) => {
+          const file = `${g.id}/${l.id}-${v}.wav`;
+          return existsSync(join(outDir, file)) ? `<td><button data-src="${file}">▶ ${v}</button></td>` : `<td class="missing">—</td>`;
+        }).join("")}
+      </tr>`).join("")}
+    </table>
+    <p class="style">Delivery notes: ${[...new Set(g.lines.map((l) => escapeHtml(l.style)))].join("<br>")}</p>
+  </section>`;
+  writeFileSync(join(outDir, "index.html"), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>말벗 voice audition</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; background: #f5ecd6; color: #33252b; margin: 32px auto; max-width: 980px; padding: 0 16px; }
+  h1 { margin: 0 0 4px; } h2 { margin: 32px 0 8px; } h2 small { font-weight: 400; color: #7a6060; font-size: 15px; }
+  table { border-collapse: collapse; } td, th { padding: 6px 10px; text-align: left; border-bottom: 1px solid #c8a878; }
+  .line .ko { display: block; font-size: 20px; font-weight: 700; } .line .en { display: block; font-size: 13px; color: #7a6060; }
+  button { font: inherit; padding: 6px 12px; border: 2px solid #b0642c; background: #fffaf0; border-radius: 8px; cursor: pointer; }
+  button.playing { background: #ecd3a0; } .missing { color: #b0a090; } .style { font-size: 13px; color: #7a6060; max-width: 760px; }
+</style></head><body>
+<h1>말벗 voice audition</h1>
+<p>Model: ${TTS_MODEL}. Click to play; the same voice name in two groups is the same voice with different delivery notes.</p>
+${groups.map(section).join("")}
+<script>
+  let current;
+  for (const b of document.querySelectorAll("button[data-src]")) {
+    b.addEventListener("click", () => {
+      if (current) { current.audio.pause(); current.button.classList.remove("playing"); }
+      const audio = new Audio(b.dataset.src);
+      current = { audio, button: b };
+      b.classList.add("playing");
+      audio.onended = () => b.classList.remove("playing");
+      audio.play();
+    });
+  }
+</script>
+</body></html>
+`);
+}
+
+async function main() {
+  loadEnv();
+  const todo = jobs.filter((j) => args.includes("--redo") || !existsSync(join(outDir, j.file)));
+  console.log(`${jobs.length} clips, ${todo.length} to render.`);
+  if (args.includes("--dry-run")) {
+    for (const j of todo) console.log(`  ${j.file}`);
+    return;
+  }
+  for (const g of groups) mkdirSync(join(outDir, g.id), { recursive: true });
+  let done = 0;
+  const failed = [];
+  await pool(todo, 3, async (j) => {
+    try {
+      writeFileSync(join(outDir, j.file), await speakLine(j.text, j.voice, j.style));
+    } catch (error) {
+      failed.push(`${j.file}: ${scrub(error.message)}`);
+    }
+    done += 1;
+    if (done % 5 === 0 || done === todo.length) console.log(`  ${done}/${todo.length}`);
+  });
+  writePage();
+  if (failed.length) console.log(`Failed:\n  ${failed.join("\n  ")}`);
+  console.log(`Page: ${join(outDir, "index.html")}`);
+}
+
+main().catch((error) => {
+  console.error(scrub(error.message));
+  process.exit(1);
+});
