@@ -1,7 +1,9 @@
 # Session log
 
-**Now:** plan 02, all 8 steps are built (step 8: 정호 at the shrine). Still open from the plan: the full silent playthrough with all three kittens that "Done when" asks for (each piece is tested,
-but not one evening start to finish per kitten). Next: those, then show Rob.
+**Now:** plan 02 is built and played through: one silent evening per kitten, from the title to beating 정호 (a
+driver script with real key presses; the dev panel only skipped walks and made the first catch certain), 5–6 minutes
+each without walking, no page errors. Waiting for Rob to play it.
+One balance question for Rob: see the 정호 note below.
 Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Their lines aren't rendered yet: the Gemini daily limit
 (100) ran out; run `npm run audio` again after it resets (122 lines to make, so it takes two days), then
 `npm run audio:check`.
@@ -27,6 +29,15 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 
 ## Notes
 (newest first)
+- **Plan 02: the evening played through** with all three kittens (title, pick, first fight, forest, catching the good
+  match and a 두꺼비, three sound hunts picking right, wild fights to 8/7/6, soup, 정호). All three beat 정호.
+  Fixed on the way: `?dev=forest` used to put the arena in plan 01's dev mode, so a new game never reached the forest.
+  **정호 balance, for Rob:** the plan's table lets the simulated player send out the best match for free. In the
+  game you open with your first spirit and a swap costs the turn. `npm run balance` now also plays it the game's way
+  (team 8/7/6): swapping to the better match and ignoring shouts, 노랑이 48%, 풀쾡이 100%, 고등어 76%; reading two
+  shouts in three, 98–100%; never swapping by choice, 91–100% either way. So 노랑이 can lose to 정호 if you swap
+  in 솔방울 against his 두꺼비 and ignore the shouts. That's inside the plan's spirit (listening wins), but below its
+  58–99% line. Not changed; ask Rob.
 - **Plan 02: forest dev panel.** `?dev=forest` opens the normal title (plain `?dev` is still plan 01's arena); in the
   forest, ` (backquote) shows the panel (`src/ui/forestDev.ts`): jump to a patch, force the next spirit (level, 별난;
   also the next hunt's target, via `Rustling.force`, tested), set chain/charms/team level, add any spirit (team or

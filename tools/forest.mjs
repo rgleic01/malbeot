@@ -152,3 +152,46 @@ function shrine(team, listen) {
     console.log(`정호, kitten 8 + good match 7 + 두꺼비 6, ${label.padEnd(20)}${row}   (plan: ${listen < 0.5 ? "58–99%" : "98%+"})`);
   }
 }
+
+/** As the game plays it: you open with your first spirit; when his spirit changes you may swap, which costs the turn;
+ *  after a faint you choose for free. `swapPolicy` "never": you only change spirits when one faints. */
+function shrineGame(team, listen, swapPolicy) {
+  const mine = team.map(({ id, level }) => makeFighter(id, level, "player"));
+  const his = [makeFighter("dukkeobi", 8, "rival"), makeFighter(counterpick[team[0].id], 9, "rival")];
+  const score = (f, foe) => (types[f.type].strong.includes(foe.type) ? 2 : 0) - (types[foe.type].strong.includes(f.type) ? 1 : 0) + f.level / 100;
+  const best = () => mine.map((f, i) => [f, i]).filter(([f]) => f.hp > 0).sort((a, b) => score(b[0], his[him]) - score(a[0], his[him]))[0]?.[1] ?? -1;
+  let me = 0, him = 0, turn = 0, guard = 0;
+  let checkSwap = swapPolicy !== "never";
+  while (me >= 0 && him < his.length && guard++ < 300) {
+    const b = his[him];
+    turn++;
+    let mb = greedy(b, mine[me]);
+    if (listen > 0 && turn % RULES.shoutEvery === 2) { mb = shoutMove(b) ?? mb; mine[me].read = rnd() < listen; }
+    let ma;
+    if (checkSwap) {
+      checkSwap = false;
+      const k = best();
+      if (k !== me && score(mine[k], b) > score(mine[me], b) + 1) { me = k; ma = null; }
+    }
+    const a = mine[me];
+    round(a, b, ma === null ? null : smart(a, b), mb, rnd);
+    if (b.hp <= 0) { him++; turn = 0; checkSwap = swapPolicy !== "never"; }
+    if (a.hp <= 0) me = best();
+  }
+  return him >= his.length;
+}
+{
+  const N = 200;
+  const GOOD = { norangi: "solbangul", pulkwaengi: "mikkuraji", godeungeo: "banditbul" };
+  for (const [policy, label] of [["swap", "swapping to the better match"], ["never", "never swapping by choice"]]) {
+    for (const [listen, how] of [[0.0001, "ignoring the shouts"], [0.67, "reading two in three"]]) {
+      let row = "";
+      for (const k of K) {
+        let w = 0;
+        for (let i = 0; i < N; i++) w += shrineGame([{ id: k, level: 8 }, { id: GOOD[k], level: 7 }, { id: "dukkeobi", level: 6 }], listen, policy);
+        row += `  ${name(k)} ${pct(w, N)}`;
+      }
+      console.log(`정호 as the game plays, ${label}, ${how}`.padEnd(64) + row);
+    }
+  }
+}
