@@ -1,0 +1,12 @@
+{
+  "$comment": "The forest map. layout.txt is the ground, one character per 16-pixel tile: T trees, . meadow, , path, w water, = bridge, s stepping stones, g tall grass, v ledge (you can only jump down it), x branches (the shortcut, open after beating 정호), H the inn, y the inn yard, P the platform, J jars, C the rice chest, S the shrine, R rock, B big tree, U stump, O pile of stones, b the old broom, @ where you arrive, j 정호 at the shrine, a 에일로이, t 태오. Each patch of grass is the one whose centre is nearest; its landmarks are the tiles the clues talk about, all on one screen with the patch, three different ones, never water and bridge together. levels = the wild spirits' levels there.",
+  "tile": 16,
+  "patches": [
+    { "id": "inn", "at": [19, 40], "levels": [4, 5], "landmarks": { "rock": [15, 38], "tree": [25, 37], "stump": [26, 41] } },
+    { "id": "bridge", "at": [18, 19], "levels": [5, 6], "landmarks": { "rock": [22, 17], "tree": [25, 16], "bridge": [11, 26] } },
+    { "id": "grove", "at": [18, 10], "levels": [5, 6], "landmarks": { "stump": [13, 13], "stones": [24, 9], "tree": [18, 6] } },
+    { "id": "shrine", "at": [48, 9], "levels": [6, 7], "landmarks": { "stones": [44, 6], "tree": [54, 5], "rock": [50, 13] } },
+    { "id": "spring", "at": [53, 34], "levels": [5, 6], "landmarks": { "water": [50, 29], "rock": [57, 31], "stump": [49, 36] } }
+  ],
+  "grove": [3, 3, 27, 16]
+}

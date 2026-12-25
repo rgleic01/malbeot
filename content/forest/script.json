@@ -172,6 +172,7 @@
     "read": { "ko": "소리 내어 읽기", "en": "Read aloud" }
   },
   "menu": {
+    "gameTitle": { "ko": "말벗", "en": "Malbeot" },
     "continue": { "ko": "이어서 하기", "en": "Continue" },
     "new": { "ko": "새로 시작하기", "en": "Start a new game" },
     "emptySlot": { "ko": "비어 있음", "en": "Empty" },

@@ -1,16 +1,36 @@
 # Session log
 
-**Now:** plan 02 (one evening in the forest) has started. Step 1, one still picture of the forest map, is done and
-waiting for Rob's verdict before the rest of the map is painted: `docs/reference/forest-still.png`.
+**Now:** plan 02, step 2 is done: the whole forest map, walking, your kitten following, saving. Next: step 3, the
+rules with tests (wild fights, XP, catching, the chain, the team).
 
 ## Missing or doubtful Korean
-(none yet)
+- `content/forest/script.json` → `menu.gameTitle`: added by me as 말벗 / Malbeot (the game's own name, for the title
+  screen; nothing else in the content named it). Please confirm or replace.
 
 ## Questions for Rob
 (none open)
 
 ## Notes
 (newest first)
+- **Plan 02, step 2: the forest.** Merged PR #2 (art: 두꺼비, 까치, 반딧불이, the inn cats) and PR #3 (all the forest's
+  Korean). `content/forest/layout.txt` is the map (72×54 tiles; legend in `map.json`), drawn once by a throwaway
+  generator and edited by hand since. `map.json` lists the five patches with their levels and landmarks; a test checks
+  every patch has three different landmarks on its screen, never water and bridge together, that the way home is
+  shorter than the way out, and that the shortcut makes it much shorter again. The loop: west from the inn, over the
+  plank bridge, through the chestnut grove to the shrine; home down the east side over three one-way ledges, past the
+  spring. The shortcut runs down the middle over stepping stones, shut by branches at both ends until you beat 정호.
+  The inn is a 주막 with its yard outside (platform, jars, rice chest), so there is no indoor scene.
+  `scripts/art/forest_map.py --build` paints `public/assets/forest/` (ground, water frames, atlas, scene.json); trees
+  are only as tall as the blocked rows behind them, so none hides a path; a tree you walk behind goes see-through.
+  `walkers.py` writes the map-size people and cats (`public/assets/walkers/`): you, 정호, the three kittens (walk in
+  four directions, sit), 에일로이 on her bolster and 태오 peeking over the rice chest, drawn from the markings in
+  ART_DIRECTION.md. Full map: `docs/reference/forest-map.png`.
+  Game: a title screen with two slots (a new one asks your name, then the kitten pick and first fight as in plan 01,
+  then a fade to the inn where 정호 says he'll wait at the shrine and runs off); `ForestScene` walks on the grid
+  (160 ms a tile, 95 with Shift, a tap always takes one step, the next key is buffered), the kitten takes the tile you
+  just left and sits when you stop, ledges are jumped, E reads a landmark's `look` line, the shrine is locked, Esc
+  saves and goes back to the title. The save (`src/state/save.ts`) has a version and a migration test from day one; it
+  is written on arrival, every 8 s of walking, and on Esc. `?dev`, `?test` and `?arena` still open plan 01's screen.
 - **Plan 02, step 1: the forest still** (`~/artvenv/bin/python scripts/art/forest_map.py --still <out.png>`). One screen,
   27×15 tiles: a path, a patch of 억새 (silver grass) with its three landmarks (a mossy rock, a big maple, the stream), a
   persimmon tree, pines and maples, you facing the camera and 노랑이 sitting beside you. The ground follows the Polish

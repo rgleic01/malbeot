@@ -8,6 +8,8 @@ import { makeFighter } from "../rules/engine";
 import { afterBattle, grownUpUnlocked, setupFor, startProgress, type BattleSetup, type Progress, type Stage as Round } from "../rules/match";
 import { mountDevPanel, readDevSetup } from "../ui/dev";
 import { Hud } from "../ui/hud";
+import { newSave, writeSlot } from "../state/save";
+import { ForestMap } from "../world/forest";
 import { showEnglish } from "../ui/lang";
 import { Menu, notice, PickUi } from "../ui/screens";
 import { Director, type Key } from "./director";
@@ -24,7 +26,8 @@ const PICK_FEET = [{ x: 92, y: 186 }, { x: 214, y: 186 }, { x: 336, y: 186 }];
 /** Remembered while the page is open: 정호's hello is said once. */
 let introDone = false;
 
-type StartData = { dev?: BattleSetup };
+/** story: a new game from the title screen; after the first fight it goes on to the forest. */
+type StartData = { dev?: BattleSetup; story?: { slot: number; name: string } };
 
 export class ArenaScene extends Phaser.Scene {
   stage!: Stage;
@@ -35,6 +38,7 @@ export class ArenaScene extends Phaser.Scene {
   private ui!: HTMLElement;
   private views: FighterView[] = [];
   private sumsEl?: HTMLElement;
+  private story?: { slot: number; name: string };
 
   constructor() {
     super("arena");
@@ -46,6 +50,7 @@ export class ArenaScene extends Phaser.Scene {
   }
 
   create(data: StartData): void {
+    this.story = data.story;
     makeTextures(this);
     this.ui = document.getElementById("ui")!;
     this.ui.replaceChildren();
@@ -119,7 +124,11 @@ export class ArenaScene extends Phaser.Scene {
         this.director.hearAgain();
         return;
       case "Escape":
-        if (!new URLSearchParams(location.search).has("dev")) this.restartWith({});
+        if (this.story) {
+          clock.cancelAll();
+          stopSpeaking();
+          this.scene.start("title");
+        } else if (!new URLSearchParams(location.search).has("dev")) this.restartWith({});
         return;
     }
     this.keyHandler?.({ key: e.key, code: e.code });
@@ -260,6 +269,7 @@ export class ArenaScene extends Phaser.Scene {
       progress = out.progress;
       if (round === "first") await this.director.learn(pv, kitten, out.levelUp!, out.learned);
       else if (out.levelUp) await this.director.learn(pv, kitten, out.levelUp, undefined);
+      if (this.story) return this.toForest(kitten, progress.playerLevel);
       const next = await this.menu(progress, !grownUpUnlocked(before) && grownUpUnlocked(progress));
       if (next === "otherCat") return this.restartWith({});
       round = next === "grownUp" ? "giants" : "rematch";
@@ -282,6 +292,19 @@ export class ArenaScene extends Phaser.Scene {
       }
       await this.sendOut(s.rival.id, s.rival.level, s.player.level, pv);
     }
+  }
+
+  /** A new game: the first fight is over, so write the save and fade to the edge of the forest. */
+  private async toForest(kitten: string, level: number): Promise<void> {
+    const { slot, name } = this.story!;
+    const start = new ForestMap().find("@")!;
+    writeSlot(slot, newSave(name, kitten, start, level, makeFighter(kitten, level, "player").max));
+    await clock.wait(500);
+    this.cameras.main.fadeOut(700, 14, 17, 25);
+    this.hud.showPanel(false);
+    this.hud.showPlate(false);
+    await clock.wait(750);
+    this.scene.start("forest", { slot, fresh: true });
   }
 
   /** "정호's ___ came out!" with your status on the left. */

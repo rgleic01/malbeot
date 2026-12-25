@@ -1,0 +1,491 @@
+import Phaser from "phaser";
+import sceneJson from "../../public/assets/forest/scene.json";
+import walkersJson from "../../public/assets/walkers/walkers.json";
+import { playSfx } from "../audio/sfx";
+import { FORCED_MUTE, sound } from "../audio/sound";
+import { speak, stopSpeaking } from "../audio/speech";
+import { clock } from "../clock";
+import { script, type Line } from "../rules/content";
+import { loadSlot, writeSlot, type SaveData } from "../state/save";
+import { choose, SayBox, vignette } from "../ui/forestUi";
+import { showEnglish } from "../ui/lang";
+import { notice } from "../ui/screens";
+import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
+import { forestScript, places } from "../world/forestContent";
+
+type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
+type WalkerSheet = { frameWidth: number; frameHeight: number; feet: { x: number; y: number }; poses: Record<string, number[]> };
+const SCENE = sceneJson as { width: number; height: number; tile: number; water: { x: number; y: number; w: number; h: number; frames: number }; items: Item[] };
+const WALKERS = walkersJson.walkers as Record<string, WalkerSheet>;
+const T = SCENE.tile;
+const WALK_MS = 160;
+const RUN_MS = 95;
+const ZOOM = 3;
+/** Things short enough never to hide you, so they never fade. */
+const LOW = /^(grass|fern|bush|stones|stump|rock|platform|jars|ricechest|branches|broom)/;
+const KEY_DIR: Record<string, Dir> = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+const LOOK: Record<string, Landmark> = { R: "rock", B: "tree", U: "stump", O: "stones", "=": "bridge", w: "water", s: "water" };
+
+export type ForestStart = { slot: number; fresh?: boolean };
+
+/** Someone who walks the grid: a sprite, the tile it stands on, the way it faces, and a step in progress. */
+class Walker {
+  readonly sprite: Phaser.GameObjects.Sprite;
+  readonly sheet: WalkerSheet;
+  dir: Dir = "down";
+  tx: number;
+  ty: number;
+  private from = { x: 0, y: 0 };
+  private to = { x: 0, y: 0 };
+  private t = 1;
+  private ms = WALK_MS;
+  private jump = false;
+  private stepCount = 0;
+  sitting = false;
+
+  constructor(scene: Phaser.Scene, readonly name: string, tx: number, ty: number) {
+    this.sheet = WALKERS[name];
+    this.tx = tx;
+    this.ty = ty;
+    this.sprite = scene.add.sprite(0, 0, `w-${name}`, 0).setOrigin(this.sheet.feet.x / this.sheet.frameWidth, (this.sheet.feet.y + 1) / this.sheet.frameHeight);
+    this.place();
+    this.pose();
+  }
+
+  get moving(): boolean {
+    return this.t < 1;
+  }
+
+  /** Feet position in art pixels. */
+  get feet(): { x: number; y: number } {
+    return { x: this.sprite.x, y: this.sprite.y };
+  }
+
+  place(): void {
+    this.sprite.setPosition(this.tx * T + T / 2, this.ty * T + T - 1);
+    this.sprite.setDepth(this.sprite.y + 0.5);
+  }
+
+  face(dir: Dir): void {
+    this.dir = dir;
+    this.sitting = false;
+    this.pose();
+  }
+
+  start(x: number, y: number, ms: number, jump: boolean): void {
+    this.from = { x: this.tx, y: this.ty };
+    this.to = { x, y };
+    if (x !== this.tx || y !== this.ty) {
+      const dx = x - this.tx, dy = y - this.ty;
+      this.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up";
+    }
+    this.tx = x;
+    this.ty = y;
+    this.t = 0;
+    this.ms = jump ? ms * 2.2 : ms;
+    this.jump = jump;
+    this.sitting = false;
+    this.stepCount++;
+  }
+
+  /** Advances the step; true when it has just finished. */
+  update(dt: number): boolean {
+    if (this.t >= 1) return false;
+    this.t = Math.min(1, this.t + dt / this.ms);
+    const x = (this.from.x + (this.to.x - this.from.x) * this.t) * T + T / 2;
+    let y = (this.from.y + (this.to.y - this.from.y) * this.t) * T + T - 1;
+    const lift = this.jump ? Math.sin(Math.PI * this.t) * 9 : 0;
+    this.sprite.setPosition(Math.round(x), Math.round(y - lift));
+    y = Math.max(this.from.y, this.to.y) * T + T - 1;
+    this.sprite.setDepth(Math.round((this.from.y + (this.to.y - this.from.y) * this.t) * T + T - 1) + 0.5);
+    this.pose(this.t < 0.5 ? 1 + (this.stepCount % 2) : 0);
+    return this.t >= 1;
+  }
+
+  /** 0 = standing, 1 and 2 = the two steps. */
+  pose(step = 0): void {
+    const p = this.sheet.poses;
+    if (this.sitting && p.sit) {
+      this.sprite.setFrame(p.sit[0]).setFlipX(false);
+      return;
+    }
+    const d = this.dir === "left" || this.dir === "right" ? "side" : this.dir;
+    const frames = p[d] ?? p.idle;
+    this.sprite.setFrame(frames[Math.min(step, frames.length - 1)]).setFlipX(this.dir === "left");
+  }
+}
+
+export class ForestScene extends Phaser.Scene {
+  private map = new ForestMap();
+  private save!: SaveData;
+  private slot = 0;
+  private ui!: HTMLElement;
+  private say!: SayBox;
+  private you!: Walker;
+  private kitten!: Walker;
+  private jeongho?: Walker;
+  private items: { it: Item; img: Phaser.GameObjects.Image }[] = [];
+  private tall: { img: Phaser.GameObjects.Image; faded: boolean }[] = [];
+  private swaying: { it: Item; img: Phaser.GameObjects.Image }[] = [];
+  private grass = new Map<string, Phaser.GameObjects.Image[]>();
+  private parted: Phaser.GameObjects.Image[] = [];
+  private water!: Phaser.GameObjects.Sprite;
+  private glow?: Phaser.GameObjects.Image;
+  private held: Dir[] = [];
+  private buffered?: Dir;
+  private run = false;
+  private busy = false;
+  private lastJump = false;
+  private idleMs = 0;
+  private sinceSave = 0;
+  private moved = false;
+  private swayClock = 0;
+
+  constructor() {
+    super("forest");
+  }
+
+  preload(): void {
+    this.load.image("forest-ground", "assets/forest/ground.png");
+    this.load.spritesheet("forest-water", "assets/forest/water.png", { frameWidth: SCENE.water.w, frameHeight: SCENE.water.h });
+    this.load.atlas("forest", "assets/forest/atlas.png", "assets/forest/atlas.json");
+    for (const [name, s] of Object.entries(WALKERS)) this.load.spritesheet(`w-${name}`, `assets/walkers/${name}.png`, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
+  }
+
+  create(data: ForestStart): void {
+    this.slot = data.slot;
+    const saved = loadSlot(this.slot);
+    if (!saved) {
+      this.scene.start("title");
+      return;
+    }
+    this.save = saved;
+    this.held = [];
+    this.items = [];
+    this.tall = [];
+    this.swaying = [];
+    this.grass = new Map();
+    this.ui = document.getElementById("ui")!;
+    this.ui.replaceChildren();
+    vignette(this.ui);
+    this.say = new SayBox(this.ui);
+
+    this.add.image(0, 0, "forest-ground").setOrigin(0).setDepth(0);
+    this.water = this.add.sprite(SCENE.water.x, SCENE.water.y, "forest-water", 0).setOrigin(0).setDepth(1);
+    for (const it of SCENE.items) {
+      if (it.tag === "branches" && this.save.flags.shortcut) continue;
+      if (it.tag === "broom" && this.save.flags.broom) continue;
+      const img = this.add.image(it.x, it.y, "forest", `${it.s}/0`);
+      const fr = img.frame;
+      img.setOrigin(Math.round(fr.width / 2) / fr.width, 1).setDepth(it.y);
+      const entry = { it, img };
+      this.items.push(entry);
+      if (it.f) this.swaying.push(entry);
+      if (it.tile) {
+        const key = `${it.tile[0]},${it.tile[1]}`;
+        this.grass.set(key, [...(this.grass.get(key) ?? []), img]);
+      } else if (!LOW.test(it.s)) this.tall.push({ img, faded: false });
+      if (it.s === "inn") this.innLamp(it);
+    }
+    this.innCats();
+
+    const { x, y, dir } = this.save.at;
+    this.you = new Walker(this, "you", x, y);
+    this.you.face(dir);
+    const behind = this.behind(x, y, dir);
+    this.kitten = new Walker(this, this.save.kitten, behind.x, behind.y);
+    this.kitten.face(dir);
+    const j = this.map.find("j")!;
+    this.jeongho = new Walker(this, "jeongho", j.x, j.y);
+    this.jeongho.face("down");
+
+    const cam = this.cameras.main;
+    cam.setZoom(ZOOM).setBounds(0, 0, SCENE.width, SCENE.height).setRoundPixels(true);
+    cam.startFollow(this.you.sprite, true, 1, 1, 0, 8);
+    cam.fadeIn(500, 14, 17, 25);
+
+    const down = (e: KeyboardEvent) => this.keyDown(e);
+    const up = (e: KeyboardEvent) => this.keyUp(e);
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", this.releaseAll);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", this.releaseAll);
+      this.say.destroy();
+    });
+    if (data.fresh) void this.arrive();
+    if (import.meta.env.DEV) (window as unknown as { forest: ForestScene }).forest = this;
+  }
+
+  // ── the inn ───────────────────────────────────────────────────────────────
+
+  /** The lantern on the inn's porch, the warmest thing on the map: a paper lamp and a soft glow that breathes. */
+  private innLamp(inn: Item): void {
+    const lx = inn.x + 50, ly = inn.y - 40;
+    if (!this.textures.exists("lamp-glow")) {
+      const c = this.textures.createCanvas("lamp-glow", 96, 96)!;
+      const g = c.getContext();
+      const grad = g.createRadialGradient(48, 48, 2, 48, 48, 48);
+      grad.addColorStop(0, "rgba(255,200,110,0.55)");
+      grad.addColorStop(0.35, "rgba(255,150,60,0.22)");
+      grad.addColorStop(1, "rgba(255,120,40,0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 96, 96);
+      c.refresh();
+      const lamp = this.textures.createCanvas("lamp", 7, 10)!;
+      const l = lamp.getContext();
+      l.fillStyle = "#3a2418"; l.fillRect(3, 0, 1, 2);
+      l.fillStyle = "#6a2414"; l.fillRect(1, 2, 5, 7);
+      l.fillStyle = "#f89030"; l.fillRect(2, 2, 3, 7);
+      l.fillStyle = "#ffe0a0"; l.fillRect(3, 3, 1, 5);
+      l.fillStyle = "#3a2418"; l.fillRect(1, 9, 5, 1);
+      lamp.refresh();
+    }
+    this.add.image(lx, ly, "lamp").setOrigin(0.5, 0).setDepth(inn.y + 1);
+    this.glow = this.add.image(lx, ly + 5, "lamp-glow").setBlendMode(Phaser.BlendModes.ADD).setDepth(5000);
+  }
+
+  /** 에일로이 on her platform, 태오 peeking over the rice chest. */
+  private innCats(): void {
+    const plat = this.items.find((e) => e.it.s === "platform");
+    if (plat) this.add.sprite(plat.it.x - 10, plat.it.y - 6, "w-aloy", WALKERS.aloy.poses.idle[0]).setOrigin(0.5, 1).setDepth(plat.it.y + 0.2);
+    const chest = this.items.find((e) => e.it.s === "ricechest");
+    if (chest) this.add.sprite(chest.it.x - 1, chest.it.y - 14, "w-theo", WALKERS.theo.poses.peek[0]).setOrigin(0.5, 1).setDepth(chest.it.y - 0.5);
+  }
+
+  // ── keys ─────────────────────────────────────────────────────────────────
+
+  private releaseAll = () => {
+    this.held = [];
+    this.run = false;
+  };
+
+  private keyDown(e: KeyboardEvent): void {
+    const target = e.target as HTMLElement | null;
+    if (target && ["INPUT", "SELECT", "TEXTAREA", "BUTTON"].includes(target.tagName)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") this.run = true;
+    if (this.say.open) {
+      if (!e.repeat && ["Enter", "Space", "KeyE", "NumpadEnter"].includes(e.code)) this.say.next();
+      return;
+    }
+    const dir = KEY_DIR[e.code];
+    if (dir) {
+      if (!this.held.includes(dir)) this.held.push(dir);
+      if (!e.repeat) this.buffered = dir; // a tap always takes one step, even if the key is up before the next frame
+      return;
+    }
+    if (e.repeat) return;
+    switch (e.code) {
+      case "KeyT": {
+        const on = showEnglish();
+        notice(this.ui, on ? "English shown" : "English hidden", 1200);
+        return;
+      }
+      case "KeyM":
+        if (FORCED_MUTE) return notice(this.ui, "Muted by ?mute in the address", 1500);
+        sound.setMuted(!sound.isMuted());
+        if (sound.isMuted()) stopSpeaking();
+        notice(this.ui, sound.isMuted() ? "Sound off" : "Sound on", 1200);
+        return;
+      case "KeyE":
+      case "Enter":
+      case "NumpadEnter":
+        if (!this.busy && !this.you.moving) void this.look();
+        return;
+      case "Escape":
+        if (!this.busy) void this.pauseMenu();
+        return;
+    }
+  }
+
+  private keyUp(e: KeyboardEvent): void {
+    if (e.code === "ShiftLeft" || e.code === "ShiftRight") this.run = false;
+    const dir = KEY_DIR[e.code];
+    if (dir) this.held = this.held.filter((d) => d !== dir);
+  }
+
+  // ── walking ──────────────────────────────────────────────────────────────
+
+  update(_time: number, delta: number): void {
+    clock.tick(delta);
+    if (!this.you) return;
+    const done = this.you.update(delta);
+    this.kitten.update(delta);
+    this.jeongho?.update(delta);
+    if (done) this.arrived();
+    if (!this.you.moving && !this.busy && !this.say.open) this.tryStep();
+    if (!this.you.moving && !this.kitten.moving) {
+      this.idleMs += delta;
+      if (this.idleMs > 450 && !this.kitten.sitting) {
+        this.kitten.sitting = true;
+        this.kitten.pose();
+      }
+    }
+    this.sinceSave += delta;
+    if (this.moved && this.sinceSave > 8000 && !this.you.moving) this.store();
+    this.animate(delta);
+  }
+
+  private tryStep(): void {
+    const dir = this.held[this.held.length - 1] ?? this.buffered;
+    this.buffered = undefined;
+    if (!dir) return;
+    const next = this.map.step(this.you.tx, this.you.ty, dir, this.save.flags);
+    if (!next) {
+      if (this.you.dir !== dir) this.you.face(dir);
+      return;
+    }
+    const ms = this.run ? RUN_MS : WALK_MS;
+    const from = { x: this.you.tx, y: this.you.ty };
+    this.you.start(next.x, next.y, ms, next.jump);
+    // The kitten takes the tile you have just left, jumping where you jumped.
+    this.kitten.start(from.x, from.y, ms * (next.jump ? 2.2 : 1) / (this.lastJump ? 2.2 : 1), this.lastJump);
+    this.lastJump = next.jump;
+    this.idleMs = 0;
+    this.moved = true;
+    if (next.jump) playSfx("hop");
+    this.unpart();
+  }
+
+  private arrived(): void {
+    this.save.at = { x: this.you.tx, y: this.you.ty, dir: this.you.dir };
+    if (this.lastJump) playSfx("drop");
+    if (this.map.isGrass(this.you.tx, this.you.ty)) this.part(this.you.tx, this.you.ty);
+  }
+
+  /** The tile behind you, for the kitten to stand on. */
+  private behind(x: number, y: number, dir: Dir): { x: number; y: number } {
+    const { dx, dy } = STEP[dir];
+    for (const [bx, by] of [[x - dx, y - dy], [x, y + 1], [x, y - 1], [x - 1, y], [x + 1, y]]) {
+      if (this.map.walkable(this.map.at(bx, by), this.save.flags)) return { x: bx, y: by };
+    }
+    return { x, y };
+  }
+
+  /** Tall grass leans out of your way. */
+  private part(tx: number, ty: number): void {
+    const px = this.you.feet.x;
+    for (const img of this.grass.get(`${tx},${ty}`) ?? []) {
+      const side = img.x < px ? -1 : 1;
+      img.setData("home", img.getData("home") ?? img.x);
+      img.x = (img.getData("home") as number) + side * 2;
+      this.parted.push(img);
+    }
+  }
+
+  private unpart(): void {
+    for (const img of this.parted) img.x = img.getData("home") as number;
+    this.parted = [];
+  }
+
+  /** Wind in the trees and grass, moving water, the lamp breathing, and trees going see-through when you're behind. */
+  private animate(dt: number): void {
+    this.swayClock += dt;
+    const now = this.swayClock;
+    this.water.setFrame(Math.floor(now / 260) % SCENE.water.frames);
+    if (this.glow) this.glow.setAlpha(0.85 + 0.15 * Math.sin(now / 420) + 0.05 * Math.sin(now / 97));
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    if (Math.floor(now / 140) !== Math.floor((now - dt) / 140)) {
+      for (const { it, img } of this.swaying) {
+        if (it.x < view.x - 64 || it.x > view.right + 64 || it.y < view.y - 16 || it.y > view.bottom + 140) continue;
+        const k = Math.floor(now / 700 + it.x * 0.011 + it.y * 0.004) % (it.f ?? 1);
+        img.setFrame(`${it.s}/${k}`);
+      }
+    }
+    const f = this.you.feet;
+    for (const t of this.tall) {
+      const b = t.img;
+      if (b.x < view.x - 80 || b.x > view.right + 80) continue;
+      const hide = b.depth > this.you.sprite.depth && Math.abs(b.x - f.x) < b.displayWidth * 0.42 && f.y < b.y && f.y > b.y - b.displayHeight + 6;
+      if (hide !== t.faded) {
+        t.faded = hide;
+        this.tweens.add({ targets: b, alpha: hide ? 0.45 : 1, duration: 180 });
+      }
+    }
+  }
+
+  // ── looking at things ────────────────────────────────────────────────────
+
+  private async look(): Promise<void> {
+    const { dx, dy } = STEP[this.you.dir];
+    const x = this.you.tx + dx, y = this.you.ty + dy;
+    const c = this.map.at(x, y);
+    if (LOOK[c]) return this.talk(places[LOOK[c]].look);
+    if (c === "S") return this.talk(forestScript.map.shrineLocked);
+    if (c === "x") return this.talk(forestScript.map.shortcutClosed);
+    if (c === "b" && !this.save.flags.broom) {
+      for (const line of forestScript.map.broom.slice(0, 2)) await this.talk(line);
+    }
+  }
+
+  /** A line in the box; spoken first when someone says it. */
+  private async talk(line: Line, who?: Line, voice?: string): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    const shown = this.say.show(line, who);
+    if (voice && !sound.isMuted()) void speak(line.ko, { voice });
+    await shown;
+    stopSpeaking();
+    this.busy = false;
+  }
+
+  // ── arriving ─────────────────────────────────────────────────────────────
+
+  /** 정호 says he'll wait at the shrine at the top, and runs off. */
+  private async arrive(): Promise<void> {
+    if (!this.jeongho) return;
+    this.busy = true;
+    const shrine = { x: this.jeongho.tx, y: this.jeongho.ty };
+    const near = this.behind(this.you.tx, this.you.ty, "down");
+    this.jeongho.tx = near.x + 1;
+    this.jeongho.ty = near.y - 2;
+    this.jeongho.place();
+    this.jeongho.face("down");
+    this.you.face("up");
+    await clock.wait(600);
+    for (const line of forestScript.jeongho.leave) await this.talk(line, script.rival.name, "jeongho");
+    this.busy = true;
+    // Off he goes, up the path and out of sight; then he is waiting at the shrine.
+    for (let i = 0; i < 9; i++) {
+      const n = this.map.step(this.jeongho.tx, this.jeongho.ty, i < 2 ? "left" : "up", this.save.flags) ?? this.map.step(this.jeongho.tx, this.jeongho.ty, "left", this.save.flags);
+      if (!n) break;
+      this.jeongho.start(n.x, n.y, RUN_MS, false);
+      await clock.wait(RUN_MS);
+    }
+    this.jeongho.tx = shrine.x;
+    this.jeongho.ty = shrine.y;
+    this.jeongho.place();
+    this.jeongho.face("down");
+    this.busy = false;
+    this.store();
+  }
+
+  // ── saving and the menu ──────────────────────────────────────────────────
+
+  private store(): void {
+    this.save.at = { x: this.you.tx, y: this.you.ty, dir: this.you.dir };
+    writeSlot(this.slot, this.save);
+    this.sinceSave = 0;
+    this.moved = false;
+  }
+
+  private async pauseMenu(): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    const m = forestScript.menu;
+    const pick = await choose(this.ui, null, [{ id: "resume", line: m.resume }, { id: "title", line: m.toTitle }]);
+    this.busy = false;
+    if (pick === "title") {
+      this.store();
+      notice(this.ui, "Saved", 900);
+      this.cameras.main.fadeOut(300, 14, 17, 25);
+      await clock.wait(320);
+      this.scene.start("title");
+    }
+  }
+}

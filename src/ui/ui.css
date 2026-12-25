@@ -171,3 +171,22 @@ body.show-en .panel .lvl { top: 13px; }
 body.show-en .panel .hp-label { top: 79px; }
 body.show-en .panel .hp-track { top: 80px; }
 body.show-en .pick-caption { top: 528px; height: 152px; }
+
+/* ── The forest (plan 02) ── */
+.vignette { position: absolute; left: 0; top: 0; width: 1281px; height: 720px; image-rendering: pixelated; pointer-events: none; }
+.say { left: 140px; top: 556px; width: 1000px; min-height: 130px; padding: 18px 34px 20px; font-weight: 700; font-size: 32px; line-height: 1.25; letter-spacing: -0.5px; transition: opacity 0.15s, transform 0.15s; pointer-events: auto; }
+.say.hidden { opacity: 0; transform: translateY(14px); pointer-events: none; }
+.say .who { position: absolute; left: 18px; bottom: 100%; background: var(--ink); color: var(--paper); font-size: 18px; padding: 3px 16px 4px; border-radius: 8px 8px 0 0; display: inline-flex; flex-direction: column; }
+body.show-en .say .who .en { color: #d8c8b0; font-size: 0.7em; margin-top: -0.1em; }
+.say .more { position: absolute; right: 16px; bottom: 6px; font-size: 14px; color: var(--soft); animation: bob 0.8s ease-in-out infinite; }
+.title-ui .slots { top: 250px; min-width: 520px; }
+.title-ui .item { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.title-ui .slot-no { font-weight: 900; color: var(--soft); font-size: 26px; }
+.title-ui .slot-name { font-weight: 900; margin-right: 6px; }
+.title-ui .erase { margin-left: auto; font-size: 14px; color: var(--soft); border: 2px solid var(--rule); border-radius: 6px; padding: 1px 8px; display: inline-flex; flex-direction: column; }
+.ask, .choose { left: 50%; top: 250px; transform: translateX(-50%); min-width: 460px; padding: 20px 30px; font-weight: 700; font-size: 30px; pointer-events: auto; display: flex; flex-direction: column; gap: 10px; z-index: 6; }
+.name-input { font: inherit; font-size: 30px; padding: 6px 12px; border: 3px solid var(--ink); border-radius: 8px; background: #fffaf0; color: var(--ink); }
+.choose .opt { position: relative; padding: 6px 16px 8px 46px; border: 3px solid transparent; border-radius: 10px; }
+.choose .opt.sel { background: var(--pick); border-color: var(--pick-edge); }
+.choose .opt.sel::before { content: ""; position: absolute; left: 16px; top: 50%; margin-top: -8px; border-left: 13px solid #8a4a22; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+.game-title { font-size: 72px; top: 70px; letter-spacing: 2px; }

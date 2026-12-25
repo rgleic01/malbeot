@@ -1,0 +1,102 @@
+// The forest map as rules: which tiles you can walk on, ledges, the shortcut, the grass patches and their landmarks.
+// Plain TypeScript, no Phaser: content/forest/layout.txt and map.json are the source.
+import layoutText from "../../content/forest/layout.txt?raw";
+import mapJson from "../../content/forest/map.json";
+
+export type Dir = "up" | "down" | "left" | "right";
+export const STEP: Record<Dir, { dx: number; dy: number }> = {
+  up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 },
+};
+export type Landmark = "rock" | "tree" | "water" | "bridge" | "stump" | "stones";
+export type Patch = {
+  id: string;
+  at: [number, number];
+  levels: [number, number];
+  landmarks: Partial<Record<Landmark, [number, number]>>;
+  /** Grass tiles of this patch, as "x,y". */
+  tiles: string[];
+};
+export type Flags = { shortcut: boolean };
+
+const WALK = new Set([".", ",", "g", "=", "s", "y", "@", "j", "v"]);
+const BRANCHES = "x";
+
+export class ForestMap {
+  readonly rows: string[];
+  readonly width: number;
+  readonly height: number;
+  readonly tile: number;
+  readonly patches: Patch[];
+
+  constructor(text: string = layoutText, data: typeof mapJson = mapJson) {
+    this.rows = text.split("\n").filter((r) => r.length > 0);
+    this.width = this.rows[0].length;
+    this.height = this.rows.length;
+    if (this.rows.some((r) => r.length !== this.width)) throw new Error("layout.txt: every row must be the same length");
+    this.tile = data.tile;
+    this.patches = data.patches.map((p) => ({ ...p, at: p.at as [number, number], levels: p.levels as [number, number], landmarks: p.landmarks as Patch["landmarks"], tiles: [] }));
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        if (this.at(x, y) !== "g") continue;
+        let best = this.patches[0];
+        for (const p of this.patches) if (dist(p.at, [x, y]) < dist(best.at, [x, y])) best = p;
+        best.tiles.push(`${x},${y}`);
+      }
+    }
+  }
+
+  at(x: number, y: number): string {
+    return this.rows[y]?.[x] ?? "T";
+  }
+
+  /** The first tile with this letter. */
+  find(ch: string): { x: number; y: number } | undefined {
+    for (let y = 0; y < this.height; y++) {
+      const x = this.rows[y].indexOf(ch);
+      if (x >= 0) return { x, y };
+    }
+    return undefined;
+  }
+
+  all(ch: string): { x: number; y: number }[] {
+    const out: { x: number; y: number }[] = [];
+    this.rows.forEach((r, y) => [...r].forEach((c, x) => c === ch && out.push({ x, y })));
+    return out;
+  }
+
+  /**
+   * Where a step from (x, y) towards `dir` lands, or null if it is blocked. A ledge (v) can only be jumped down:
+   * stepping onto it from above carries you to the tile below it.
+   */
+  step(x: number, y: number, dir: Dir, flags: Flags): { x: number; y: number; jump: boolean } | null {
+    const { dx, dy } = STEP[dir];
+    const nx = x + dx, ny = y + dy;
+    const c = this.at(nx, ny);
+    if (c === "v") {
+      if (dir !== "down") return null;
+      const below = this.at(nx, ny + 1);
+      return this.walkable(below, flags) && below !== "v" ? { x: nx, y: ny + 1, jump: true } : null;
+    }
+    return this.walkable(c, flags) ? { x: nx, y: ny, jump: false } : null;
+  }
+
+  walkable(c: string, flags: Flags): boolean {
+    if (c === BRANCHES) return flags.shortcut;
+    return WALK.has(c);
+  }
+
+  isGrass(x: number, y: number): boolean {
+    return this.at(x, y) === "g";
+  }
+
+  patchAt(x: number, y: number): Patch | undefined {
+    const key = `${x},${y}`;
+    return this.patches.find((p) => p.tiles.includes(key));
+  }
+}
+
+function dist(a: [number, number], b: [number, number]): number {
+  return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+
+export const LANDMARK_LETTER: Record<Landmark, string> = { rock: "R", tree: "B", stump: "U", stones: "O", bridge: "=", water: "w" };

@@ -4,7 +4,7 @@ Every function returns a PIL RGBA image with the thing's foot at the bottom cent
 import math
 import random
 
-from sprite_kit import E, P, Ramp, S, Spr, T, np
+from sprite_kit import E, L, P, Ramp, S, Spr, T, np
 
 # The battle backdrop's colours (forest_dusk.py), so the map and the fight feel like one place.
 BARK = Ramp('2a1820', '4a2a2a', '74402e', 'a05c38')
@@ -178,3 +178,194 @@ def fern(seed, w=16, h=11):
         s.add('f', MOSS, T([(w / 2, h), (w / 2 + math.cos(a) * ln * 0.6, h - math.sin(a) * ln * 0.8), (w / 2 + math.cos(a) * ln, h - math.sin(a) * ln * 0.7 + 2)], [1.6, 1.4, 0.8]),
               r=1, line=False, flat=R.choice((1, 2, 3)))
     return s.out(outline=False)
+
+
+# ---- plan 02: the rest of the forest ------------------------------------------------------------------------------
+
+CHESTNUT = Ramp('2a2a14', '5a5a1c', '8a8424', 'b8ac34', 'dccc5c')  # chestnut leaves turning yellow-green
+ZELKOVA = Ramp('2a1414', '6a2a1c', '9c4424', 'c8682c', 'e89a44')
+PLASTER = Ramp('4a3a34', 'a89880', 'cfc0a0', 'e8dcc0', 'f6eedc')
+THATCH = Ramp('2a2014', '5a4428', '846a3c', 'ac9050', 'ccb070')
+WOOD = Ramp('2a1810', '54321e', '7c5030', 'a07044', 'c49460')
+ROOFTILE = Ramp('1a1c24', '2e323e', '464c58', '646c76', '8a929a')
+CLOTH = {'r': Ramp('4a1414', 'a8302a', 'd85a3a', 'f08a5a'), 'b': Ramp('141c3a', '2a4a8a', '4a72b4', '7aa0d4'),
+         'y': Ramp('4a3a14', 'b8902a', 'e0b840', 'f4dc78'), 'w': Ramp('5a5650', 'c8c2b4', 'e8e2d4', 'fcf8ee'),
+         'g': Ramp('14301e', '2a6a3a', '4a9450', '7cbc6c')}
+JAR = Ramp('1e1410', '3e2618', '5c3a22', '7e5232', 'a87448')
+LANTERN = Ramp('6a2414', 'd8582a', 'f8902c', 'ffc45a', 'fff0b0')
+STRAW = Ramp('4a3a20', '8a7040', 'b8984c', 'dcc070')
+
+
+def chestnut(seed, h=58, w=54):
+    """A chestnut tree: a broad yellow-green crown, a stout grey-brown trunk."""
+    R = random.Random(seed)
+    s = Spr(w, h)
+    cx = w / 2
+    s.add('t', BARK, T([(cx, h - 1), (cx + R.uniform(-2, 2), h * 0.58)], [w * 0.13, w * 0.09]), r=2)
+    cy = h * 0.4
+    for i in range(10):
+        a = i / 10 * 2 * math.pi + R.uniform(-0.25, 0.25)
+        x, y = cx + math.cos(a) * w * 0.24, cy + math.sin(a) * h * 0.14
+        s.add('c', CHESTNUT, blob(x, y, w * 0.2, h * 0.14, seed * 17 + i), ball=(x - 3, y - 3, w * 0.24, h * 0.18), cuts=(.12, .38, .66, .86), line=False)
+    s.add('c', CHESTNUT, blob(cx, cy - h * 0.06, w * 0.22, h * 0.15, seed * 19), ball=(cx - 4, cy - 8, w * 0.28, h * 0.2), cuts=(.12, .38, .66, .86), line=False)
+    leaf_texture(s, ['c'], seed, 0.18)
+    return s.out()
+
+
+def bigtree(seed, h=118, w=104):
+    """The big tree the clues talk about: an old zelkova in rust and gold, clearly the biggest thing on any screen."""
+    R = random.Random(seed)
+    s = Spr(w, h)
+    cx = w / 2
+    s.add('t', BARK, T([(cx, h - 1), (cx - 2, h * 0.75), (cx + 1, h * 0.5)], [w * 0.17, w * 0.13, w * 0.09]), r=3)
+    for k in (-1, 1):
+        s.add('t', BARK, T([(cx + k * 2, h - 3), (cx + k * w * 0.16, h - 1)], [5, 2]), r=1)
+        s.add('t', BARK, T([(cx, h * 0.62), (cx + k * w * 0.26, h * 0.42), (cx + k * w * 0.36, h * 0.3)], [7, 4, 2]), r=2)
+    cy = h * 0.36
+    clumps = [(cy + math.sin(a) * h * 0.17, cx + math.cos(a) * w * 0.3) for a in [i / 11 * 2 * math.pi + R.uniform(-0.2, 0.2) for i in range(11)]]
+    clumps += [(cy + R.uniform(-8, 8), cx + R.uniform(-14, 14)) for _ in range(4)]
+    for i, (y, x) in enumerate(sorted(clumps)):
+        s.add('c', ZELKOVA, blob(x, y, w * 0.17, h * 0.12, seed * 23 + i), ball=(x - 4, y - 4, w * 0.22, h * 0.16), cuts=(.12, .38, .66, .86), line=False)
+    leaf_texture(s, ['c'], seed, 0.2)
+    return s.out()
+
+
+def cairn(seed, w=26, h=30):
+    """A pile of wishing stones (돌무더기), stacked smaller and smaller."""
+    R = random.Random(seed)
+    s = Spr(w, h)
+    y, rx = h - 4, w * 0.42
+    while rx > 2.2:
+        ry = max(1.8, rx * 0.42)
+        x = w / 2 + R.uniform(-1.5, 1.5)
+        s.add('s', STONE, blob(x, y, rx, ry, seed * 3 + int(y), 9, 0.12), r=3)
+        y -= ry * 1.5
+        rx *= R.uniform(0.7, 0.82)
+    return s.out()
+
+
+def branches(seed, w=36, h=22):
+    """A heap of cut branches blocking a path (the shortcut, cleared after you beat 정호)."""
+    R = random.Random(seed)
+    s = Spr(w, h)
+    for i in range(9):
+        y0 = h - 3 - R.uniform(0, h * 0.5)
+        x0, x1 = R.uniform(0, 8), w - R.uniform(0, 8)
+        s.add('b', TWIG, T([(x0, y0 + R.uniform(-3, 3)), ((x0 + x1) / 2, y0 - R.uniform(0, 4)), (x1, y0 + R.uniform(-3, 3))], [2.6, 2.2, 1.2]), r=1)
+        for _ in range(3):
+            x = R.uniform(x0, x1)
+            s.add('l', DRY_LEAF, E(x, y0 - 2, 2.6, 1.4, R.uniform(-40, 40)), r=1)
+    return s.out()
+
+
+def inn(seed=1, w=140, h=84):
+    """The 주막: a mud-walled, thatched house with a wooden porch; the lantern is drawn by the game so it can glow."""
+    s = Spr(w, h)
+    base, wall_top = h - 2, h - 34
+    # walls and posts
+    s.add('wall', PLASTER, P((10, base), (10, wall_top), (w - 10, wall_top), (w - 10, base)), r=6)
+    for x in (10, 38, 66, 94, w - 12):
+        s.add('post', WOOD, P((x, base), (x, wall_top), (x + 4, wall_top), (x + 4, base)), flat=2)
+    s.add('beam', WOOD, P((8, wall_top + 3), (8, wall_top), (w - 8, wall_top), (w - 8, wall_top + 3)), flat=1)
+    # sliding paper doors and a dark open door
+    for x in (16, 72, 100):
+        s.add('door', PLASTER, P((x, base - 3), (x, wall_top + 8), (x + 18, wall_top + 8), (x + 18, base - 3)), flat=3)
+        for k in range(1, 4):
+            s.add('lat', WOOD, P((x + k * 4.5, base - 3), (x + k * 4.5, wall_top + 8), (x + k * 4.5 + 1, wall_top + 8), (x + k * 4.5 + 1, base - 3)), flat=2, line=False)
+    s.add('open', ROOFTILE, P((44, base - 3), (44, wall_top + 8), (62, wall_top + 8), (62, base - 3)), flat=0)
+    # the porch (maru): planks along the front
+    s.add('maru', WOOD, P((6, base + 1), (8, base - 7), (w - 8, base - 7), (w - 6, base + 1)), flat=3)
+    for x in range(10, w - 8, 6):
+        s.add('gap', WOOD, P((x, base), (x, base - 6), (x + 1, base - 6), (x + 1, base)), flat=1, line=False)
+    # thatched roof: a fat rounded mound with a ridge, overhanging the walls
+    roof = S((0, wall_top + 4), (6, wall_top - 14), (30, wall_top - 32), (w / 2, wall_top - 38), (w - 30, wall_top - 32), (w - 6, wall_top - 14), (w, wall_top + 4), (w / 2, wall_top + 8), t=0.9)
+    s.add('roof', THATCH, roof, ball=(w * 0.42, wall_top - 26, w * 0.6, 34), cuts=(.1, .35, .62, .85))
+    R = random.Random(seed)
+    m = s.lay['roof']
+    for y in range(0, h, 2):  # straw streaks running down the roof
+        for x in range(R.randrange(3), w, 3):
+            if m[y, x] and R.random() < 0.5:
+                s.I[y, x] = max(0, s.I[y, x] - 1)
+    s.add('rope', STRAW, L((22, wall_top - 22), (w / 2, wall_top - 30), (w - 22, wall_top - 22), w=1.4), flat=1, line=False)
+    return s.out()
+
+
+def platform(w=50, h=18):
+    """The 평상: a low wooden platform where 에일로이 sits and takes orders."""
+    s = Spr(w, h)
+    for x in (4, w - 7):
+        s.add('leg', WOOD, P((x, h - 1), (x, h - 7), (x + 3, h - 7), (x + 3, h - 1)), flat=1)
+    s.add('top', WOOD, P((1, h - 7), (4, 3), (w - 4, 3), (w - 1, h - 7)), flat=3)
+    for x in range(6, w - 4, 5):
+        s.add('gap', WOOD, P((x, h - 8), (x + 1, 4), (x + 2, 4), (x + 1, h - 8)), flat=2, line=False)
+    s.add('edge', WOOD, P((1, h - 7), (1, h - 9), (w - 1, h - 9), (w - 1, h - 7)), flat=1)
+    s.add('mat', CLOTH['b'], P((8, h - 10), (11, 5), (24, 5), (22, h - 10)), flat=2)
+    return s.out()
+
+
+def jars(seed, w=54, h=30):
+    """장독대: a stone ledge of big brown sauce jars with lids."""
+    R = random.Random(seed)
+    s = Spr(w, h)
+    s.add('ledge', STONE, P((1, h - 1), (3, h - 6), (w - 3, h - 6), (w - 1, h - 1)), flat=2)
+    for i, (x, sz) in enumerate(((10, 9), (25, 11), (40, 9), (17, 6), (33, 7))):
+        y = h - 6 - (5 if i > 2 else 0)
+        s.add(f'j{i}', JAR, S((x - sz * 0.55, y), (x - sz, y - sz * 0.9), (x - sz * 0.7, y - sz * 1.5), (x + sz * 0.7, y - sz * 1.5), (x + sz, y - sz * 0.9), (x + sz * 0.55, y)), ball=(x - 2, y - sz, sz * 1.2, sz * 1.1), cuts=(.12, .4, .7, .9))
+        s.add(f'l{i}', JAR, E(x, y - sz * 1.55, sz * 0.6, 1.8), flat=3)
+    return s.out()
+
+
+def ricechest(w=22, h=18):
+    """뒤주: the rice chest 태오 hides behind, too small for him."""
+    s = Spr(w, h)
+    for x in (2, w - 5):
+        s.add('leg', WOOD, P((x, h - 1), (x, h - 4), (x + 3, h - 4), (x + 3, h - 1)), flat=1)
+    s.add('box', WOOD, P((1, h - 4), (1, 5), (w - 1, 5), (w - 1, h - 4)), flat=3)
+    s.add('lid', WOOD, P((0, 6), (1, 2), (w - 1, 2), (w, 6)), flat=4)
+    s.add('lock', Ramp('5a4010', 'c8a030', 'e8c850', 'fff0a0'), E(w / 2, 9, 1.5, 2), flat=2)
+    return s.out()
+
+
+def shrine(seed=1, w=92, h=74):
+    """The 서낭당: a small locked shrine with a dark tiled roof on wooden posts, five-coloured cloth tied to a rope."""
+    s = Spr(w, h)
+    base, wall_top = h - 2, h - 28
+    s.add('step', STONE, P((14, base), (16, base - 5), (w - 16, base - 5), (w - 14, base)), flat=2)
+    s.add('wall', PLASTER, P((20, base - 5), (20, wall_top), (w - 20, wall_top), (w - 20, base - 5)), r=4)
+    for x in (20, 44, w - 24):
+        s.add('post', Ramp('2a1014', '5a1e1c', '8a2c22', 'ac4430'), P((x, base - 5), (x, wall_top), (x + 4, wall_top), (x + 4, base - 5)), flat=2)
+    s.add('door', WOOD, P((50, base - 5), (50, wall_top + 5), (w - 28, wall_top + 5), (w - 28, base - 5)), flat=2)
+    s.add('door', WOOD, P((28, base - 5), (28, wall_top + 5), (42, wall_top + 5), (42, base - 5)), flat=2)
+    s.add('lock', Ramp('3a2a10', '8a7030', 'c8a850', 'f0dc90'), E(w - 33, base - 14, 1.6, 2), flat=2)
+    # the roof: eaves that curve up at the ends
+    roof = P((2, wall_top + 2), (8, wall_top - 4), (20, wall_top - 18), (w - 20, wall_top - 18), (w - 8, wall_top - 4), (w - 2, wall_top + 2), (w - 10, wall_top + 4), (10, wall_top + 4))
+    s.add('roof', ROOFTILE, roof, ball=(w * 0.4, wall_top - 14, w * 0.6, 22), cuts=(.12, .4, .7, .88))
+    m = s.lay['roof']
+    for y in range(h):
+        for x in range(w):
+            if m[y, x] and x % 4 == 0:
+                s.I[y, x] = max(0, s.I[y, x] - 1)
+    s.add('ridge', ROOFTILE, P((18, wall_top - 17), (18, wall_top - 21), (w - 18, wall_top - 21), (w - 18, wall_top - 17)), flat=1)
+    # a straw rope with cloth strips across the front
+    s.add('rope', STRAW, L((4, wall_top + 8), (w / 2, wall_top + 12), (w - 4, wall_top + 8), w=1.4), flat=2, line=False)
+    for i, x in enumerate(range(10, w - 8, 9)):
+        c = CLOTH['rbywg'[i % 5]]
+        y = wall_top + 8 + 4 * math.sin(math.pi * x / w)
+        s.add(f'c{i}', c, P((x, y), (x + 3, y), (x + 2.5, y + 9), (x + 0.5, y + 8)), flat=2)
+    return s.out()
+
+
+def broom(w=18, h=30):
+    """An old broom leaning against a tree trunk. It is not a broom."""
+    s = Spr(w, h)
+    s.add('trunk', BARK, P((10, h - 1), (11, 0), (17, 0), (18, h - 1)), r=2)
+    s.add('handle', TWIG, L((12, 2), (6, h - 12), w=2), flat=2)
+    s.add('head', STRAW, S((6, h - 14), (2, h - 6), (0, h - 1), (11, h - 1), (9, h - 6)), r=3)
+    s.add('tie', CLOTH['r'], P((3, h - 13), (9, h - 13), (9, h - 11), (3, h - 11)), flat=1)
+    return s.out()
+
+
+def stepping_stone(seed, w=14, h=9):
+    s = Spr(w, h)
+    s.add('s', STONE, blob(w / 2, h / 2, w / 2 - 1.5, h / 2 - 1.5, seed, 9, 0.12), r=3)
+    return s.out()

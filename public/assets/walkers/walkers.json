@@ -1,0 +1,171 @@
+{
+ "$comment": "Map-size people and cats. Side frames face right; mirror them for left. feet = the pixel that stands on the ground.",
+ "walkers": {
+  "you": {
+   "frameWidth": 18,
+   "frameHeight": 29,
+   "feet": {
+    "x": 9,
+    "y": 28
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  "jeongho": {
+   "frameWidth": 18,
+   "frameHeight": 29,
+   "feet": {
+    "x": 9,
+    "y": 28
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  "norangi": {
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "feet": {
+    "x": 8,
+    "y": 15
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ],
+    "sit": [
+     9
+    ]
+   }
+  },
+  "pulkwaengi": {
+   "frameWidth": 16,
+   "frameHeight": 15,
+   "feet": {
+    "x": 8,
+    "y": 14
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ],
+    "sit": [
+     9
+    ]
+   }
+  },
+  "godeungeo": {
+   "frameWidth": 16,
+   "frameHeight": 14,
+   "feet": {
+    "x": 8,
+    "y": 13
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ],
+    "sit": [
+     9
+    ]
+   }
+  },
+  "aloy": {
+   "frameWidth": 18,
+   "frameHeight": 14,
+   "feet": {
+    "x": 9,
+    "y": 13
+   },
+   "poses": {
+    "idle": [
+     0
+    ],
+    "talk": [
+     1
+    ]
+   }
+  },
+  "theo": {
+   "frameWidth": 18,
+   "frameHeight": 20,
+   "feet": {
+    "x": 9,
+    "y": 19
+   },
+   "poses": {
+    "idle": [
+     0
+    ],
+    "peek": [
+     1
+    ]
+   }
+  }
+ }
+}
