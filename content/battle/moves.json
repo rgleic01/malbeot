@@ -1,26 +1,26 @@
 {
-  "$comment": "type null = plain move, always x1. No move ever misses and there are no move points. 'uses' = limit per battle. Steps: attack/defence change by one step, see BATTLE_RULES.md.",
+  "$comment": "type null = plain move, always x1. No move ever misses and there are no move points. 'uses' = limit per battle. 'hint' = one English line under the highlighted move, saying what it does. Steps: attack/defence change by one step, see BATTLE_RULES.md.",
   "moves": {
-    "apbal": { "ko": "앞발치기", "en": "Paw swat", "type": null, "power": 40, "fx": "swat" },
-    "bulssi": { "ko": "불씨", "en": "Ember", "type": "fire", "power": 42, "burn": 0.15, "fx": "ember" },
-    "eusdaegi": { "ko": "으스대기", "en": "Show off", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A:이/가} 가슴을 쭉 폈다.", "textEn": "{A} puffed out its chest." },
-    "keunsori": { "ko": "큰소리치기", "en": "Talk big", "type": null, "foe": { "attack": -1 }, "fx": "shout", "text": "{B:이/가} 조금 겁을 먹었다.", "textEn": "{B} is a little intimidated." },
+    "apbal": { "ko": "앞발치기", "en": "Paw swat", "type": null, "power": 40, "fx": "swat", "hint": "A plain hit, the same against every type." },
+    "bulssi": { "ko": "불씨", "en": "Ember", "type": "fire", "power": 42, "burn": 0.15, "fx": "ember", "hint": "Fire hit: strong against grass, weak against water. May burn." },
+    "eusdaegi": { "ko": "으스대기", "en": "Show off", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A:이/가} 가슴을 쭉 폈다.", "textEn": "{A} puffed out its chest.", "hint": "Raises your attack." },
+    "keunsori": { "ko": "큰소리치기", "en": "Talk big", "type": null, "foe": { "attack": -1 }, "fx": "shout", "text": "{B:이/가} 조금 겁을 먹었다.", "textEn": "{B} is a little intimidated.", "hint": "Lowers the other side's attack." },
 
-    "kkaemul": { "ko": "깨물기", "en": "Bite", "type": null, "power": 40, "fx": "bite" },
-    "pullipkal": { "ko": "풀잎칼", "en": "Leaf blade", "type": "grass", "power": 42, "crit": 0.2, "fx": "leaves" },
-    "sumjugigi": { "ko": "숨죽이기", "en": "Hold its breath", "type": null, "ambush": true, "fx": "crouch", "text": "{A:은/는} 숨을 죽이고 기다린다.", "textEn": "{A} holds its breath and waits." },
-    "jjaeryeobogi": { "ko": "째려보기", "en": "Glare", "type": null, "foe": { "defence": -1 }, "fx": "glare", "text": "{B:이/가} 눈을 피했다.", "textEn": "{B} looked away." },
+    "kkaemul": { "ko": "깨물기", "en": "Bite", "type": null, "power": 40, "fx": "bite", "hint": "A plain hit, the same against every type." },
+    "pullipkal": { "ko": "풀잎칼", "en": "Leaf blade", "type": "grass", "power": 42, "crit": 0.2, "fx": "leaves", "hint": "Grass hit: strong against water, weak against fire. Lands critical hits more often." },
+    "sumjugigi": { "ko": "숨죽이기", "en": "Hold its breath", "type": null, "ambush": true, "fx": "crouch", "text": "{A:은/는} 숨을 죽이고 기다린다.", "textEn": "{A} holds its breath and waits.", "hint": "Go first and take half damage; your next attack goes first and hits much harder." },
+    "jjaeryeobogi": { "ko": "째려보기", "en": "Glare", "type": null, "foe": { "defence": -1 }, "fx": "glare", "text": "{B:이/가} 눈을 피했다.", "textEn": "{B} looked away.", "hint": "Lowers the other side's defence." },
 
-    "baechigi": { "ko": "배치기", "en": "Belly bump", "type": null, "power": 40, "fx": "bump" },
-    "mulbyeorak": { "ko": "물벼락", "en": "Dousing", "type": "water", "power": 42, "fx": "splash" },
-    "natjam": { "ko": "낮잠", "en": "Nap", "type": null, "heal": 0.3, "uses": 1, "fx": "sleep", "text": "{A:은/는} 잠깐 자고 일어났다.", "textEn": "{A} had a quick nap." },
-    "ttansaenggak": { "ko": "딴생각", "en": "Mind elsewhere", "type": null, "self": { "defence": 1 }, "fx": "daydream", "text": "{A:은/는} 점심 생각을 하고 있다.", "textEn": "{A} is thinking about lunch." },
+    "baechigi": { "ko": "배치기", "en": "Belly bump", "type": null, "power": 40, "fx": "bump", "hint": "A plain hit, the same against every type." },
+    "mulbyeorak": { "ko": "물벼락", "en": "Dousing", "type": "water", "power": 42, "fx": "splash", "hint": "Water hit: strong against fire, weak against grass." },
+    "natjam": { "ko": "낮잠", "en": "Nap", "type": null, "heal": 0.3, "uses": 1, "fx": "sleep", "text": "{A:은/는} 잠깐 자고 일어났다.", "textEn": "{A} had a quick nap.", "hint": "Heals 30% of your health. Once per battle." },
+    "ttansaenggak": { "ko": "딴생각", "en": "Mind elsewhere", "type": null, "self": { "defence": 1 }, "fx": "daydream", "text": "{A:은/는} 점심 생각을 하고 있다.", "textEn": "{A} is thinking about lunch.", "hint": "Raises your defence." },
 
-    "bulmeori": { "ko": "불머리 박치기", "en": "Blazing headbutt", "type": "fire", "power": 65, "fx": "ember" },
-    "sanbul": { "ko": "산불", "en": "Forest fire", "type": "fire", "power": 80, "burn": 0.2, "fx": "wildfire" },
-    "deombul": { "ko": "덤불 덮치기", "en": "Bramble pounce", "type": "grass", "power": 65, "crit": 0.2, "fx": "leaves" },
-    "kkotbora": { "ko": "꽃보라", "en": "Blossom storm", "type": "grass", "power": 80, "crit": 0.2, "fx": "blossoms" },
-    "mulgong": { "ko": "물공 던지기", "en": "Water ball", "type": "water", "power": 65, "fx": "splash" },
-    "keunpado": { "ko": "큰 파도", "en": "Great wave", "type": "water", "power": 80, "fx": "wave" }
+    "bulmeori": { "ko": "불머리 박치기", "en": "Blazing headbutt", "type": "fire", "power": 65, "fx": "ember", "hint": "Big fire hit: strong against grass, weak against water." },
+    "sanbul": { "ko": "산불", "en": "Forest fire", "type": "fire", "power": 80, "burn": 0.2, "fx": "wildfire", "hint": "Huge fire hit: strong against grass, weak against water. May burn." },
+    "deombul": { "ko": "덤불 덮치기", "en": "Bramble pounce", "type": "grass", "power": 65, "crit": 0.2, "fx": "leaves", "hint": "Big grass hit: strong against water, weak against fire. Lands critical hits more often." },
+    "kkotbora": { "ko": "꽃보라", "en": "Blossom storm", "type": "grass", "power": 80, "crit": 0.2, "fx": "blossoms", "hint": "Huge grass hit: strong against water, weak against fire. Lands critical hits more often." },
+    "mulgong": { "ko": "물공 던지기", "en": "Water ball", "type": "water", "power": 65, "fx": "splash", "hint": "Big water hit: strong against fire, weak against grass." },
+    "keunpado": { "ko": "큰 파도", "en": "Great wave", "type": "water", "power": 80, "fx": "wave", "hint": "Huge water hit: strong against fire, weak against grass." }
   }
 }

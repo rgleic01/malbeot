@@ -224,7 +224,7 @@ export class Director {
     const p = b.player;
     const ids = spirits[p.id].moves;
     const slots = (): MoveSlot[] => ids.map((id) => ({
-      id, line: moves[id], state: p.plain && moves[id].type ? "empty" : usedUp(p, id) ? "off" : "ok",
+      id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) ? "off" : "ok",
     }));
     if (slots()[this.cursor].state === "empty") this.cursor = 0;
     let stance: Stance | undefined;
@@ -369,7 +369,7 @@ export class Director {
     if (!move) return;
     const ids = spirits[id].moves;
     const index = ids.indexOf(move);
-    this.hud.showMoves(ids.map((m) => ({ id: m, line: moves[m], state: "ok" })), index);
+    this.hud.showMoves(ids.map((m) => ({ id: m, line: moves[m], hint: moves[m].hint, state: "ok" })), index);
     this.hud.flourishMove(index);
     playSfx("learn");
     pv.talk(true);

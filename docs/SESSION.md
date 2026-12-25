@@ -1,19 +1,22 @@
 # Session log
 
-**Now:** plan 01 is built and played. All three kittens went from picking to the giants with the sound off; a short
-sound-on run (with Rob's OK) confirmed effects and the ko-KR voice start. Rob has played it through to the giants with sound ("everything looks good"). Waiting on his wife's playtest and
-the answers to the five questions at the end of the plan. All 40 spoken lines are now recorded with Gemini voices (T shows
-English under the Korean).
+**Now:** plan 01 is done and signed off: Rob played all of it with sound, giants included, and answered the five
+questions "all good". All 40 spoken lines are recorded with Gemini voices, T shows English under the Korean, and the
+move panel says what the highlighted move does. Next is plan 02, which doesn't exist yet.
 
 ## Missing or doubtful Korean
 (none yet)
 
 ## Questions for Rob
-- **"One more" after the giants** goes back to a kitten rematch (the giants are one menu pick away again). Should it
-  replay the giants instead?
+(none open)
 
 ## Notes
 (newest first)
+- **Plan 01 signed off (2026-12-25).** Rob is the only tester. The five questions at the end of the plan: all good.
+  "One more" after the giants stays as it is.
+- **Move hints.** Each move in `moves.json` has a `hint`: one English line saying what it does, shown at the bottom of
+  the move panel for the highlighted move, whether or not T is on (it explains a rule, it doesn't translate). The move
+  rows are 4 px shorter to make room. A test keeps every move hinted and under 90 characters so the line fits.
 - **Giants: decided (2026-12-25).** Rob played to the giants and is fine with the fight being a near-certain loss ("a
   tough battle"), so the balance stays as built: same rules, level 45 against his counterpick.
 - **Recorded voices.** Cast in `content/voices.json` (Rob liked every audition voice and left the casting to me):

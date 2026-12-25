@@ -10,7 +10,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, html = "
   return e;
 };
 
-export type MoveSlot = { id: string; line: Line; state: "ok" | "off" | "empty" };
+export type MoveSlot = { id: string; line: Line; state: "ok" | "off" | "empty"; hint?: string };
 
 type Status = { root: HTMLElement; name: HTMLElement; lvl: HTMLElement; fill: HTMLElement; hp: number; max: number; stop?: () => void };
 
@@ -26,6 +26,7 @@ export class Hud {
   private logEl: HTMLElement;
   private typing = 0;
   onMoveClick?: (index: number) => void;
+  private hints: string[] = [];
   onMoveHover?: (index: number) => void;
   onStanceClick?: (stance: Stance) => void;
   onBubbleTool?: (tool: "show" | "again") => void;
@@ -123,11 +124,15 @@ export class Hud {
       cell.addEventListener("mouseenter", () => this.onMoveHover?.(i));
       grid.append(cell);
     });
-    this.right.replaceChildren(grid);
+    this.hints = slots.map((s) => (s.state === "empty" ? "" : s.hint ?? ""));
+    this.right.replaceChildren(grid, el("div", "move-hint"));
+    this.selectMove(selected);
   }
 
   selectMove(index: number): void {
     this.right.querySelectorAll(".move").forEach((m, i) => m.classList.toggle("sel", i === index));
+    const hint = this.right.querySelector(".move-hint");
+    if (hint) hint.textContent = this.hints[index] ?? "";
   }
 
   flourishMove(index: number): void {

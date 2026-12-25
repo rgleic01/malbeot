@@ -23,6 +23,8 @@ export type Move = {
   fx: string;
   text?: string;
   textEn?: string;
+  /** One English line saying what the move does, shown under the highlighted move. */
+  hint?: string;
 };
 
 export type Spirit = {

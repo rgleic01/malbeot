@@ -64,7 +64,9 @@ body.show-en .en { display: block; font-weight: 500; color: var(--soft); font-si
 .panel .divider { position: absolute; left: 416px; top: 16px; width: 2px; height: 93px; background: var(--rule); }
 .panel.wide .status, .panel.wide .divider { display: none; }
 
-.moves { position: absolute; left: 442px; top: 8px; width: 775px; height: 109px; display: grid; grid-template-columns: 375px 375px; grid-template-rows: 51px 51px; column-gap: 15px; row-gap: 3px; }
+.moves { position: absolute; left: 442px; top: 5px; width: 775px; height: 98px; display: grid; grid-template-columns: 375px 375px; grid-template-rows: 47px 47px; column-gap: 15px; row-gap: 2px; }
+/* What the highlighted move does, in English (moves.json `hint`). */
+.move-hint { position: absolute; left: 483px; right: 20px; top: 101px; font-size: 16px; line-height: 20px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .move {
   position: relative; border: 3px solid transparent; border-radius: 9px; padding-left: 41px; display: flex; flex-direction: column; justify-content: center;
   font-weight: 700; font-size: 31px; line-height: 1.1; letter-spacing: -0.5px; white-space: nowrap;
