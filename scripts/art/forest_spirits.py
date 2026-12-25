@@ -90,7 +90,7 @@ def toad(blink=False,by=0,shiny=False,puff=0,**k):
     WT=Ramp('33261a','8a5a2c','b87c3e','dca458','f4d08a') if not shiny else Ramp('1e3a3c','c06a4a','e08e62','f6b888','ffe0c0')
     CR=Ramp('5c4a2e','cdb98a','e8dab0','f8f0d4','fffdf0') if not shiny else Ramp('3a5a5a','c4d4c4','e0ebdc','f6faf0','ffffff')
     JR=Ramp('241210','4a2218','6e3520','96502c','bd7a48','f0c48c'); IN=Ramp('241210','2e1712','3c1f18','4c2a1e','5e3626'); MS=Ramp('17371f','2f6a34','4e9446','7dbb55','b9e07a')
-    s=Spr(112,84,ox=4,oy=4); b=by; p=puff
+    s=Spr(112,90,ox=4,oy=4); b=by; p=puff
     # broken jar on its back, inside first
     s.add('jin',IN,S((44,20),(58,11),(80,11),(95,24),(101,46),(96,64),(70,68),(50,52),t=.8),r=9,cuts=(.3,.6,.9))
     # far feet
@@ -133,7 +133,7 @@ def magpie(blink=False,by=0,shiny=False,wing=0,tail=0,**k):
     WH=Ramp('4a5270','b4bcd2','dbe1ee','f6f8fd','ffffff') if not shiny else Ramp('7a5a4c','e2c8b0','f4e2cc','fff6e8','ffffff')
     BE=Ramp('10121e','23263a','3a3e56','5c627e') if not shiny else Ramp('5a2c14','b8641c','e8952e','ffc860')
     WD=Ramp('3a7a74','6fb8a8','a4dcc8','d6f5e6','f4fffa'); IN=Ramp('4a1420','a83244','e06a6a','ffa59a')
-    s=Spr(116,114,ox=4,oy=13); b=by; w=wing; t=tail
+    s=Spr(124,116,ox=4,oy=13); b=by; w=wing; t=tail
     # tail: long wedge
     s.add('t3',BK,P((62,66),(70,58),(106,72+t),(111,79+t),(102,80+t)),r=4); s.add('t2',BU,P((62,64),(69,57),(100,64+t),(108,71+t),(98,73+t)),r=4); s.add('t1',BK,P((61,61),(67,54),(92,56+t),(101,62+t),(92,66+t)),r=4)
     # raised far wing (announcing somebody): long feathers from one shoulder, white at the root
@@ -168,7 +168,7 @@ def firefly(blink=False,by=0,shiny=False,glow=0,flap=0,**k):
     LN=Ramp('8a3a10','f08a1c','ffbe34','ffdc62','fff0a0') if not shiny else Ramp('1c6a5a','3cc49a','78e8b8','a8f4cc','d8ffe6')
     FL=Ramp('8a3a10','ff7a1f','ffffff') if not shiny else Ramp('1c6a5a','2f9adf','ffffff')
     WG=Ramp('5a7a8a','a4c8d0','cfe8ea','eefafa','ffffff'); CR=Ramp('6a3a34','eab694','f8d8b8','fff0dc','fffaf0')
-    s=Spr(96,116,ox=4,oy=10); b=by; g=glow; f=flap
+    s=Spr(106,118,ox=4,oy=10); b=by; g=glow; f=flap
     # wings
     s.add('w2',WG,S((50,40+b),(62,22+b-f),(80,12+b-f*2),(88,20+b-f*2),(78,36+b-f),(60,46+b)),r=6,cuts=(.15,.45,.75)); s.add('w1',WG,S((48,44+b),(66,38+b+f),(88,38+b+f*2),(90,48+b+f*2),(74,54+b+f),(54,52+b)),r=6,cuts=(.15,.45,.75))
     for q in (((56,40),(70,27-f),(82,19-f*2)),((58,47),(74,45+f),(86,44+f*2))): s.pline(round(q[0][0]),round(q[0][1]+b),round(q[1][0]),round(q[1][1]+b),'a4c8d0'); s.pline(round(q[1][0]),round(q[1][1]+b),round(q[2][0]),round(q[2][1]+b),'a4c8d0')

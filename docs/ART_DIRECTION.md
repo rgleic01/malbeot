@@ -26,7 +26,7 @@ Drawn from photos of two real cats, so keep them recognisable at every size, the
 - Anything that resembles a creature, item or screen from an existing game.
 
 ## How it's made
-`scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py`, `forest_spirits.py` and `inn_cats.py` draw the
+`scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py` and `forest_spirits.py` draw the
 creatures, `inn_cats.py` the innkeepers, `forest_dusk.py` the backdrop, and `export.py` writes the strips.
 The forest map (plan 02): `map_kit.py` paints the ground from an ASCII layout (light + ramp, dithered, blue dusk shadows),
 `map_props.py` draws what stands on it with `sprite_kit` in the backdrop's colours, `walkers.py` holds the hand-drawn

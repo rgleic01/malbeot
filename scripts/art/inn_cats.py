@@ -8,7 +8,7 @@ def tuft(s,ramp,pts,c=1):
 def aloy(blink=False,by=0,tail=0,talk=False,**k):
     GY=Ramp('3a3234','5f5654','847a77','a69c97','c9c0b9'); PE=Ramp('7a4a34','c48e68','deae88','f1cca8','fbe6d0'); NO=Ramp('5a2a22','a85a48','c87864','e09a84')
     SK=Ramp('5a1f1a','a8361f','d9572a','f08a44','ffbd78'); CE=Ramp('1e4a44','3f8a7c','6db5a0','a6dcc6','d8f4e6'); GD=Ramp('6a3a10','c48a24','f0c04a','ffe89a')
-    s=Spr(146,112,ox=6,oy=8); b=by
+    s=Spr(150,118,ox=6,oy=8); b=by
     # the silk bolster she leans on, and a mat
     s.add('mat',CE,S((4,96),(20,91),(112,91),(134,95),(134,101),(112,103),(20,103),(4,101),t=.5),r=4,cuts=(.25,.55,.9)); s.paint('mat',SK,L((10,98),(128,98),w=1.4),flat=2)
     s.add('bol',SK,S((104,30),(118,24),(132,32),(136,60),(132,88),(116,95),(100,90),(96,60),t=.9),ball=(114,56,26,40)); s.paint('bol',CE,E(119,59,9,17),shift=1); s.paint('bol',GD,E(119,59,4,8),flat=2); s.paint('bol',SK,E(119,59,2,5),flat=1)
