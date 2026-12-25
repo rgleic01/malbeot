@@ -546,13 +546,13 @@ async function sleep(ctx: AnimCtx): Promise<void> {
   for (let i = 0; i < 3; i++) {
     const h = head(a);
     fx.scatter("zee", h.x + a.forward * art(8 + i * 3), h.y - art(6), 1, { speed: [70, 90], angle: [-Math.PI * 0.62, -Math.PI * 0.55], life: [1000, 1000], wobble: 9, scale: i === 2 ? 2 : 1 + (i === 1 ? 1 : 0) });
-    await wait(260);
+    await wait(200);
   }
   playSfx("heal");
   ctx.onImpact?.();
   const c = a.centre();
   fx.spray(c.x, a.home.y, 24, { colors: [0x9be08a, 0xffffff, 0x5aa84a], speed: [60, 160], angle: [-Math.PI * 0.6, -Math.PI * 0.4], life: [500, 900], gravity: -80, spread: art(a.sheet.frameWidth * 0.3) });
-  await wait(450);
+  await wait(350);
   a.pose(undefined);
   a.sprite.y = a.home.y;
   playSfx("hop");
@@ -580,7 +580,7 @@ async function daydream(ctx: AnimCtx): Promise<void> {
   const fish = ctx.scene.add.image(snap(cx), snap(cy), "fish").setScale(ART * 2).setFlipX(side === 1);
   fx.layer.add(fish);
   fx.scatter("heart", cx + side * art(16), cy - art(8), 3, { speed: [20, 50], angle: [-Math.PI * 0.8, -Math.PI * 0.2], life: [700, 1000], gravity: -20, wobble: 5 });
-  await clock.animate(1000, (t) => {
+  await clock.animate(800, (t) => {
     fish.y = snap(cy + Math.sin(t * Math.PI * 4) * art(1.5));
     fish.x = snap(cx + Math.sin(t * Math.PI * 2) * art(2));
     if (Math.floor(t * 10) % 5 === 0) a.blink();

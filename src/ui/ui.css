@@ -55,7 +55,8 @@ body.show-en .en { display: block; font-weight: 500; color: var(--soft); font-si
 .plate.hidden { transform: translateY(-140px); opacity: 0; }
 
 /* Bottom panel: status left, moves or messages right. */
-.panel { left: 20px; top: 572px; width: 1241px; height: 133px; }
+.panel { left: 20px; top: 572px; width: 1241px; height: 133px; transition: transform 0.3s ease-out; }
+.panel.hidden { transform: translateY(170px); }
 .panel .name { left: 22px; top: 14px; }
 .panel .lvl { left: 290px; width: 101px; text-align: right; top: 20px; }
 .panel .hp-label { left: 22px; top: 71px; }
@@ -110,7 +111,7 @@ body.show-en .stance { font-size: 22px; }
 .log.on { opacity: 0.85; }
 
 /* Pick screen. */
-.title { position: absolute; left: 0; right: 0; top: 64px; text-align: center; font-weight: 900; font-size: 44px; color: var(--paper); text-shadow: 0 3px 0 var(--ink), 0 0 14px rgba(20, 14, 20, 0.8); letter-spacing: -1px; }
+.title { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font-weight: 900; font-size: 44px; color: var(--paper); text-shadow: 0 3px 0 var(--ink), 0 0 14px rgba(20, 14, 20, 0.8); letter-spacing: -1px; }
 .title .en { color: #e9dcc0; }
 .controls { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 14px; font-weight: 500; color: #efe4cb; text-shadow: 0 1px 0 #2a1e22, 0 0 6px #2a1e22; letter-spacing: 0.2px; }
 .controls b { color: #fff; font-weight: 700; }
@@ -129,3 +130,19 @@ body.show-en .stance { font-size: 22px; }
 
 .fade { position: absolute; inset: 0; background: #0e1119; opacity: 0; transition: opacity 0.35s; }
 .fade.on { opacity: 1; }
+
+.pick-caption { left: 290px; top: 540px; width: 700px; height: 132px; padding: 14px 28px; transition: opacity 0.25s; }
+.pick-caption .pc-name { font-weight: 900; font-size: 26px; letter-spacing: -0.5px; }
+.pick-caption .pc-line { font-weight: 700; font-size: 28px; line-height: 1.2; margin-top: 2px; }
+.pick-caption .pc-confirm { position: absolute; right: 20px; top: 14px; font-weight: 700; font-size: 18px; color: var(--pick-edge); text-align: right; }
+.pick-caption .pc-confirm .en { font-size: 0.75em; }
+.gone { opacity: 0 !important; pointer-events: none !important; }
+.title.gone { transition: opacity 0.3s; }
+.bubble .more { position: absolute; right: 10px; bottom: 2px; font-size: 13px; color: var(--soft); animation: bob 0.8s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(3px); } }
+.dev { position: absolute; left: 10px; top: 10px; background: rgba(245, 236, 214, 0.96); border: 3px solid var(--ink); border-radius: 10px; padding: 8px 10px; font-size: 13px; pointer-events: auto; display: grid; grid-template-columns: auto auto auto auto; gap: 4px 8px; align-items: center; z-index: 5; }
+.dev select, .dev input, .dev button { font: inherit; font-size: 13px; }
+.dev input[type=number] { width: 48px; }
+.dev .wide { grid-column: span 4; display: flex; gap: 10px; align-items: center; }
+.dev button { background: var(--pick); border: 2px solid var(--pick-edge); border-radius: 6px; padding: 2px 10px; font-weight: 700; cursor: pointer; }
+.sums { position: absolute; right: 10px; top: 132px; background: rgba(20, 14, 20, 0.78); color: #f5ecd6; font: 12px/1.45 ui-monospace, Menlo, monospace; padding: 6px 9px; border-radius: 6px; white-space: pre; z-index: 5; }

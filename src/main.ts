@@ -4,6 +4,8 @@ import "@fontsource/noto-sans-kr/700.css";
 import "@fontsource/noto-sans-kr/900.css";
 import "./ui/ui.css";
 import { ArenaScene } from "./scenes/ArenaScene";
+import { sound } from "./audio/sound";
+import { clock } from "./clock";
 
 const stage = document.getElementById("stage")!;
 
@@ -32,9 +34,7 @@ fit();
 
 if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
 
-// Sound starts on the first click or key; M mutes; holding Space plays a turn at triple speed.
-import { sound } from "./audio/sound";
-import { clock } from "./clock";
+// Sound starts on the first click or key; holding Space plays a turn at triple speed.
 // Dev: ?slow=4 runs the game at quarter speed, for recording frame by frame.
 const baseSpeed = 1 / (Number(new URLSearchParams(location.search).get("slow")) || 1);
 clock.speed = baseSpeed;

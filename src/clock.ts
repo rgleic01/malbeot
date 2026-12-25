@@ -20,6 +20,19 @@ class Clock {
     for (const f of [...this.frames]) if (f(this.now) === false) this.frames.delete(f);
   }
 
+  /**
+   * Drops every pending wait and frame callback: whatever was waiting simply never resumes.
+   * Used when Esc throws the current screen away.
+   */
+  cancelAll(): void {
+    this.waiters = [];
+    this.frames.clear();
+    this.epoch += 1;
+  }
+
+  /** Bumped by cancelAll(); long-running flows compare it to know they were cancelled. */
+  epoch = 0;
+
   wait(ms: number): Promise<void> {
     if (ms <= 0) return Promise.resolve();
     return new Promise((resolve) => this.waiters.push({ at: this.now + ms, resolve }));

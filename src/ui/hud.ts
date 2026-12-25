@@ -100,6 +100,10 @@ export class Hud {
     }, easeOut);
   }
 
+  showPanel(on: boolean): void {
+    this.panel.classList.toggle("hidden", !on);
+  }
+
   showPlate(on: boolean): void {
     this.plate.classList.toggle("hidden", !on);
   }
