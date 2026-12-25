@@ -31,3 +31,19 @@ window.addEventListener("resize", fit);
 fit();
 
 if (import.meta.env.DEV) (window as unknown as { game: Phaser.Game }).game = game;
+
+// Sound starts on the first click or key; M mutes; holding Space plays a turn at triple speed.
+import { sound } from "./audio/sound";
+import { clock } from "./clock";
+// Dev: ?slow=4 runs the game at quarter speed, for recording frame by frame.
+const baseSpeed = 1 / (Number(new URLSearchParams(location.search).get("slow")) || 1);
+clock.speed = baseSpeed;
+window.addEventListener("pointerdown", () => sound.unlock(), { passive: true });
+window.addEventListener("keydown", (e) => {
+  sound.unlock();
+  if (e.code === "Space") clock.speed = 3 * baseSpeed;
+});
+window.addEventListener("keyup", (e) => {
+  if (e.code === "Space") clock.speed = baseSpeed;
+});
+window.addEventListener("blur", () => (clock.speed = baseSpeed));
