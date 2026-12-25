@@ -51,6 +51,10 @@ export class WildScene extends Phaser.Scene {
   private cursor = 0;
   /** Dev: every catch works (true) or fails (false). */
   forceCatch?: boolean;
+  /** For test scripts: which choice the fight is waiting for, the battle and who is out. */
+  phase: "busy" | "action" | "move" | "team" = "busy";
+  battle?: Battle;
+  active = 0;
 
   constructor() {
     super("wild");
@@ -129,6 +133,8 @@ export class WildScene extends Phaser.Scene {
     const b = new Battle(setup, { player: memberFighter(me), rival: jeongho ? makeFighter(jeongho.team[0].id, jeongho.team[0].level, "rival") : wildFighter(who) });
     let fought = new Set([active]);
     let foe = 0;
+    this.battle = b;
+    this.active = active;
 
     // It lands as the ink lifts; your spirit is already standing there.
     this.hud.showPanel(true);
@@ -174,7 +180,9 @@ export class WildScene extends Phaser.Scene {
         await this.fx.tween(this.pv.sprite, { x: -art(70) }, 380, "Quad.In");
         return this.leave("ran");
       } else if (action === "fight") {
+        this.phase = "move";
         const choice = await this.director.choose(b, !!shout, true);
+        this.phase = "busy";
         if (!choice) continue;
         ({ events, readRight } = b.resolve(choice.move, choice.stance, Math.random));
       } else if (action === "charm") {
@@ -239,11 +247,14 @@ export class WildScene extends Phaser.Scene {
 
   /** "Who's going out?": the team list. Resolves with an index, or null if you backed out (only when it was your choice). */
   private chooseMember(active: number, voluntary: boolean): Promise<number | null> {
+    this.phase = "team";
     const list = new TeamList(this.ui, { title: B.whoNext, team: this.team, active, foot: "<b>↑ ↓</b> choose · <b>Enter</b> send out" + (voluntary ? " · <b>Esc</b> back" : "") });
     return new Promise((resolve) => {
       let busy = false;
       const done = (i: number | null) => {
         this.keyHandler = undefined;
+        this.phase = "busy";
+        if (i !== null) this.active = i;
         list.destroy();
         resolve(i);
       };
@@ -267,6 +278,7 @@ export class WildScene extends Phaser.Scene {
 
   /** Your spirit goes back (if still standing) and the chosen one comes out. */
   private async sendOut(b: Battle, active: number): Promise<void> {
+    this.active = active;
     const m = this.team[active];
     if (this.pv.sprite.alpha > 0.1) await this.fx.tween(this.pv.sprite, { x: -art(70) }, 260, "Quad.In");
     this.pv.destroy();
@@ -298,6 +310,7 @@ export class WildScene extends Phaser.Scene {
       state: (a === "swap" && !canSwap) || (match && (a === "charm" || a === "run")) ? "off" : "ok",
     }));
     this.hud.showMoves(slots, this.cursor);
+    this.phase = "action";
     return new Promise((resolve) => {
       const pick = (i: number) => {
         if (slots[i].state !== "ok") {
@@ -307,6 +320,7 @@ export class WildScene extends Phaser.Scene {
         this.cursor = i;
         playSfx("pick");
         this.keyHandler = undefined;
+        this.phase = "busy";
         this.hud.onMoveClick = this.hud.onMoveHover = undefined;
         resolve(ACTIONS[i]);
       };

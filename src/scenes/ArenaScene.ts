@@ -6,6 +6,7 @@ import { clock } from "../clock";
 import { KITTENS, moves, script, spirits } from "../rules/content";
 import { makeFighter } from "../rules/engine";
 import { afterBattle, grownUpUnlocked, setupFor, startProgress, type BattleSetup, type Progress, type Stage as Round } from "../rules/match";
+import { forestDevOn } from "../ui/forestDev";
 import { mountDevPanel, readDevSetup } from "../ui/dev";
 import { Hud } from "../ui/hud";
 import { newSave, writeSlot } from "../state/save";
@@ -72,7 +73,7 @@ export class ArenaScene extends Phaser.Scene {
       void this.feelTest(params.get("test") || "swat");
       return;
     }
-    if (params.has("dev")) {
+    if (params.has("dev") && !forestDevOn()) {
       mountDevPanel(this.ui, data.dev, (setup) => this.restartWith({ dev: setup }));
       this.sumsEl = document.createElement("div");
       this.sumsEl.className = "sums";
@@ -128,7 +129,7 @@ export class ArenaScene extends Phaser.Scene {
           clock.cancelAll();
           stopSpeaking();
           this.scene.start("title");
-        } else if (!new URLSearchParams(location.search).has("dev")) this.restartWith({});
+        } else if (!new URLSearchParams(location.search).has("dev") || forestDevOn()) this.restartWith({});
         return;
     }
     this.keyHandler?.({ key: e.key, code: e.code });
