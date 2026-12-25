@@ -32,6 +32,8 @@ export function scrub(text) {
   return key ? String(text).split(key).join("<key>") : String(text);
 }
 
+export class QuotaError extends Error {}
+
 export async function post(url, body) {
   for (let attempt = 1; ; attempt += 1) {
     const response = await fetch(url, {
@@ -41,6 +43,8 @@ export async function post(url, body) {
     });
     if (response.ok) return response.json();
     const message = await response.text();
+    // A daily quota won't come back by retrying: stop at once instead of spending more requests.
+    if (response.status === 429 && /per day/i.test(message)) throw new QuotaError(`Gemini daily limit reached: ${scrub(message).slice(0, 300)}`);
     if ((response.status === 429 || response.status >= 500) && attempt < 5) {
       await new Promise((resolve) => setTimeout(resolve, 1500 * 2 ** attempt));
       continue;
@@ -72,10 +76,16 @@ export async function speakLine(text, voice, style) {
 /** Runs tasks with at most `limit` in flight. */
 export async function pool(items, limit, task) {
   let next = 0;
+  let stopped = false;
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (next < items.length) {
+    while (next < items.length && !stopped) {
       const item = items[next++];
-      await task(item);
+      try {
+        await task(item);
+      } catch (error) {
+        if (error instanceof QuotaError) stopped = true;
+        throw error;
+      }
     }
   }));
 }

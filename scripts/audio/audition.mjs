@@ -5,9 +5,10 @@
 //   node scripts/audio/audition.mjs            render what's missing, then write the page
 //   node scripts/audio/audition.mjs --redo     render everything again
 //   node scripts/audio/audition.mjs --dry-run  list what would be rendered
+//   node scripts/audio/audition.mjs --limit 3  render at most 3 (the free tier allows 10 a day)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadEnv, pool, root, scrub, speakLine, TTS_MODEL } from "./gemini.mjs";
+import { loadEnv, pool, QuotaError, root, scrub, speakLine, TTS_MODEL } from "./gemini.mjs";
 
 const outDir = join(root, "audio-audition");
 const args = process.argv.slice(2);
@@ -23,7 +24,7 @@ const shouts = ["dodge", "block", "counter"].map((stance) => allShouts.find((s) 
 const JEONGHO = "Jeongho, a 14-year-old Korean boy: cocky, excited, full of energy";
 const groups = [
   {
-    id: "jeongho", title: "정호 (Jeongho)", note: "14, cocky and excited", voices: ["Puck", "Fenrir", "Leda", "Zephyr"],
+    id: "jeongho", title: `${script.rival.name.ko} (${script.rival.name.en})`, note: "14, cocky and excited", voices: ["Puck", "Fenrir", "Leda", "Zephyr"],
     lines: [
       { id: "intro1", line: script.rival.intro[0], style: `${JEONGHO}. He has just recognised an old friend he hasn't seen in six years: delighted, loud, grinning.` },
       { id: "intro2", line: script.rival.intro[1], style: `${JEONGHO}. Teasing his friend, half laughing, a little puzzled.` },
@@ -73,7 +74,7 @@ function writePage() {
     <p class="style">Delivery notes: ${[...new Set(g.lines.map((l) => escapeHtml(l.style)))].join("<br>")}</p>
   </section>`;
   writeFileSync(join(outDir, "index.html"), `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>말벗 voice audition</title>
+<html lang="en"><head><meta charset="utf-8"><title>Malbeot voice audition</title>
 <style>
   body { font: 16px/1.4 system-ui, sans-serif; background: #f5ecd6; color: #33252b; margin: 32px auto; max-width: 980px; padding: 0 16px; }
   h1 { margin: 0 0 4px; } h2 { margin: 32px 0 8px; } h2 small { font-weight: 400; color: #7a6060; font-size: 15px; }
@@ -82,7 +83,7 @@ function writePage() {
   button { font: inherit; padding: 6px 12px; border: 2px solid #b0642c; background: #fffaf0; border-radius: 8px; cursor: pointer; }
   button.playing { background: #ecd3a0; } .missing { color: #b0a090; } .style { font-size: 13px; color: #7a6060; max-width: 760px; }
 </style></head><body>
-<h1>말벗 voice audition</h1>
+<h1>Malbeot voice audition</h1>
 <p>Model: ${TTS_MODEL}. Click to play; the same voice name in two groups is the same voice with different delivery notes.</p>
 ${groups.map(section).join("")}
 <script>
@@ -104,7 +105,9 @@ ${groups.map(section).join("")}
 
 async function main() {
   loadEnv();
-  const todo = jobs.filter((j) => args.includes("--redo") || !existsSync(join(outDir, j.file)));
+  const at = args.indexOf("--limit");
+  const limit = at >= 0 ? Number(args[at + 1]) : Infinity;
+  const todo = jobs.filter((j) => args.includes("--redo") || !existsSync(join(outDir, j.file))).slice(0, limit);
   console.log(`${jobs.length} clips, ${todo.length} to render.`);
   if (args.includes("--dry-run")) {
     for (const j of todo) console.log(`  ${j.file}`);
@@ -118,9 +121,13 @@ async function main() {
       writeFileSync(join(outDir, j.file), await speakLine(j.text, j.voice, j.style));
     } catch (error) {
       failed.push(`${j.file}: ${scrub(error.message)}`);
+      if (error instanceof QuotaError) throw error;
     }
     done += 1;
     if (done % 5 === 0 || done === todo.length) console.log(`  ${done}/${todo.length}`);
+  }).catch((error) => {
+    if (!(error instanceof QuotaError)) throw error;
+    console.log("Stopped: the daily limit is reached. Run it again tomorrow, or after moving the key to a paid tier.");
   });
   writePage();
   if (failed.length) console.log(`Failed:\n  ${failed.join("\n  ")}`);
