@@ -60,16 +60,18 @@ async function main() {
       }
       results.push({ ...c, heard, second, ok });
     } catch (error) {
-      results.push({ ...c, heard: `(failed: ${scrub(error.message).slice(0, 120)})`, ok: false });
+      results.push({ ...c, heard: scrub(error.message).split("\n")[0].slice(0, 160), ok: "failed" });
     }
   });
   results.sort((a, b) => (a.label < b.label ? -1 : 1));
   const bad = results.filter((r) => r.ok === false);
   const unsure = results.filter((r) => r.ok === "probably");
-  console.log(`${results.length - bad.length - unsure.length} match, ${unsure.length} heard right by ${SECOND} only, ${bad.length} differ for both models.`);
+  const failed = results.filter((r) => r.ok === "failed");
+  if (failed.length) console.log(`${failed.length} could not be checked (first error: ${failed[0].heard}).`);
+  console.log(`${results.length - bad.length - unsure.length - failed.length} match, ${unsure.length} heard right by ${SECOND} only, ${bad.length} differ for both models.`);
   for (const r of unsure) console.log(`- probably fine: ${r.label}: script "${r.text}"; ${MODEL} heard "${r.heard}", ${SECOND} heard it right`);
   for (const r of bad) console.log(`- DIFFERS: ${r.label}: script "${r.text}" (${r.en}); ${MODEL} heard "${r.heard}", ${SECOND} heard "${r.second}"`);
-  if (bad.length) process.exitCode = 1;
+  if (bad.length || failed.length) process.exitCode = 1;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
