@@ -22,7 +22,7 @@ one and show it to Rob (step 1 below).
 6. **The team.** Up to six. Swap in battle (it costs the turn) or in the team screen. Any more wait in the jars in the inn
    yard. When one is worn out you send the next. When all are, you wake up at the inn with nothing lost.
 7. **The inn (주막).** 에일로이, a bossy calico, takes orders from her platform. One bowl of 국밥 heals everyone, fills your
-   charms up to ten and saves. 태오, a big white cat with black spots, hides behind the rice chest whenever you face him
+   charms up to ten and saves. 태오, a big, lanky white cat with a dark cap, hides behind the rice chest whenever you face him
    and creeps out when you turn away.
 8. **The sound hunt (소리 사냥).** Unlocked by your first catch. Press F by any tall grass: three spots rustle alike and you
    hear a clue about where the one you want is hiding. Pick right and your chain grows, which means more XP and rarer

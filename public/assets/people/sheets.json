@@ -1,0 +1,71 @@
+{
+ "$comment": "The inn cats at close-up size. talk = mouth open. theo-hide: idle looks left and right over the rice chest; duck = only his ear tips show; brave = a little higher.",
+ "sheets": {
+  "aloy": {
+   "frameWidth": 137,
+   "frameHeight": 109,
+   "feet": {
+    "x": 68,
+    "y": 109
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 360,
+   "talk": 8
+  },
+  "theo": {
+   "frameWidth": 85,
+   "frameHeight": 131,
+   "feet": {
+    "x": 42,
+    "y": 131
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 360
+  },
+  "theo-hide": {
+   "frameWidth": 117,
+   "frameHeight": 113,
+   "feet": {
+    "x": 58,
+    "y": 113
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 360,
+   "duck": 8,
+   "brave": 9
+  }
+ }
+}

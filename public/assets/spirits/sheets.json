@@ -1,5 +1,5 @@
 {
- "$comment": "Every spirit faces LEFT; mirror it for the player side. feet = the point that stands on the ground. blink = the idle frames with eyes shut. talk = mouth open.",
+ "$comment": "Every spirit faces LEFT; mirror it for the player side. feet = the point that stands on the ground (below the frame for a spirit that floats). blink = the idle frames with eyes shut. talk = mouth open.",
  "sheets": {
   "norangi": {
    "frameWidth": 79,
@@ -241,6 +241,69 @@
    "feet": {
     "x": 54,
     "y": 61
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "dukkeobi": {
+   "frameWidth": 104,
+   "frameHeight": 72,
+   "feet": {
+    "x": 48,
+    "y": 72
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "kkachi": {
+   "frameWidth": 109,
+   "frameHeight": 106,
+   "feet": {
+    "x": 48,
+    "y": 106
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "banditbul": {
+   "frameWidth": 86,
+   "frameHeight": 111,
+   "feet": {
+    "x": 46,
+    "y": 120
    },
    "idle": [
     0,

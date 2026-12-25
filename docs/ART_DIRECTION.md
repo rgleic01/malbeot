@@ -14,13 +14,20 @@ and four flat tones per colour, so they read at a glance in front of them.
 7. Kittens are about 60–95 art pixels tall, first evolutions about 120, final forms about 165.
 8. 별난 (rare) versions change only the colours and add one small star.
 
+## The inn cats
+Drawn from photos of two real cats, so keep them recognisable at every size, the map included.
+- **에일로이:** small and round. Grey cap and cheeks, a peach blaze down the forehead, white muzzle, chest and belly, peach
+  ears, olive eyes. Leans on a silk bolster with one paw on her hip, and never gets up for anybody.
+- **태오:** large and lanky, long white fur. A dark brown cap split by a white blaze, dark ears (the tip of one is white), a
+  dark rump and tail, pale green eyes. Sits up very straight, or hides behind a rice chest that is too small for him.
+
 ## Things to avoid
 - A red sun, or red rays on white: in this story that is the empire's flag. The disc in the sky is always the moon.
 - Anything that resembles a creature, item or screen from an existing game.
 
 ## How it's made
-`scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py`, `forest_spirits.py` and `inn_cats.py` draw the
-creatures, `forest_dusk.py` the backdrop, and `export.py` writes the strips. `inn_cats.py` is a draft: it waits for photos.
+`scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py` and `forest_spirits.py` draw the
+creatures, `inn_cats.py` the innkeepers, `forest_dusk.py` the backdrop, and `export.py` writes the strips.
 The forest map (plan 02): `map_kit.py` paints the ground from an ASCII layout (light + ramp, dithered, blue dusk shadows),
 `map_props.py` draws what stands on it with `sprite_kit` in the backdrop's colours, `walkers.py` holds the hand-drawn
 pixel grids for you and the kittens, and `forest_map.py` puts it together. They need numpy, scipy, Pillow, opencv and
