@@ -1,8 +1,8 @@
 # Session log
 
 **Now:** plan 01 is built and played. All three kittens went from picking to the giants with the sound off; a short
-sound-on run (with Rob's OK) confirmed effects and the ko-KR voice start. Waiting on Rob and his wife to play it and
-answer the five questions at the end of the plan. All 40 spoken lines are now recorded with Gemini voices (T shows
+sound-on run (with Rob's OK) confirmed effects and the ko-KR voice start. Rob has played it through to the giants with sound ("everything looks good"). Waiting on his wife's playtest and
+the answers to the five questions at the end of the plan. All 40 spoken lines are now recorded with Gemini voices (T shows
 English under the Korean).
 
 ## Missing or doubtful Korean
@@ -11,12 +11,11 @@ English under the Korean).
 ## Questions for Rob
 - **"One more" after the giants** goes back to a kitten rematch (the giants are one menu pick away again). Should it
   replay the giants instead?
-- **The giants can't be won.** `npm run balance` at level 45, your final form against his counterpick, he plays properly:
-  you win 0% ignoring the shouts and 0–3% even reading every one. The rules say "same rules", so it is built that way
-  for now. Options: give the player a few levels, let shouts come more often in this fight, or let it be a glorious loss.
 
 ## Notes
 (newest first)
+- **Giants: decided (2026-12-25).** Rob played to the giants and is fine with the fight being a near-certain loss ("a
+  tough battle"), so the balance stays as built: same rules, level 45 against his counterpick.
 - **Recorded voices.** Cast in `content/voices.json` (Rob liked every audition voice and left the casting to me):
   정호 Puck (the one young male voice of the four), move names Sulafat (the steadiest in the audition check),
   노랑이 Fenrir, 풀쾡이 Enceladus, 고등어 Umbriel. `npm run audio` renders anything new or changed to
