@@ -1,0 +1,14 @@
+{
+  "$comment": "Each type hits two others hard and is hit hard by two. 'strong' = x1.5 when attacking; the reverse direction is x2/3. Everything else x1. No immunities.",
+  "multiplier": { "strong": 1.5, "weak": 0.6667 },
+  "types": {
+    "grass": { "ko": "풀", "en": "grass", "color": "#4c8a3c", "strong": ["water", "earth"] },
+    "water": { "ko": "물", "en": "water", "color": "#3a7fb0", "strong": ["fire", "metal"] },
+    "fire": { "ko": "불", "en": "fire", "color": "#d9542a", "strong": ["grass", "ice"] },
+    "earth": { "ko": "흙", "en": "earth", "color": "#96693a", "strong": ["wind", "metal"] },
+    "wind": { "ko": "바람", "en": "wind", "color": "#6fa79a", "strong": ["grass", "ghost"] },
+    "ice": { "ko": "얼음", "en": "ice", "color": "#5aa6c8", "strong": ["earth", "wind"] },
+    "metal": { "ko": "쇠", "en": "metal", "color": "#7b8088", "strong": ["ice", "ghost"] },
+    "ghost": { "ko": "귀신", "en": "ghost", "color": "#6a5a9a", "strong": ["water", "fire"] }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "$comment": "Every Korean line in the battle prototype. {A} = the one acting, {B} = its target, {M} = the move. {A:이/가} adds the right particle: the form before the slash after a final consonant, the other after a vowel. Special case 으로/로: a name ending in ㄹ takes 로. reviewed = a native speaker has read it.",
+  "reviewed": false,
+  "choose": {
+    "title": { "ko": "누구랑 갈래?", "en": "Who will you go with?" },
+    "norangi": { "ko": "자기가 사자인 줄 안다.", "en": "He thinks he is a lion." },
+    "pulkwaengi": { "ko": "말이 별로 없다.", "en": "Doesn't say much." },
+    "godeungeo": { "ko": "점심 생각을 하고 있다.", "en": "Is thinking about lunch." },
+    "confirm": { "ko": "이 아이로 할래.", "en": "I'll take this one." }
+  },
+  "rival": {
+    "name": { "ko": "정호", "en": "Jeongho" },
+    "intro": [
+      { "ko": "야, 진짜 너야? 육 년 만이다!", "en": "Hey, is it really you? It's been six years!" },
+      { "ko": "말투가 왜 그래? 꼭 일본 사람 같다.", "en": "What happened to the way you talk? You sound Japanese." }
+    ],
+    "picks": {
+      "godeungeo": { "ko": "그럼 나는 이 뚱뚱한 애로 할래.", "en": "Then I'll take this chubby one." },
+      "pulkwaengi": { "ko": "그럼 나는 이 사나운 애로 할래.", "en": "Then I'll take this fierce one." },
+      "norangi": { "ko": "그럼 나는 이 잘난 척하는 애로 할래.", "en": "Then I'll take this show-off." }
+    },
+    "start": { "ko": "자, 한판 붙자!", "en": "All right, let's have a match!" },
+    "loses": { "ko": "어? 말도 안 돼! 한 판 더!", "en": "Huh? No way! One more!" },
+    "wins": { "ko": "봤지? 그래도 제법이네.", "en": "See that? You're not bad, though." },
+    "rematch": { "ko": "이번에는 안 봐준다!", "en": "I'm not going easy on you this time!" },
+    "giants": { "ko": "이제 진짜로 해 보자.", "en": "Let's do this for real now." }
+  },
+  "stances": {
+    "block": { "ko": "막기", "en": "Block", "hint": "It is coming straight at you." },
+    "dodge": { "ko": "피하기", "en": "Dodge", "hint": "It is coming from above, behind or far away." },
+    "counter": { "ko": "받아치기", "en": "Strike first", "hint": "It is still getting ready." }
+  },
+  "shouts": [
+    { "stance": "dodge", "ko": "위에서 덮쳐!", "en": "Pounce from above!" },
+    { "stance": "dodge", "ko": "멀리서 쏴!", "en": "Shoot from over there!" },
+    { "stance": "dodge", "ko": "뒤로 돌아서 덤벼!", "en": "Circle round behind and go for it!" },
+    { "stance": "block", "ko": "정면으로 들이받아!", "en": "Ram it head-on!" },
+    { "stance": "block", "ko": "그대로 밀어붙여!", "en": "Keep pushing forward!" },
+    { "stance": "block", "ko": "앞으로 쭉 달려가!", "en": "Run straight ahead!" },
+    { "stance": "counter", "ko": "힘을 모아!", "en": "Gather your strength!" },
+    { "stance": "counter", "ko": "잠깐, 숨 좀 고르고!", "en": "Wait, catch your breath first!" },
+    { "stance": "counter", "ko": "서두르지 말고 준비해!", "en": "Don't rush, get ready!" }
+  ],
+  "messages": {
+    "whatNow": { "ko": "{A:은/는} 무엇을 할까?", "en": "What will {A} do?" },
+    "sendOut": { "ko": "정호의 {B:이/가} 나왔다!", "en": "Jeongho's {B} came out!" },
+    "use": { "ko": "{A}의 {M}!", "en": "{A} used {M}!" },
+    "strong": { "ko": "효과가 아주 좋다!", "en": "It worked really well!" },
+    "weak": { "ko": "별로 안 아픈 것 같다…", "en": "It doesn't seem to hurt much…" },
+    "crit": { "ko": "정통으로 맞았다!", "en": "A direct hit!" },
+    "ambush": { "ko": "{A:이/가} 튀어나왔다!", "en": "{A} sprang out!" },
+    "readRight": { "ko": "알아들었다!", "en": "You understood!" },
+    "burned": { "ko": "{B:은/는} 불에 데었다.", "en": "{B} got burned." },
+    "burnTick": { "ko": "{B:은/는} 덴 데가 따갑다.", "en": "{B}'s burn stings." },
+    "noMoreUses": { "ko": "이제 잠이 안 온다.", "en": "It isn't sleepy any more." },
+    "noChange": { "ko": "더는 달라지지 않는다.", "en": "Nothing more changes." },
+    "holdOn": { "ko": "{A:은/는} 네 목소리를 듣고 버텼다!", "en": "{A} heard your voice and held on!" },
+    "faint": { "ko": "{B:이/가} 지쳐서 주저앉았다.", "en": "{B} sat down, worn out." },
+    "comfort": { "ko": "괜찮아. 잘했어.", "en": "It's all right. You did well." },
+    "levelUp": { "ko": "{A:은/는} 레벨 {N:이/가} 되었다!", "en": "{A} reached level {N}!" },
+    "learn": { "ko": "{A:은/는} {M:을/를} 배웠다!", "en": "{A} learned {M}!" }
+  },
+  "ui": {
+    "level": { "ko": "레벨 {N}", "en": "Level {N}" },
+    "health": { "ko": "기운", "en": "Health" },
+    "again": { "ko": "한 판 더", "en": "One more" },
+    "otherCat": { "ko": "다른 고양이 고르기", "en": "Pick another cat" },
+    "grownUp": { "ko": "다 자란 뒤에", "en": "All grown up" },
+    "showText": { "ko": "글자 보기", "en": "Show the words" },
+    "hearAgain": { "ko": "다시 듣기", "en": "Hear it again" }
+  },
+  "particleTests": [
+    ["노랑이", "이/가", "노랑이가"], ["물범", "이/가", "물범이"], ["호랑이", "은/는", "호랑이는"], ["물범", "은/는", "물범은"],
+    ["불씨", "을/를", "불씨를"], ["풀잎칼", "을/를", "풀잎칼을"], ["물벼락", "을/를", "물벼락을"],
+    ["꼬리", "으로/로", "꼬리로"], ["풀잎칼", "으로/로", "풀잎칼로"], ["물범", "으로/로", "물범으로"],
+    ["6", "이/가", "6이"], ["7", "이/가", "7이"], ["12", "이/가", "12가"], ["45", "이/가", "45가"]
+  ]
+}

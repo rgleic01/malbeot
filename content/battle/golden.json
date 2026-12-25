@@ -1,0 +1,49 @@
+{
+ "$comment": "Worked examples for the engine's tests. roll and scale default to 1, crit to false.",
+ "stats": [
+  { "id": "norangi", "level": 5, "hp": 28, "attack": 10, "defence": 9, "speed": 10 },
+  { "id": "norangi", "level": 6, "hp": 30, "attack": 11, "defence": 10, "speed": 11 },
+  { "id": "norangi", "level": 12, "hp": 45, "attack": 18, "defence": 15, "speed": 17 },
+  { "id": "pulkwaengi", "level": 5, "hp": 27, "attack": 10, "defence": 9, "speed": 11 },
+  { "id": "pulkwaengi", "level": 6, "hp": 30, "attack": 11, "defence": 10, "speed": 12 },
+  { "id": "pulkwaengi", "level": 12, "hp": 44, "attack": 17, "defence": 15, "speed": 19 },
+  { "id": "godeungeo", "level": 5, "hp": 30, "attack": 9, "defence": 10, "speed": 8 },
+  { "id": "godeungeo", "level": 6, "hp": 33, "attack": 10, "defence": 11, "speed": 9 },
+  { "id": "godeungeo", "level": 12, "hp": 50, "attack": 16, "defence": 17, "speed": 14 },
+  { "id": "gaehoju", "level": 16, "hp": 63, "attack": 30, "defence": 24, "speed": 29 },
+  { "id": "gaehoju", "level": 26, "hp": 92, "attack": 46, "defence": 36, "speed": 44 },
+  { "id": "salkwaengi", "level": 16, "hp": 62, "attack": 29, "defence": 23, "speed": 31 },
+  { "id": "salkwaengi", "level": 26, "hp": 91, "attack": 44, "defence": 35, "speed": 48 },
+  { "id": "mulbeom", "level": 16, "hp": 72, "attack": 26, "defence": 28, "speed": 21 },
+  { "id": "mulbeom", "level": 26, "hp": 108, "attack": 39, "defence": 42, "speed": 32 },
+  { "id": "horangi", "level": 42, "hp": 160, "attack": 90, "defence": 71, "speed": 85 },
+  { "id": "horangi", "level": 45, "hp": 171, "attack": 96, "defence": 76, "speed": 91 },
+  { "id": "pyobeom", "level": 42, "hp": 156, "attack": 87, "defence": 68, "speed": 95 },
+  { "id": "pyobeom", "level": 45, "hp": 166, "attack": 93, "defence": 72, "speed": 102 },
+  { "id": "haetae", "level": 42, "hp": 192, "attack": 77, "defence": 83, "speed": 62 },
+  { "id": "haetae", "level": 45, "hp": 205, "attack": 82, "defence": 89, "speed": 66 }
+ ],
+ "damage": [
+  { "attacker": "norangi", "attackerLevel": 5, "defender": "pulkwaengi", "defenderLevel": 5, "move": "apbal", "damage": 6 },
+  { "attacker": "norangi", "attackerLevel": 6, "defender": "pulkwaengi", "defenderLevel": 6, "move": "bulssi", "damage": 9 },
+  { "attacker": "norangi", "attackerLevel": 6, "defender": "godeungeo", "defenderLevel": 6, "move": "bulssi", "damage": 4 },
+  { "attacker": "norangi", "attackerLevel": 6, "defender": "pulkwaengi", "defenderLevel": 6, "move": "bulssi", "crit": true, "damage": 14 },
+  { "attacker": "norangi", "attackerLevel": 6, "defender": "pulkwaengi", "defenderLevel": 6, "move": "bulssi", "roll": 0.78, "damage": 7 },
+  { "attacker": "norangi", "attackerLevel": 6, "defender": "godeungeo", "defenderLevel": 5, "move": "apbal", "attackerSteps": { "attack": 1 }, "damage": 8 },
+  { "attacker": "norangi", "attackerLevel": 6, "defender": "godeungeo", "defenderLevel": 5, "move": "apbal", "attackerSteps": { "attack": 2 }, "defenderSteps": { "defence": 1 }, "damage": 8 },
+  { "attacker": "pulkwaengi", "attackerLevel": 12, "defender": "godeungeo", "defenderLevel": 12, "move": "pullipkal", "damage": 12 },
+  { "attacker": "pulkwaengi", "attackerLevel": 12, "defender": "godeungeo", "defenderLevel": 12, "move": "pullipkal", "scale": 1.8, "damage": 21 },
+  { "attacker": "godeungeo", "attackerLevel": 12, "defender": "norangi", "defenderLevel": 12, "move": "mulbyeorak", "scale": 0.5, "damage": 6 },
+  { "attacker": "horangi", "attackerLevel": 45, "defender": "haetae", "defenderLevel": 45, "move": "sanbul", "damage": 24 },
+  { "attacker": "haetae", "attackerLevel": 45, "defender": "horangi", "defenderLevel": 45, "move": "keunpado", "damage": 55 },
+  { "attacker": "pyobeom", "attackerLevel": 45, "defender": "haetae", "defenderLevel": 45, "move": "kkotbora", "defenderSteps": { "defence": -2 }, "damage": 116 }
+ ],
+ "typeMultiplier": [
+  [ "fire", "grass", 1.5 ],
+  [ "grass", "fire", 0.6667 ],
+  [ "fire", "fire", 1 ],
+  [ "ghost", "water", 1.5 ],
+  [ "earth", "wind", 1.5 ],
+  [ "fire", "metal", 1 ]
+ ]
+}

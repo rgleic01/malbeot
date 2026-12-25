@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+__pycache__/
+*.log
+.DS_Store
+# Story spoilers: this repo is public
+docs/DESIGN.md

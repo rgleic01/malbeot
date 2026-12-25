@@ -1,0 +1,17 @@
+{
+  "$comment": "Base stats: every spirit of the same stage and rarity has the same total (kittens 200, first evolution 280, final 360). art = folder in public/assets/spirits.",
+  "spirits": {
+    "norangi": { "ko": "노랑이", "en": "Norangi", "type": "fire", "stage": 1, "evolvesTo": "gaehoju", "evolvesAt": 16, "base": { "hp": 46, "attack": 56, "defence": 44, "speed": 54 }, "moves": ["apbal", "bulssi", "eusdaegi", "keunsori"], "firstWord": { "ko": "밥.", "en": "Food." } },
+    "pulkwaengi": { "ko": "풀쾡이", "en": "Pulkwaengi", "type": "grass", "stage": 1, "evolvesTo": "salkwaengi", "evolvesAt": 16, "base": { "hp": 44, "attack": 54, "defence": 42, "speed": 60 }, "moves": ["kkaemul", "pullipkal", "sumjugigi", "jjaeryeobogi"], "firstWord": { "ko": "춥다.", "en": "Cold." } },
+    "godeungeo": { "ko": "고등어", "en": "Godeungeo", "type": "water", "stage": 1, "evolvesTo": "mulbeom", "evolvesAt": 16, "base": { "hp": 62, "attack": 48, "defence": 52, "speed": 38 }, "moves": ["baechigi", "mulbyeorak", "natjam", "ttansaenggak"], "firstWord": { "ko": "저기요.", "en": "Excuse me." } },
+
+    "gaehoju": { "ko": "개호주", "en": "Gaehoju", "type": "fire", "stage": 2, "evolvesTo": "horangi", "evolvesAt": 42, "base": { "hp": 64, "attack": 80, "defence": 61, "speed": 75 }, "moves": ["apbal", "bulmeori", "eusdaegi", "keunsori"] },
+    "salkwaengi": { "ko": "살쾡이", "en": "Salkwaengi", "type": "grass", "stage": 2, "evolvesTo": "pyobeom", "evolvesAt": 42, "base": { "hp": 62, "attack": 76, "defence": 58, "speed": 84 }, "moves": ["kkaemul", "deombul", "sumjugigi", "jjaeryeobogi"] },
+    "mulbeom": { "ko": "물범", "en": "Mulbeom", "type": "water", "stage": 2, "evolvesTo": "haetae", "evolvesAt": 42, "base": { "hp": 87, "attack": 67, "defence": 73, "speed": 53 }, "moves": ["baechigi", "mulgong", "natjam", "ttansaenggak"] },
+
+    "horangi": { "ko": "호랑이", "en": "Horangi", "type": "fire", "stage": 3, "base": { "hp": 83, "attack": 102, "defence": 79, "speed": 96 }, "moves": ["apbal", "sanbul", "eusdaegi", "keunsori"] },
+    "pyobeom": { "ko": "표범", "en": "Pyobeom", "type": "grass", "stage": 3, "base": { "hp": 79, "attack": 98, "defence": 75, "speed": 108 }, "moves": ["kkaemul", "kkotbora", "sumjugigi", "jjaeryeobogi"] },
+    "haetae": { "ko": "해태", "en": "Haetae", "type": "water", "stage": 3, "base": { "hp": 112, "attack": 86, "defence": 94, "speed": 68 }, "moves": ["baechigi", "keunpado", "natjam", "ttansaenggak"] }
+  },
+  "counterpick": { "norangi": "godeungeo", "godeungeo": "pulkwaengi", "pulkwaengi": "norangi" }
+}

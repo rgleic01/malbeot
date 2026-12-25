@@ -1,0 +1,260 @@
+{
+ "$comment": "Every spirit faces LEFT; mirror it for the player side. feet = the point that stands on the ground. blink = the idle frames with eyes shut. talk = mouth open.",
+ "sheets": {
+  "norangi": {
+   "frameWidth": 79,
+   "frameHeight": 88,
+   "feet": {
+    "x": 46,
+    "y": 88
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280,
+   "talk": 8
+  },
+  "gaehoju": {
+   "frameWidth": 128,
+   "frameHeight": 123,
+   "feet": {
+    "x": 61,
+    "y": 123
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "horangi": {
+   "frameWidth": 181,
+   "frameHeight": 159,
+   "feet": {
+    "x": 106,
+    "y": 159
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "pulkwaengi": {
+   "frameWidth": 123,
+   "frameHeight": 95,
+   "feet": {
+    "x": 52,
+    "y": 95
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280,
+   "talk": 8
+  },
+  "salkwaengi": {
+   "frameWidth": 143,
+   "frameHeight": 123,
+   "feet": {
+    "x": 68,
+    "y": 123
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "pyobeom": {
+   "frameWidth": 186,
+   "frameHeight": 168,
+   "feet": {
+    "x": 109,
+    "y": 168
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "godeungeo": {
+   "frameWidth": 91,
+   "frameHeight": 64,
+   "feet": {
+    "x": 36,
+    "y": 64
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280,
+   "talk": 8
+  },
+  "mulbeom": {
+   "frameWidth": 129,
+   "frameHeight": 119,
+   "feet": {
+    "x": 74,
+    "y": 119
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "haetae": {
+   "frameWidth": 175,
+   "frameHeight": 164,
+   "feet": {
+    "x": 92,
+    "y": 164
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "solbangul": {
+   "frameWidth": 70,
+   "frameHeight": 90,
+   "feet": {
+    "x": 32,
+    "y": 90
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "mongdang": {
+   "frameWidth": 77,
+   "frameHeight": 95,
+   "feet": {
+    "x": 32,
+    "y": 95
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "mikkuraji": {
+   "frameWidth": 102,
+   "frameHeight": 61,
+   "feet": {
+    "x": 54,
+    "y": 61
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  }
+ }
+}

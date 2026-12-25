@@ -1,0 +1,54 @@
+# Battle rules (prototype)
+
+These numbers come from about 30,000 simulated duels (`node tools/duel.mjs`). `content/battle/golden.json` has worked
+examples: the engine must reproduce every one. If a rule changes, change it here, in the tool and in the examples together.
+
+## Stats
+At level L, from the base stats in `spirits.json`:
+- attack, defence, speed = floor(2 × base × L / 100) + 5
+- health = floor((2 × base × L / 100 + L + 12) × 1.3)
+
+## A turn
+1. Both sides pick a move. The rival's pick is made before the player's and never looks at it.
+2. Order: 숨죽이기, and the first attack after it, always go first. Otherwise the faster spirit goes first; a tie is a coin flip.
+3. Each spirit that is still standing acts.
+4. Burned spirits lose 1/16 of their full health (at least 1).
+
+Nothing ever misses. There are no move points. A move with `uses` runs out after that many uses in one battle.
+
+## Damage
+    base   = (2 × L / 5 + 2) × power × attack / defence / 50 + 2
+    damage = max(1, round(base × type × critical × scale × roll))
+- attack and defence include steps: × 1.5 for each step up, ÷ 1.5 for each step down.
+  Attack can go from −1 to +2, defence from −2 to +1. Past the limit, show `noChange`.
+- type: 1.5 if the move's type is strong against the target, 0.6667 if the target's type is strong against the move's
+  type, otherwise 1. Moves with `type: null` are always 1. There is no same-type bonus.
+- critical: × 1.5. Chance 1 in 10, or the move's own `crit`.
+- roll: random between 0.78 and 1.
+- scale, multiplied together: × 1.8 for the first attack after 숨죽이기; × 0.5 if the target used 숨죽이기 this turn;
+  × 0.5 if the target read the shout correctly; × 1.5 if the attacker read the shout correctly.
+
+## The shout (the listening part)
+- From the rematch on, on turn 2 and every third turn after it, 정호 shouts before you choose. That turn his spirit uses
+  its strongest typed move. The shout's `stance` is the right answer.
+- You may pick a stance (막기, 피하기 or 받아치기) as well as your move. Right: the hit is halved and your own attack that
+  turn lands × 1.5. Wrong or no answer: nothing changes at all. Never say "wrong".
+- Pick the shout at random, but never the same one twice in a row. No time limit.
+
+## The rival
+- He always takes the kitten that beats yours (`counterpick`).
+- First fight: both at level 5, nobody has a typed move, no shouts, and he picks moves at random.
+  You can't lose it: the first blow that would finish you leaves 1 health (`holdOn`), and from then on his attacks do 1.
+- After the first fight your kitten reaches level 6 and learns its typed move. He stays at 5.
+- Rematch: he picks his strongest attack 85% of the time, anything otherwise. After you win, the next rematch puts him at
+  your level. After you lose, you gain a level.
+- "All grown up": both final forms at level 45, same rules.
+
+## What the tool says today
+| At a bad matchup, one level ahead | Ignoring the shouts | Reading two in three | Reading them all |
+| --- | --- | --- | --- |
+| 노랑이 | 23% | 76% | 94% |
+| 풀쾡이 | 42% | 71% | 86% |
+| 고등어 | 13% | 63% | 83% |
+
+Most duels last 5 to 8 turns.
