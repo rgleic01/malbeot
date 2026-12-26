@@ -1,15 +1,19 @@
 /*
- * The forest's rules (plan 02, "Numbers"): who rustles, wild fights, catching, XP, the chain and the team.
+ * The forest's rules (plan 02, "Numbers"; plan 03's pay): who rustles, wild fights, catching, XP, the chain and the team.
  * Plain TypeScript: no Phaser, no DOM. Every random choice comes from the `rng` passed in.
  */
-import { spirits } from "./content";
-import { makeFighter, stats, type Fighter, type Rng } from "./engine";
+import { personalities, spirits, type Trouble } from "./content";
+import { fullBreath, makeFighter, stats, type Fighter, type Rng } from "./engine";
 
 export type Rarity = "often" | "sometimes" | "rarely";
 export const RARITIES: Rarity[] = ["often", "sometimes", "rarely"];
 
 /** A spirit you own: on the team or in a jar. */
-export type Member = { id: string; level: number; xp: number; hp: number; rare: boolean };
+export type Member = {
+  id: string; level: number; xp: number; hp: number; rare: boolean;
+  /** Plan 03: one of the six personalities; breath left per move; an upset stomach stays until soup. */
+  personality?: string; breath?: Record<string, number>; trouble?: Trouble | null;
+};
 
 export const WILD = {
   /** Wild spirits have this share of their health until caught. */
@@ -22,7 +26,14 @@ export const WILD = {
   rightName: 1.5,
   catchMax: 0.95,
   /** After a win every spirit that fought gets this share of its health back. */
-  winHeal: 0.2,
+  winHeal: 0.1,
+  /** Plan 03: a charm on a spirit in any trouble. */
+  troubledCatch: 1.2,
+  /** XP: × this for each level the foe is above you, up to double; × owned for somebody's spirit; × grown by stage. */
+  gapStep: 0.2,
+  gapMax: 2,
+  owned: 1.5,
+  grown: [1, 1, 1.3, 1.6],
   maxChain: 10,
   teamSize: 6,
   charms: 10,
@@ -56,7 +67,10 @@ export function wildSpirits(): Record<Rarity, string[]> {
   return out;
 }
 
-export type Rustler = { id: string; level: number; rare: boolean };
+export type Rustler = { id: string; level: number; rare: boolean; personality?: string };
+
+const PERSONALITIES = Object.keys(personalities);
+export const randomPersonality = (rng: Rng) => PERSONALITIES[Math.floor(rng() * PERSONALITIES.length)];
 
 /** Who is in a rustling spot: a rarity by the odds (skipping any with nobody in it), a spirit, a level, maybe 별난. */
 export function pickRustler(levels: [number, number], chain: number, rng: Rng, pool = wildSpirits()): Rustler {
@@ -75,12 +89,13 @@ export function pickRustler(levels: [number, number], chain: number, rng: Rng, p
   const list = pool[rarity];
   const id = list[Math.floor(rng() * list.length)];
   const level = levels[0] + Math.floor(rng() * (levels[1] - levels[0] + 1));
-  return { id, level, rare: rng() < rareChance(chain) };
+  const rare = rng() < rareChance(chain);
+  return { id, level, rare, personality: randomPersonality(rng) };
 }
 
 /** A wild spirit ready to fight: 70% of its health, random moves, no shouts. */
 export function wildFighter(r: Rustler): Fighter {
-  const f = makeFighter(r.id, r.level, "rival");
+  const f = makeFighter(r.id, r.level, "rival", { personality: r.personality });
   f.max = f.hp = Math.max(1, Math.floor(f.max * WILD.hp));
   return f;
 }
@@ -88,38 +103,64 @@ export function wildFighter(r: Rustler): Fighter {
 /** Full health of a spirit you own. */
 export const maxHp = (m: Pick<Member, "id" | "level">) => stats(m.id, m.level).hp;
 
-/** A team member as a fighter, with the health it has now. */
+/** A team member as a fighter, with the health it has now. Its breath is the member's own: what it spends stays spent. */
 export function memberFighter(m: Member): Fighter {
-  const f = makeFighter(m.id, m.level, "player");
+  m.breath ??= fullBreath(m.id);
+  const f = makeFighter(m.id, m.level, "player", { personality: m.personality, breath: m.breath, trouble: m.trouble ?? null });
   f.hp = Math.max(0, Math.min(f.max, m.hp));
   return f;
 }
 
-/** chance = rate × (1.5 − share of health left) × 1.5 for the right name, never above 95%. */
-export function catchChance(id: string, hpShare: number, rightName: boolean): number {
-  const rate = WILD.catchRate[rarityOf(id) ?? "rarely"];
-  const share = Math.max(0, Math.min(1, hpShare));
-  return Math.min(WILD.catchMax, rate * (1.5 - share) * (rightName ? WILD.rightName : 1));
+/** After a fight (or a turn of one): the member keeps its health, and an upset stomach; other troubles end with the fight. */
+export function settle(m: Member, f: Fighter): void {
+  m.hp = Math.max(0, f.hp);
+  m.trouble = f.trouble === "stomach" ? "stomach" : null;
 }
 
-export function tryCatch(id: string, hpShare: number, rightName: boolean, rng: Rng): boolean {
-  return rng() < catchChance(id, hpShare, rightName);
+/** chance = rate × (1.5 − share of health left) × 1.5 for the right name × 1.2 if it's in trouble, never above 95%. */
+export function catchChance(id: string, hpShare: number, rightName: boolean, troubled = false): number {
+  const rate = WILD.catchRate[rarityOf(id) ?? "rarely"];
+  const share = Math.max(0, Math.min(1, hpShare));
+  return Math.min(WILD.catchMax, rate * (1.5 - share) * (rightName ? WILD.rightName : 1) * (troubled ? WILD.troubledCatch : 1));
+}
+
+export function tryCatch(id: string, hpShare: number, rightName: boolean, rng: Rng, troubled = false): boolean {
+  return rng() < catchChance(id, hpShare, rightName, troubled);
 }
 
 /** The newly caught spirit, with the same share of health it had in the fight. */
 export function caught(r: Rustler, foe: Fighter): Member {
   const share = foe.max ? foe.hp / foe.max : 1;
-  return { id: r.id, level: r.level, xp: 0, hp: Math.max(1, Math.round(maxHp(r) * share)), rare: r.rare };
+  return {
+    id: r.id, level: r.level, xp: 0, hp: Math.max(1, Math.round(maxHp(r) * share)), rare: r.rare,
+    personality: r.personality, breath: fullBreath(r.id), trouble: foe.trouble === "stomach" ? "stomach" : null,
+  };
 }
 
-/** 4 × foe level × (1 + 0.2 × chain, up to ten), 20% less per level beyond one that you're above it, at least a tenth. */
-export function xpFor(foeLevel: number, myLevel: number, chain: number): number {
-  const bonus = 1 + 0.2 * Math.max(0, Math.min(WILD.maxChain, chain));
-  const above = Math.max(0, myLevel - foeLevel - 1);
-  return Math.max(1, Math.round(4 * foeLevel * bonus * Math.max(0.1, 1 - 0.2 * above)));
+export type Payer = { owned?: boolean; stage?: number };
+
+/**
+ * Plan 03: 4 × foe level × chain × owner × grown × gap. chain: 1 + 0.2 a step, up to ten. owner: 1.5 for somebody's
+ * spirit. grown: 1.3 or 1.6 once it has grown up once or twice. gap: +20% for each level it's above you, up to double;
+ * below you, 20% less for each level beyond one, at least a tenth.
+ */
+export function xpParts(foeLevel: number, myLevel: number, chain: number, payer: Payer = {}): { xp: number; chain: boolean; gap: boolean } {
+  const c = Math.max(0, Math.min(WILD.maxChain, chain));
+  const chainMul = 1 + 0.2 * c;
+  const gapMul = foeLevel > myLevel
+    ? Math.min(WILD.gapMax, 1 + WILD.gapStep * (foeLevel - myLevel))
+    : Math.max(0.1, 1 - 0.2 * Math.max(0, myLevel - foeLevel - 1));
+  const ownMul = payer.owned ? WILD.owned : 1;
+  const grownMul = WILD.grown[Math.max(1, Math.min(3, payer.stage ?? 1))];
+  return { xp: Math.max(1, Math.round(4 * foeLevel * chainMul * ownMul * grownMul * gapMul)), chain: c > 0, gap: gapMul > 1 };
 }
 
-export const xpToNext = (level: number) => 12 * level;
+export function xpFor(foeLevel: number, myLevel: number, chain: number, payer: Payer = {}): number {
+  return xpParts(foeLevel, myLevel, chain, payer).xp;
+}
+
+/** Plan 03: the next level costs level × (6 + level). The same as before at level 6. */
+export const xpToNext = (level: number) => level * (6 + level);
 
 /** Adds XP; returns the levels gained. Health grows by what the new levels add. */
 export function addXp(m: Member, amount: number): number {
@@ -136,9 +177,9 @@ export function addXp(m: Member, amount: number): number {
 }
 
 /** XP for a win or a catch: whoever fought gets it all, the rest of the team half (by its own level). */
-export function shareXp(team: Member[], fought: Set<number>, foeLevel: number, chain: number): number[] {
+export function shareXp(team: Member[], fought: Set<number>, foeLevel: number, chain: number, payer: Payer = {}): number[] {
   return team.map((m, i) => {
-    const full = xpFor(foeLevel, m.level, chain);
+    const full = xpFor(foeLevel, m.level, chain, payer);
     return addXp(m, fought.has(i) ? full : Math.round(full / 2));
   });
 }
@@ -155,9 +196,13 @@ export function capHp(list: Member[]): void {
   for (const m of list) m.hp = Math.max(0, Math.min(maxHp(m), m.hp));
 }
 
-/** A bowl of soup, or waking at the inn: everyone back to full. */
+/** A bowl of soup, or waking at the inn: everyone back to full health and breath, and no upset stomach. */
 export function healAll(team: Member[]): void {
-  for (const m of team) m.hp = maxHp(m);
+  for (const m of team) {
+    m.hp = maxHp(m);
+    m.breath = fullBreath(m.id);
+    m.trouble = null;
+  }
 }
 
 /** The first spirit that can still fight, or -1 if all are worn out. */

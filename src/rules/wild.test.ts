@@ -105,10 +105,20 @@ describe("XP", () => {
     expect(xpToNext(6)).toBe(72);
   });
 
+  it("plan 03: pays more for stronger, trained and grown foes; levels get dearer", () => {
+    expect(xpFor(8, 6, 0)).toBe(Math.round(32 * 1.4));
+    expect(xpFor(20, 6, 0)).toBe(Math.round(80 * 2));
+    expect(xpFor(8, 8, 0, { owned: true })).toBe(Math.round(32 * 1.5));
+    expect(xpFor(8, 8, 0, { stage: 2 })).toBe(Math.round(32 * 1.3));
+    expect(xpFor(8, 8, 0, { stage: 3, owned: true })).toBe(Math.round(32 * 1.6 * 1.5));
+    expect(xpToNext(7)).toBe(91);
+    expect(xpToNext(10)).toBe(160);
+  });
+
   it("levels up and grows health by what the level adds", () => {
     const m = member("norangi", 6, 10);
     const before = maxHp(m);
-    expect(addXp(m, 72 + 84)).toBe(2);
+    expect(addXp(m, 72 + 91)).toBe(2);
     expect(m.level).toBe(8);
     expect(m.xp).toBe(0);
     expect(m.hp).toBe(10 + maxHp(m) - before);
@@ -123,10 +133,10 @@ describe("XP", () => {
 });
 
 describe("healing and the team", () => {
-  it("heals 20% after a win, only those who fought and are still up", () => {
+  it("heals 10% after a win (plan 03; it was 20%), only those who fought and are still up", () => {
     const team = [member("norangi", 6, 5), member("solbangul", 6, 0), member("kkachi", 6, 5)];
     healAfterWin(team, new Set([0, 1]));
-    expect(team[0].hp).toBe(5 + Math.round(maxHp(team[0]) * 0.2));
+    expect(team[0].hp).toBe(5 + Math.round(maxHp(team[0]) * 0.1));
     expect(team[1].hp).toBe(0);
     expect(team[2].hp).toBe(5);
   });
@@ -185,5 +195,30 @@ describe("arranging the team", () => {
     expect(toJar(team, jars, 1)).toBe("last");
     expect(toJar(team, jars, 0)).toBe("ok");
     expect(team.map((m) => m.id)).toEqual(["solbangul"]);
+  });
+});
+
+describe("plan 03 on the team", () => {
+  it("soup brings back breath and settles a stomach; a fight keeps only an upset stomach", async () => {
+    const { settle } = await import("./wild");
+    const m = member("norangi", 8);
+    const f = memberFighter(m);
+    expect(m.breath).toEqual({ bulssi: 15, eusdaegi: 10, keunsori: 10 });
+    f.breath!.bulssi = 3;
+    expect(m.breath!.bulssi).toBe(3);
+    f.trouble = "numb";
+    settle(m, f);
+    expect(m.trouble).toBeNull();
+    f.trouble = "stomach";
+    settle(m, f);
+    expect(m.trouble).toBe("stomach");
+    healAll([m]);
+    expect(m.breath!.bulssi).toBe(15);
+    expect(m.trouble).toBeNull();
+  });
+
+  it("a charm on a spirit in trouble has × 1.2 the odds; wild spirits have a personality", () => {
+    expect(catchChance("solbangul", 0.5, false, true)).toBeCloseTo(catchChance("solbangul", 0.5, false) * 1.2);
+    expect(pickRustler([5, 6], 0, seeded(3)).personality).toBeDefined();
   });
 });
