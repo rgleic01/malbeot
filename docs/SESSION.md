@@ -1,7 +1,8 @@
 # Session log
 
 **Now (26 Dec 2026, night): plan 03 step 5, the people on the road, is built.** Next: step 6, the forest at night.
-The recording job still runs on its own from 09:10 on 27 Dec (see Voices below).
+The recording job (now `scratchpad/record2.sh`, no auditions) runs on its own from 09:10 on 27 Dec: 193 lines,
+clue voice first, about three days. When it's done: commit `public/audio`, read `check4.log`.
 
 **Step 5, the people on the road.** Four people stand looking along the path (their places in `content/forest/map.json`
 → `people`): the child west of the inn, the woodcutter below the clearing, the herb woman on the top path (all evening),
@@ -73,6 +74,10 @@ all: two days. Then `audio:check` writes `check4.log`. **When it's done: commit 
 The people's lines are recorded once Rob casts them (step 5 collects them).
 
 **Answered (Dec 2026):** the soup-run balance row stays as the plan has it; revisit only if the forest feels too easy.
+**Answered (26 Dec):** the people's balance is good as it is (고등어 against the child 3% → 73% and against the taffy
+seller 0% with the no-swap player; swapping wins 93–100%). The herb woman's rumour after every win is fine. Voices are
+mine to pick, no auditions: the child Zephyr (bright), the woodcutter Algenib (gravelly), the herb woman Vindemiatrix
+(gentle), the taffy seller Sadachbia (lively), the book Erinome (clear; nobody else may use it).
 
 **Was for Rob:** the balance row "wins in a row on one bowl of soup" doesn't land. Using the plan's rules as written, my
 kitten-alone runs by the inn go 55 / 60 / 60 (the cap) against the plan's 13 / 10 / 6: with XP on, the kitten
@@ -90,15 +95,6 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 - `content/forest/script.json` → `menu.gameTitle`: 말벗 / Malbeot, added by me. Please confirm or replace.
 
 ## Questions for Rob
-- **The people's balance** (`npm run balance`, last rows). With the plan's simple player (strongest attack, spirits in
-  order, no swaps), the herb woman lands on the plan (노랑이 3% → 76% against 5% → 77%; the others 100%). Two rows
-  don't: **the child** against 고등어 first: 3% ignoring the shouts → 73% reading two in three (plan 50–100% → 90–100%;
-  노랑이 99 → 100, 풀쾡이 39 → 96), because her 솔방울 is strong against water; **the taffy seller**: 노랑이 0 → 23%,
-  풀쾡이 81 → 99%, 고등어 0 → 0% (plan 1–36% → 70–98%). A player who swaps by type wins 93–100% of all of them.
-  I haven't changed any team. Weaken the child's spirits, or the taffy seller's, or leave it to swapping?
-- The herb woman tells a rumour after every win (not only the first, as the plan's table says). Fine?
-- The book voice: pick from the audition (Aoede, Erinome, Schedar, Iapetus), or name another.
-- The four people's voices: one each from their auditions.
 
 ## Notes
 (newest first)

@@ -34,7 +34,7 @@
       "style": "Aloy, a small, plump, very cute calico cat who runs an inn from her cushion and expects to be obeyed: bossy, entitled, completely unhurried, dry and funny. Secretly fond of everyone. Never angry, never shouting unless she is calling an order to the kitchen."
     },
     "bamjumneun": {
-      "voice": null,
+      "voice": "Zephyr",
       "try": ["Zephyr", "Laomedeia", "Autonoe"],
       "style": "A village child of about eight, picking up chestnuts: bright, loud, breathless, can’t keep still. Says everything as if it were the best news of the day.",
       "styles": {
@@ -42,7 +42,7 @@
       }
     },
     "namukkun": {
-      "voice": null,
+      "voice": "Algenib",
       "try": ["Algenib", "Orus", "Charon"],
       "style": "A woodcutter who spends his days alone with trees: deep, gravelly, unhurried. Uses as few words as he can, and none of them unkindly.",
       "styles": {
@@ -50,7 +50,7 @@
       }
     },
     "yakcho": {
-      "voice": null,
+      "voice": "Vindemiatrix",
       "try": ["Gacrux", "Vindemiatrix", "Callirrhoe"],
       "style": "A middle-aged countrywoman digging herbs: warm, gentle, very polite to everybody, children and spirits included. A smile in the voice.",
       "styles": {
@@ -58,7 +58,7 @@
       }
     },
     "yeotjangsu": {
-      "voice": null,
+      "voice": "Sadachbia",
       "try": ["Sadachbia", "Achird", "Zubenelgenubi"],
       "style": "A travelling taffy seller who has been lost for three days and is overjoyed to have company: a fast, sing-song market voice, talks far too much, theatrical, never sad for long.",
       "styles": {
@@ -66,8 +66,8 @@
       }
     },
     "book": {
-      "voice": null,
-      "style": "Not cast yet. Ask Rob: this is the most important voice in the game and nobody else may ever share it."
+      "voice": "Erinome",
+      "style": "Reading a page of an old book about spirits aloud: calm, clear and unhurried, with a little wonder in it, like reading to someone you love. This voice is the book's alone: never give it to anybody else."
     }
   }
 }
