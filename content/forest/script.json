@@ -67,6 +67,14 @@
     "newFriend": { "ko": "또 데려왔어? 발부터 닦아 줘.", "en": "You’ve brought another one? Wipe its feet first." },
     "tableFull": { "ko": "밥상에는 여섯까지만 앉을 수 있어. 나머지는 마당 항아리에서 쉬라고 해.", "en": "The table only seats six. Tell the rest they can sleep in the jars in the yard." },
     "beatJeongho": { "ko": "정호를 이겼어? 그럼 오늘은 계란 두 개.", "en": "You beat Jeongho? Then it’s two eggs today." },
+    "moves": { "ko": "누가 연습할 건데? 여기 앉으라고 해.", "en": "Who’s practising? Tell them to sit here." },
+    "grown": { "ko": "어머, 언제 이렇게 컸어? 발은 닦았지?", "en": "My, when did you get so big? You did wipe your feet, didn’t you?" },
+    "bed": { "ko": "졸려 보이네. 방 하나 비었는데, 자고 갈래?", "en": "You look sleepy. There’s a room free. Want to stay?" },
+    "bedNo": { "ko": "그래? 눈이 반쯤 감겼는데. 마음대로 해.", "en": "Really? Your eyes are half shut. Suit yourself." },
+    "goodNight": { "ko": "코 골지 마. 티오가 깨.", "en": "Don’t snore. You’ll wake Theo." },
+    "wakeNight": { "ko": "일어나. 밤이야. 밤에는 눈보다 귀를 믿어.", "en": "Get up. It’s night. At night, trust your ears more than your eyes." },
+    "wakeEvening": { "ko": "일어나. 벌써 저녁이야. 국 끓여 놨어.", "en": "Get up. It’s evening already. There’s soup ready." },
+    "roomBill": { "ko": "방값도 장부에 적어 놨어. 잘 잤지?", "en": "I’ve put the room on your tab, too. Slept well, didn’t you?" },
     "wake": [
       { "ko": "일어났어? 거기 내 자리야.", "en": "You’re awake? That’s my spot." },
       { "ko": "너 숲에서 쓰러졌어. 티오가 업고 왔어.", "en": "You collapsed in the forest. Theo carried you here." },
@@ -76,7 +84,11 @@
   "you": {
     "soup": { "ko": "국밥 한 그릇 주세요.", "en": "A bowl of soup, please." },
     "theo": { "ko": "티오는 잘 있어요?", "en": "How’s Theo?" },
-    "moves": { "ko": "TODO", "en": "Can my friends practise their old moves?" },
+    "moves": { "ko": "친구들 기술을 바꾸고 싶어요.", "en": "I’d like to change my friends’ moves." },
+    "bed": { "ko": "자고 갈래요.", "en": "I’d like to stay the night." },
+    "untilNight": { "ko": "밤까지 잘래요.", "en": "I’ll sleep until night." },
+    "untilEvening": { "ko": "저녁까지 잘래요.", "en": "I’ll sleep until evening." },
+    "noBed": { "ko": "괜찮아요. 아직 안 졸려요.", "en": "That’s all right. I’m not sleepy yet." },
     "bye": { "ko": "다음에 올게요.", "en": "I’ll come back later." }
   },
   "theo": [
@@ -119,8 +131,8 @@
     "allTired": { "ko": "모두 지쳤다…", "en": "Everyone is worn out…" },
     "xp": { "ko": "{A:은/는} 경험치 {N:을/를} 얻었다.", "en": "{A} gained {N} experience." },
     "breath": { "ko": "모두 잠깐 숨을 돌렸다.", "en": "Everyone caught their breath for a moment." },
-    "xpGap": { "ko": "TODO", "en": "A stronger opponent: more XP." },
-    "xpChain": { "ko": "TODO", "en": "The chain of {N} adds to it." }
+    "xpGap": { "ko": "강한 상대라서 경험치를 더 받았다.", "en": "A strong opponent, so you got more experience." },
+    "xpChain": { "ko": "{N}번 연속이라서 경험치를 더 받았다.", "en": "{N} in a row, so you got more experience." }
   },
   "kitten": {
     "strut": { "ko": "{A:은/는} 아주 신이 났다.", "en": "{A} is over the moon." },
@@ -156,21 +168,45 @@
     "$comment": "Growing up (plan 03 step 4). odd and grew are the lines in docs/reference/clip-evolution.mp4; stay is the plan's. The rest are for the content session.",
     "odd": { "ko": "어? {A:이/가} 이상하다…", "en": "Huh? Something's happening to {A}…" },
     "stayHint": { "ko": "그대로 있어!", "en": "Stay as you are!" },
-    "stayed": { "ko": "TODO", "en": "{A} stayed as it is. It will ask again at the next level." },
+    "stayed": { "ko": "{A:은/는} 그대로 있기로 했다. 레벨이 오르면 또 물어본다.", "en": "{A} stayed as it is. It will ask again at the next level." },
     "grew": { "ko": "{A:이/가} 자랐다! {B:이/가} 되었다!", "en": "{A} grew up! It became {B}!" },
-    "call": { "ko": "TODO", "en": "Call it by its new name!" },
-    "answered": { "ko": "TODO", "en": "{B} answered you." }
+    "call": { "ko": "새 이름을 불러 주자!", "en": "Let’s call it by its new name!" },
+    "answered": { "ko": "{B:이/가} 대답했다!", "en": "{B} answered!" }
   },
   "learn": {
-    "wants": { "ko": "TODO", "en": "{A} wants to learn {M}. Which move makes room?" },
-    "notNow": { "ko": "TODO", "en": "Not now" },
-    "keep": { "ko": "TODO", "en": "always kept" },
-    "forgot": { "ko": "TODO", "en": "{A} forgot {B} and learned {M}!" },
-    "later": { "ko": "TODO", "en": "{A} didn't learn {M} this time. At the inn it can, any time." },
-    "swapTitle": { "ko": "TODO", "en": "Which move comes in?" },
-    "swapped": { "ko": "TODO", "en": "{A} will use {M} now." },
-    "next": { "ko": "TODO", "en": "Learns {M} at level {N}" }
+    "wants": { "ko": "{A:은/는} {M:을/를} 배우고 싶어 한다. 어느 기술을 뺄까?", "en": "{A} wants to learn {M}. Which move comes out?" },
+    "notNow": { "ko": "다음에", "en": "Another time" },
+    "keep": { "ko": "못 빼요", "en": "can’t come out" },
+    "forgot": { "ko": "{A:은/는} {B:을/를} 빼고 {M:을/를} 배웠다!", "en": "{A} took out {B} and learned {M}!" },
+    "later": { "ko": "{A:은/는} 이번에는 {M:을/를} 배우지 않았다. 주막에서는 언제든지 배울 수 있다.", "en": "{A} didn’t learn {M} this time. It can, any time, at the inn." },
+    "swapTitle": { "ko": "어느 기술을 넣을까?", "en": "Which move comes in?" },
+    "swapped": { "ko": "{A:은/는} 이제 {M:을/를} 쓴다.", "en": "{A} uses {M} now." },
+    "next": { "ko": "레벨 {N:이/가} 되면 {M:을/를} 배운다", "en": "Learns {M} at level {N}" }
   },
+  "night": {
+    "falls": { "ko": "밤이 되었다. 멀리는 안 보이지만 소리는 잘 들린다.", "en": "Night has fallen. You can’t see far, but you can hear well." },
+    "evening": { "ko": "저녁이 되었다. 까치가 벌써 떠든다.", "en": "It’s evening. The magpies are already chattering." },
+    "asleep": { "ko": "까치와 솔방울은 밤에 자는 모양이다.", "en": "It seems the magpies and pine cones sleep at night." }
+  },
+  "clearing": {
+    "trunk": { "ko": "쓰러진 나무가 길을 막고 있다. 혼자서는 못 치우겠다.", "en": "A fallen tree is blocking the way. You couldn’t move it on your own." },
+    "opened": { "ko": "나무꾼이 나무를 치워 주었다. 새 풀숲이 보인다!", "en": "The woodcutter moved the tree for you. You can see a new patch of grass!" }
+  },
+  "bag": {
+    "riceballs": { "ko": "주먹밥 {N}개", "en": "{N} rice balls" },
+    "give": { "ko": "주먹밥 주기", "en": "Give a rice ball" },
+    "gave": { "ko": "{A:은/는} 주먹밥을 먹고 기운을 차렸다.", "en": "{A} ate the rice ball and perked up." },
+    "notHungry": { "ko": "{A:은/는} 지금 배가 안 고프다.", "en": "{A} isn’t hungry right now." },
+    "none": { "ko": "주먹밥이 없다.", "en": "You have no rice balls." },
+    "got": { "ko": "주먹밥을 {N}개 받았다!", "en": "You got {N} rice balls!" },
+    "full": { "ko": "주먹밥은 다섯 개까지만 들 수 있다.", "en": "You can only carry five rice balls." },
+    "taffy": { "ko": "모두 엿을 하나씩 먹었다. 이제 숨이 안 차다!", "en": "Everyone had a piece of taffy. Nobody is out of breath any more!" }
+  },
+  "theoGrass": [
+    { "ko": "어? 티오다!", "en": "Huh? It’s Theo!" },
+    { "ko": "티오가 깜짝 놀라서 그대로 굳었다.", "en": "Theo got such a fright that he froze." },
+    { "ko": "그리고 주먹밥을 떨어뜨리고 도망갔다.", "en": "Then he dropped a rice ball and ran away." }
+  ],
   "team": {
     "title": { "ko": "함께 가는 친구들", "en": "Friends travelling with you" },
     "jars": { "ko": "항아리에서 쉬는 친구들", "en": "Friends resting in the jars" },
@@ -181,15 +217,16 @@
     "last": { "ko": "적어도 하나는 데려가야 한다.", "en": "You have to bring at least one." },
     "toJars": { "ko": "{B:은/는} 주막 마당에 있는 항아리로 갔다.", "en": "{B} went to a jar in the inn yard." },
     "empty": { "ko": "항아리가 비어 있다.", "en": "The jars are empty." },
-    "xp": { "ko": "TODO", "en": "Next level" },
-    "moves": { "ko": "TODO", "en": "Moves" },
-    "isFirst": { "ko": "TODO", "en": "Goes out first." }
+    "xp": { "ko": "다음 레벨까지", "en": "To the next level" },
+    "moves": { "ko": "기술", "en": "Moves" },
+    "isFirst": { "ko": "맨 먼저 나간다.", "en": "Goes out first." }
   },
   "book": {
     "title": { "ko": "사전", "en": "Dictionary" },
     "often": { "ko": "자주 보여요.", "en": "Seen often." },
     "sometimes": { "ko": "가끔 보여요.", "en": "Seen sometimes." },
     "rarely": { "ko": "드물게 보여요.", "en": "Seen rarely." },
+    "grown": { "ko": "다 자라야 만날 수 있어요.", "en": "You only meet one once it has grown up." },
     "only": { "ko": "세상에 하나뿐이에요.", "en": "The only one in the world." },
     "blank": { "ko": "아직 빈 쪽이에요.", "en": "This page is still blank." },
     "page": { "ko": "{N}쪽", "en": "Page {N}" },
@@ -213,17 +250,17 @@
     "sound": { "ko": "소리", "en": "Sound" },
     "words": { "ko": "글자 보기", "en": "Show the words" },
     "help": { "ko": "도움말", "en": "Help" },
-    "settings": { "ko": "TODO", "en": "Settings" },
-    "talkSpeed": { "ko": "TODO", "en": "How fast people talk" },
-    "wordsWhen": { "ko": "TODO", "en": "When the words appear" },
-    "wordsNow": { "ko": "TODO", "en": "At once" },
-    "wordsSecond": { "ko": "TODO", "en": "After a second" },
-    "wordsAsk": { "ko": "TODO", "en": "When I ask (H)" },
-    "helpKeys": { "ko": "TODO", "en": "Keys" },
-    "helpTypes": { "ko": "TODO", "en": "Types" },
-    "helpTips": { "ko": "TODO", "en": "What you’ve learned so far" },
-    "helpNoTips": { "ko": "TODO", "en": "Nothing yet. Tips appear the first time something matters." },
-    "strongVs": { "ko": "TODO", "en": "strong against" },
-    "weakVs": { "ko": "TODO", "en": "hit hard by" }
+    "settings": { "ko": "설정", "en": "Settings" },
+    "talkSpeed": { "ko": "말하는 속도", "en": "How fast people talk" },
+    "wordsWhen": { "ko": "글자가 나오는 때", "en": "When the words appear" },
+    "wordsNow": { "ko": "바로", "en": "At once" },
+    "wordsSecond": { "ko": "1초 뒤에", "en": "After a second" },
+    "wordsAsk": { "ko": "H를 누를 때만", "en": "Only when I press H" },
+    "helpKeys": { "ko": "조작법", "en": "Controls" },
+    "helpTypes": { "ko": "속성", "en": "Types" },
+    "helpTips": { "ko": "지금까지 배운 것", "en": "What you’ve learned so far" },
+    "helpNoTips": { "ko": "아직 없어요. 필요할 때 하나씩 알려 줄게요.", "en": "Nothing yet. I’ll tell you things one at a time, when you need them." },
+    "strongVs": { "ko": "잘 이기는 상대", "en": "strong against" },
+    "weakVs": { "ko": "조심할 상대", "en": "watch out for" }
   }
 }

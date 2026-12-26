@@ -33,7 +33,7 @@ describe("the goal line", () => {
     expect(currentGoal(s, [{ id: "x", done: "nothing", line: { ko: "TODO", en: "x" } }, GOALS[0]])!.id).toBe("aloy");
   });
 
-  it("has seven pages: your kitten and the six forest spirits", () => {
-    expect(bookPages(fresh())).toHaveLength(7);
+  it("has ten pages: your kitten and the nine wild spirits", () => {
+    expect(bookPages(fresh())).toHaveLength(10);
   });
 });

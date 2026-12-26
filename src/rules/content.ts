@@ -44,6 +44,9 @@ export type Spirit = {
   firstWord?: Line;
   /** Forest spirits (plan 02): how often seen, the sound word, the book page, the 별난 line, three spellings. */
   rarity?: string;
+  /** Only about in the evening, or only at night; both without it (plan 03). nightMore: how many times likelier at night. */
+  when?: "evening" | "night";
+  nightMore?: number;
   sound?: Line;
   page?: Line;
   odd?: Line;
@@ -84,6 +87,8 @@ export type Script = {
 export const spirits = spiritsJson.spirits as unknown as Record<string, Spirit>;
 export const counterpick = spiritsJson.counterpick as Record<string, string>;
 export const moves = movesJson.moves as Record<string, Move>;
+/** Old move ids still found in saves → the move they became. */
+export const renamedMoves = movesJson.renamed as Record<string, string>;
 export const types = typesJson.types as Record<string, TypeInfo>;
 export const typeMultiplier = typesJson.multiplier as { strong: number; weak: number };
 export const script = scriptJson as unknown as Script;

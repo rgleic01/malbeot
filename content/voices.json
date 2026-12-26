@@ -1,5 +1,5 @@
 {
-  "$comment": "Who says what, for `npm run audio` (Gemini TTS). Keys are the voice names the game passes to speak(): jeongho, move, clue, aloy, book, and each spirit's id. `style` holds delivery notes in English: they are sent separately from the text and never read aloud. `styles` overrides it for one kind of line (line, shout, move, firstWord). A null voice is not cast yet: its lines are left to the browser voice.",
+  "$comment": "Who says what, for `npm run audio` (Gemini TTS). Keys are the voice names the game passes to speak(): jeongho, move, clue, aloy, book, and each spirit's id. `style` holds delivery notes in English: they are sent separately from the text and never read aloud. `styles` overrides it for one kind of line (line, shout, move, firstWord). A null voice is not cast yet: its lines are left to the browser voice. `try` = voices to audition for it.",
   "model": "gemini-3.8-flash-tts",
   "voices": {
     "jeongho": {
@@ -32,6 +32,38 @@
     "aloy": {
       "voice": "Leda",
       "style": "Aloy, a small, plump, very cute calico cat who runs an inn from her cushion and expects to be obeyed: bossy, entitled, completely unhurried, dry and funny. Secretly fond of everyone. Never angry, never shouting unless she is calling an order to the kitchen."
+    },
+    "bamjumneun": {
+      "voice": null,
+      "try": ["Zephyr", "Laomedeia", "Autonoe"],
+      "style": "A village child of about eight, picking up chestnuts: bright, loud, breathless, can’t keep still. Says everything as if it were the best news of the day.",
+      "styles": {
+        "shout": "Yelling to a creature in the middle of a game: high, excited, short."
+      }
+    },
+    "namukkun": {
+      "voice": null,
+      "try": ["Algenib", "Orus", "Charon"],
+      "style": "A woodcutter who spends his days alone with trees: deep, gravelly, unhurried. Uses as few words as he can, and none of them unkindly.",
+      "styles": {
+        "shout": "One short order to a creature: deep, calm, carrying."
+      }
+    },
+    "yakcho": {
+      "voice": null,
+      "try": ["Gacrux", "Vindemiatrix", "Callirrhoe"],
+      "style": "A middle-aged countrywoman digging herbs: warm, gentle, very polite to everybody, children and spirits included. A smile in the voice.",
+      "styles": {
+        "shout": "Asking a creature politely, a little louder than usual, as if inviting a guest to sit down."
+      }
+    },
+    "yeotjangsu": {
+      "voice": null,
+      "try": ["Sadachbia", "Achird", "Zubenelgenubi"],
+      "style": "A travelling taffy seller who has been lost for three days and is overjoyed to have company: a fast, sing-song market voice, talks far too much, theatrical, never sad for long.",
+      "styles": {
+        "shout": "Calling to a creature like a showman at a market: quick, sing-song, changing his mind half way through."
+      }
     },
     "book": {
       "voice": null,

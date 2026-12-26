@@ -1,5 +1,5 @@
 // The book (사전): one page per spirit. Picture, name, sound word, one line about it, how often it's seen. The page is
-// read aloud. Seven pages here: your kitten first, then the forest's spirits in the order of content/battle/spirits.json.
+// read aloud. Ten pages here: your kitten first, then the forest's spirits in the order of content/battle/spirits.json.
 import sheetsJson from "../../public/assets/spirits/sheets.json";
 import { playSfx } from "../audio/sfx";
 import { sound } from "../audio/sound";
@@ -51,7 +51,8 @@ function pageHtml(save: SaveData, id: string, n: number): HTMLElement {
   const entry = save.book[id];
   const caught = !!entry?.caught;
   const sp = spirits[id];
-  page.append(Object.assign(document.createElement("div"), { className: "page-no", innerHTML: bi(BK.page, { N: n }, { N: n }) }));
+  // A grown form has no number: the book counts the spirits you can meet.
+  page.append(Object.assign(document.createElement("div"), { className: "page-no", innerHTML: n > 0 ? bi(BK.page, { N: n }, { N: n }) : "" }));
   const pic = document.createElement("div");
   pic.className = "page-frame";
   if (entry?.seen || caught) pic.append(picture(id, caught && !!entry?.rare, 2, !caught));
@@ -60,7 +61,7 @@ function pageHtml(save: SaveData, id: string, n: number): HTMLElement {
   text.className = "page-text";
   if (caught) {
     const rarity = rarityOf(id);
-    const often = (rarity ? BK[rarity] : BK.only) as Line;
+    const often = (rarity ? BK[rarity] : sp.rarity === "grown" ? BK.grown : BK.only) as Line;
     text.innerHTML =
       `<div class="page-name">${bi(sp)}</div>` +
       (sp.sound ? `<div class="page-sound">${bi(sp.sound)}</div>` : "") +

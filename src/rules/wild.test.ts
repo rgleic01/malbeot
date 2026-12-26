@@ -151,6 +151,17 @@ describe("healing and the team", () => {
   });
 });
 
+describe("who is about", () => {
+  it("evening and night have their own crowds; most don't care", () => {
+    const evening = wildSpirits(), night = wildSpirits("night");
+    expect(evening.often).toEqual(["solbangul", "dukkeobi", "kkachi", "bamsongi"]);
+    expect(night.often).toEqual(["dukkeobi", "bamsongi", "jipsin"]);
+    expect(evening.sometimes).not.toContain("bueongi");
+    expect(night.sometimes).toContain("bueongi");
+    expect(Object.values(evening).flat()).not.toContain("jangseung");
+  });
+});
+
 describe("the chain", () => {
   it("grows when right, drops by one when wrong, never to zero", () => {
     expect(nextChain(0, true)).toBe(1);
@@ -240,25 +251,25 @@ describe("learning moves (plan 03 step 3)", () => {
     const { movesAt, knewAt, plainHit } = await import("./wild");
     expect(plainHit("norangi")).toBe("apbal");
     expect(movesAt("solbangul", 5)).toEqual(["momkung", "sollipchim", "ungkeurigi"]);
-    expect(movesAt("solbangul", 8)).toEqual(["momkung", "sollipchim", "ungkeurigi", "p_solbangul8"]);
-    expect(movesAt("solbangul", 12)).toEqual(["momkung", "ungkeurigi", "p_solbangul8", "p_solbangul12"]);
+    expect(movesAt("solbangul", 8)).toEqual(["momkung", "sollipchim", "ungkeurigi", "solhyanggi"]);
+    expect(movesAt("solbangul", 12)).toEqual(["momkung", "ungkeurigi", "solhyanggi", "solbangulsonagi"]);
     expect(knewAt("solbangul", 12)).toHaveLength(5);
   });
 
   it("learns into a free slot, or remembers it and says it's full; the inn swaps back any move it knew", async () => {
     const { learn, learnsBetween, swapMove } = await import("./wild");
     const s = member("solbangul", 7);
-    expect(learnsBetween("solbangul", 7, 8)).toEqual(["p_solbangul8"]);
-    expect(learnsBetween("solbangul", 8, 13)).toEqual(["p_solbangul12"]);
-    expect(learn(s, "p_solbangul8")).toBe("added");
+    expect(learnsBetween("solbangul", 7, 8)).toEqual(["solhyanggi"]);
+    expect(learnsBetween("solbangul", 8, 13)).toEqual(["solbangulsonagi"]);
+    expect(learn(s, "solhyanggi")).toBe("added");
     expect(s.moves).toHaveLength(4);
-    expect(learn(s, "p_solbangul12")).toBe("full");
-    expect(s.moves).not.toContain("p_solbangul12");
-    expect(s.knew).toContain("p_solbangul12");
-    expect(swapMove(s, "momkung", "p_solbangul12")).toBe(false);
-    expect(swapMove(s, "sollipchim", "p_solbangul12")).toBe(true);
-    expect(s.moves).toEqual(["momkung", "p_solbangul12", "ungkeurigi", "p_solbangul8"]);
-    expect(swapMove(s, "p_solbangul12", "sollipchim")).toBe(true);
+    expect(learn(s, "solbangulsonagi")).toBe("full");
+    expect(s.moves).not.toContain("solbangulsonagi");
+    expect(s.knew).toContain("solbangulsonagi");
+    expect(swapMove(s, "momkung", "solbangulsonagi")).toBe(false);
+    expect(swapMove(s, "sollipchim", "solbangulsonagi")).toBe(true);
+    expect(s.moves).toEqual(["momkung", "solbangulsonagi", "ungkeurigi", "solhyanggi"]);
+    expect(swapMove(s, "solbangulsonagi", "sollipchim")).toBe(true);
     expect(swapMove(s, "ungkeurigi", "bulssi")).toBe(false);
   });
 
@@ -266,7 +277,7 @@ describe("learning moves (plan 03 step 3)", () => {
     const f = memberFighter({ ...member("kkachi", 9), moves: undefined });
     expect(f.moves).toEqual(["burikok", "dolgaebaram", "jansori"]);
     const w = wildFighter({ id: "kkachi", level: 12, rare: false });
-    expect(w.moves).toEqual(["burikok", "jansori", "p_kkachi8", "p_kkachi12"]);
+    expect(w.moves).toEqual(["burikok", "jansori", "tteolbeungam", "ssonsalgachi"]);
   });
 });
 
@@ -289,5 +300,15 @@ describe("growing up (plan 03 step 4)", () => {
     expect(growsInto(k)).toBeUndefined();
     // A spirit with no grown form never grows.
     expect(growsInto(member("kkachi", 40))).toBeUndefined();
+  });
+
+  it("a chestnut burr grows at 10 and a pine cone at 14, and both go on learning", async () => {
+    const { growsInto, grow, learnsBetween } = await import("./wild");
+    const b = member("bamsongi", 10);
+    expect(growsInto(b)).toBe("goseumdochi");
+    expect(grow(b)).toBe("goseumdochi");
+    expect(learnsBetween(b.id, 11, 12)).toEqual(["bamsongibyeorak"]);
+    expect(growsInto(member("solbangul", 13))).toBeUndefined();
+    expect(growsInto(member("solbangul", 14))).toBe("jangseung");
   });
 });
