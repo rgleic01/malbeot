@@ -158,7 +158,10 @@
     "full": { "ko": "여섯까지만 데려갈 수 있다.", "en": "You can only bring six." },
     "last": { "ko": "적어도 하나는 데려가야 한다.", "en": "You have to bring at least one." },
     "toJars": { "ko": "{B:은/는} 주막 마당에 있는 항아리로 갔다.", "en": "{B} went to a jar in the inn yard." },
-    "empty": { "ko": "항아리가 비어 있다.", "en": "The jars are empty." }
+    "empty": { "ko": "항아리가 비어 있다.", "en": "The jars are empty." },
+    "xp": { "ko": "TODO", "en": "Next level" },
+    "moves": { "ko": "TODO", "en": "Moves" },
+    "isFirst": { "ko": "TODO", "en": "Goes out first." }
   },
   "book": {
     "title": { "ko": "사전", "en": "Dictionary" },

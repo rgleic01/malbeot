@@ -21,7 +21,7 @@ export function bookOrder(save: SaveData): string[] {
 }
 
 /** A spirit's picture at a whole multiple of its art pixels, drawn on a canvas. */
-function picture(id: string, rare: boolean, scale: number, ink: boolean): HTMLCanvasElement {
+export function picture(id: string, rare: boolean, scale: number, ink: boolean): HTMLCanvasElement {
   const s = sheets[id];
   const c = document.createElement("canvas");
   c.width = s.frameWidth * scale;

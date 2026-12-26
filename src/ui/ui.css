@@ -315,3 +315,29 @@ body.show-en .goal-line .en { color: #d8c8a8; font-size: 0.65em; }
 .set-opt.on { background: #b0642c; border-color: #b0642c; color: #fff; }
 .set-opt.on .en { color: #f8e0c8; }
 .set-keys { margin-top: 10px; font-size: 13px; color: var(--soft); text-align: right; }
+/* A spirit's page (plan 03). */
+.spirit-page { width: 860px; }
+.sp-top { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #c8b088; padding-bottom: 8px; margin-bottom: 12px; }
+.sp-name { font-weight: 900; font-size: 30px; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.sp-name .en { font-size: 0.55em; }
+.sp-top .badge, .sp-move .badge { font-size: 15px; padding: 2px 9px; border-radius: 6px; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; }
+.sp-move .badge.plain { background: #b8a888; }
+.sp-lvl { margin-left: auto; font-weight: 700; font-size: 20px; color: #7a6450; display: flex; flex-direction: column; align-items: flex-end; }
+.sp-body { display: grid; grid-template-columns: 250px 1fr; gap: 26px; }
+.sp-pic { display: flex; align-items: center; justify-content: center; border-right: 2px dashed #d2bc92; padding-right: 20px; }
+.sp-pic canvas { image-rendering: pixelated; max-width: 230px; }
+.sp-label { font-weight: 900; font-size: 15px; color: #6a3a1c; margin-top: 8px; display: flex; gap: 8px; align-items: baseline; }
+.sp-label .en { display: inline !important; font-size: 0.85em; margin: 0; }
+.sp-bar { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
+.sp-bar .hp-track { position: relative; flex: 1; height: 14px; border-width: 2px; }
+.sp-bar.xp .hp-fill { background: #4a8ad0; }
+.sp-num { font-size: 14px; font-weight: 700; color: #7a6450; min-width: 64px; text-align: right; }
+.sp-moves { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.sp-move { display: grid; grid-template-columns: 150px 70px 34px 1fr; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.sp-move-name { display: flex; flex-direction: column; white-space: nowrap; }
+.sp-pow { font-size: 14px; color: #7a6450; text-align: right; }
+.sp-hint { font-size: 13px; font-weight: 500; color: #7a6450; line-height: 1.25; }
+.sp-first { margin-top: 10px; font-weight: 700; color: #b0642c; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.sp-bar .hp-fill { display: block; }
+/* A tip waits out of sight while a panel is open. */
+#stage:has(#ui.panel-open) .tip-box { opacity: 0; pointer-events: none; }

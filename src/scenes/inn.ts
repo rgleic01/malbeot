@@ -12,6 +12,7 @@ import { bi, escapeHtml } from "../ui/lang";
 import { noticeHtml } from "../ui/screens";
 import { TeamList } from "../ui/team";
 import { tip } from "../ui/tips";
+import { SpiritPage } from "../ui/spiritPage";
 import { STEP, type Dir } from "../world/forest";
 import { forestScript, pickOne } from "../world/forestContent";
 
@@ -218,13 +219,18 @@ export class InnYard {
     const list = new TeamList(this.h.ui, {
       title: TM.title, team: save.team, active: 0,
       note: `${bi(forestScript.catch.count as Line, { N: save.charms }, { N: save.charms })} · ${bi(forestScript.tab, { N: save.tab }, { N: save.tab })}`,
-      foot: `<b>↑ ↓</b> choose · <b>Enter</b> ${bi(TM.first)} · <b>C</b> close`,
+      foot: `<b>↑ ↓</b> choose · <b>Enter</b> open its page · <b>C</b> close`,
     });
+    // Enter: the friend's page, where it can be put at the front.
     list.onPick = ({ i }) => {
-      if (i === 0) return;
-      toFront(save.team, i);
-      playSfx("hop");
-      list.render(false);
+      playSfx("pick");
+      list.root.hidden = true;
+      const page = new SpiritPage(this.h.ui, save.team, i, () => {
+        list.root.hidden = false;
+        list.render(false);
+        this.h.setOverlay(list);
+      }, (k) => toFront(save.team, k));
+      this.h.setOverlay(page);
     };
     list.onBack = () => this.close(list);
     this.h.setOverlay(list);
