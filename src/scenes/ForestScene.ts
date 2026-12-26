@@ -13,7 +13,7 @@ import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
 import { Rustling, type Spot } from "../world/rustle";
-import { addCaught, allOut, healAll, maxHp } from "../rules/wild";
+import { addCaught, allOut, capHp, healAll, maxHp } from "../rules/wild";
 import { eraseSlot } from "../state/save";
 import { forestDevOn, mountForestDev, type CatchMode } from "../ui/forestDev";
 import { inkCover } from "../ui/inkWipe";
@@ -158,7 +158,15 @@ export class ForestScene extends Phaser.Scene {
   private swayClock = 0;
   private rustling!: Rustling;
   private rview!: RustleView;
-  private overlay?: { key(code: string): void };
+  private openPanel?: { key(code: string): void };
+  /** The panel that has the keys (team, jars, book). While one is open, the hunt's clue box steps aside. */
+  private get overlay(): { key(code: string): void } | undefined {
+    return this.openPanel;
+  }
+  private set overlay(o: { key(code: string): void } | undefined) {
+    this.openPanel = o;
+    this.ui?.classList.toggle("panel-open", !!o);
+  }
   private inn?: InnYard;
   private talkEnded = 0;
   private hunt?: { plan: Hunt; shown: HuntSpot[]; box: ClueBox };
@@ -185,6 +193,8 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     this.save = saved;
+    capHp(this.save.team);
+    capHp(this.save.jars);
     this.held = [];
     this.items = [];
     this.tall = [];
@@ -861,7 +871,9 @@ export class ForestScene extends Phaser.Scene {
     this.busy = true;
     this.held = [];
     const m = forestScript.menu;
+    this.ui.classList.add("panel-open");
     const pick = await choose(this.ui, null, [{ id: "resume", line: m.resume }, { id: "title", line: m.toTitle }]);
+    this.ui.classList.remove("panel-open");
     this.busy = false;
     if (pick === "title") {
       this.store();

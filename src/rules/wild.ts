@@ -150,6 +150,11 @@ export function healAfterWin(team: Member[], fought: Set<number>): void {
   });
 }
 
+/** No spirit has more health than its maximum (an old save, a level changed by hand). */
+export function capHp(list: Member[]): void {
+  for (const m of list) m.hp = Math.max(0, Math.min(maxHp(m), m.hp));
+}
+
 /** A bowl of soup, or waking at the inn: everyone back to full. */
 export function healAll(team: Member[]): void {
   for (const m of team) m.hp = maxHp(m);

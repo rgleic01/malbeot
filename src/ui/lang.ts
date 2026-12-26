@@ -9,10 +9,17 @@ export function escapeHtml(s: string): string {
 
 /** Korean with its English underneath; T shows or hides the English (body.show-en). */
 export function bi(line: Line, ko?: Vars, en?: Vars): string {
+  if (isTodo(line)) return `<span class="ko todo">${escapeHtml(fill(line.en, en ?? ko ?? {}))}</span>`;
   return `<span class="ko">${escapeHtml(fill(line.ko, ko ?? {}))}</span><span class="en">${escapeHtml(fill(line.en, en ?? ko ?? {}))}</span>`;
 }
 
+/** Not written yet: the content session will replace "TODO" with the Korean. */
+export function isTodo(line: Pick<Line, "ko">): boolean {
+  return line.ko.trim() === "TODO";
+}
+
 export function koText(line: Line, vars?: Vars): string {
+  if (isTodo(line)) return fill(line.en, vars ?? {});
   return fill(line.ko, vars ?? {});
 }
 

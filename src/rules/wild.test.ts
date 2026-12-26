@@ -168,6 +168,15 @@ describe("arranging the team", () => {
     expect(team.length).toBe(6);
   });
 
+  it("caps health at its maximum when a save is loaded", async () => {
+    const { capHp } = await import("./wild");
+    const m = { ...member("kkachi", 6), hp: 999 };
+    const low = { ...member("kkachi", 6), hp: -3 };
+    capHp([m, low]);
+    expect(m.hp).toBe(maxHp(m));
+    expect(low.hp).toBe(0);
+  });
+
   it("never leaves only worn-out spirits on the team", async () => {
     const { toJar } = await import("./wild");
     const tired = { ...member("norangi", 6), hp: 0 };

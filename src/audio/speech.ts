@@ -70,6 +70,13 @@ function speakWithSynthesis(text: string, rate: number, pitch: number): Promise<
 
 let currentAudio: HTMLAudioElement | undefined;
 
+/** How fast people talk (the menu's setting): 0.75, 0.85 or 1. Recordings and the browser voice both follow it. */
+let talkSpeed = 1;
+export function setTalkSpeed(x: number): void {
+  talkSpeed = Math.max(0.5, Math.min(1, x));
+}
+export const getTalkSpeed = () => talkSpeed;
+
 /** Stops any line that is playing (recording or browser speech). */
 export function stopSpeaking(): void {
   sound.speechReset();
@@ -126,21 +133,22 @@ export async function recordingFor(text: string, voice?: string): Promise<string
 /** Plays a line. Resolves when it ends; rejects with NoKoreanVoiceError if nothing can say it. */
 export async function speak(text: string, { rate = 0.95, voice, pitch = 1 }: SpeakOptions = {}): Promise<void> {
   if (sound.isMuted()) return;
+  if (text.trim() === "TODO" || text.includes("TODO")) return; // not written yet: nothing to say
   const token = sound.speechStart();
   try {
     const url = await recordingFor(text, voice);
     if (sound.isMuted()) return; // Muted while the line was being looked up.
     if (url) {
       try {
-        // Recordings play as recorded; the rate is for the browser voice.
-        await playAudioFile(url, 1);
+        // Recordings play at the chosen speed, and slower still when a line is asked for slowly.
+        await playAudioFile(url, talkSpeed * Math.min(1, rate / 0.95));
         return;
       } catch {
         // A listed file can still fail to load; use browser speech instead.
       }
     }
     if (sound.isMuted()) return;
-    await speakWithSynthesis(text, rate, pitch);
+    await speakWithSynthesis(text, rate * talkSpeed, pitch);
   } finally {
     sound.speechEnd(token);
   }
