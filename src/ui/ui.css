@@ -290,18 +290,18 @@ body.show-en .goal-line .en { color: #d8c8a8; font-size: 0.65em; }
 /* Help and settings (plan 03). */
 .help { width: 1040px; }
 .help-page { min-height: 420px; }
-.help-cols { display: grid; grid-template-columns: 420px 1fr; gap: 34px; }
+.help-cols { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 26px; }
 .help-title { font-weight: 900; font-size: 20px; margin-bottom: 8px; display: flex; flex-direction: column; }
 .help-keys { border-collapse: collapse; font-size: 15px; }
 .help-keys th { text-align: left; padding: 3px 14px 3px 0; white-space: nowrap; color: #6a3a1c; }
 .help-keys td { padding: 3px 0; color: #3a2a20; }
 .tc-legend { font-size: 14px; color: #7a6450; margin-bottom: 8px; display: flex; align-items: baseline; gap: 4px; }
 .tc-legend .ko { display: inline; }
-.tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
-.tc-row { display: flex; align-items: center; gap: 5px; }
-.tc-row .badge { font-size: 14px; padding: 2px 8px; border-radius: 6px; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; }
-.tc-row .badge:first-child { font-size: 16px; padding: 3px 10px; }
-.tc-arrow { font-size: 12px; margin: 0 1px 0 6px; }
+.tc-grid { display: grid; grid-template-columns: max-content max-content; justify-content: space-between; gap: 8px 14px; }
+.tc-row { display: flex; align-items: center; gap: 4px; }
+.tc-row .badge { font-size: 14px; padding: 2px 6px; border-radius: 6px; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; flex-direction: column; align-items: center; }
+.tc-row .badge:first-child { font-size: 16px; padding: 3px 8px; }
+.tc-arrow { font-size: 12px; margin: 0 1px 0 4px; }
 .tc-arrow.good { color: #3c8a2c; } .tc-arrow.bad { color: #c0402a; }
 .help-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; max-height: 400px; overflow: hidden; }
 .help-tip { font-size: 15px; font-weight: 700; line-height: 1.35; padding-left: 12px; border-left: 3px solid #d9a23a; }
