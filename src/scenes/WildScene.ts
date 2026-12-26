@@ -8,7 +8,7 @@ import type { BattleEvent } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
 import { makeFighter } from "../rules/engine";
 import type { Foe } from "../rules/shrine";
-import { addCaught, caught, firstAble, healAfterWin, maxHp, memberFighter, shareXp, tryCatch, wildFighter, type Member, type Rustler } from "../rules/wild";
+import { addCaught, caught, firstAble, healAfterWin, maxHp, memberFighter, shareXp, tryCatch, wildFighter, xpToNext, type Member, type Rustler } from "../rules/wild";
 import { showPage } from "../ui/book";
 import { TeamList } from "../ui/team";
 import { playCatch } from "./catchFx";
@@ -142,6 +142,7 @@ export class WildScene extends Phaser.Scene {
     this.hud.setWide(false);
     this.hud.clearRight();
     this.hud.setFighter("player", me.id, me.level, b.player.hp, b.player.max);
+    this.hud.setXp(me.xp / xpToNext(me.level));
     this.hud.setFighter("rival", who.id, who.level, b.rival.hp, b.rival.max);
     this.pv = new FighterView(this, this.stage.layers.actors, me.id, me.rare, true, PLAYER_FEET);
     this.rv = new FighterView(this, this.stage.layers.actors, who.id, who.rare, false, RIVAL_FEET);
@@ -155,6 +156,8 @@ export class WildScene extends Phaser.Scene {
     await reveal;
     this.hud.showPlate(true);
     const entry = (save.book[who.id] ??= { seen: 0, caught: 0 });
+    // Met before: the moves show how they'd do against it.
+    this.director.showMarks = entry.seen > 0;
     entry.seen += 1;
     if (jeongho) await this.message(script.messages.sendOut, { B: spirits[who.id].ko }, 500);
     else {
@@ -294,6 +297,7 @@ export class WildScene extends Phaser.Scene {
     const home = this.pv.home.x;
     this.pv.sprite.x = -art(70);
     this.hud.setFighter("player", m.id, m.level, b.player.hp, b.player.max);
+    this.hud.setXp(m.xp / xpToNext(m.level));
     playSfx("hop");
     await this.fx.tween(this.pv.sprite, { x: home }, 300, "Quad.Out");
     playSfx("drop");
@@ -404,6 +408,7 @@ export class WildScene extends Phaser.Scene {
         this.hud.setFighter("player", this.team[active].id, this.team[active].level, this.team[active].hp, maxHp(this.team[active]));
       }
     }
+    this.hud.setXp(this.team[active].xp / xpToNext(this.team[active].level));
     healAfterWin(this.team, fought);
     void this.hud.setHp("player", this.team[active].hp, 500);
     playSfx("heal", 0.3);
@@ -419,6 +424,7 @@ export class WildScene extends Phaser.Scene {
     this.rv.destroy();
     b.swapRival(makeFighter(f.id, f.level, "rival"));
     const entry = (this.start.save.book[f.id] ??= { seen: 0, caught: 0 });
+    this.director.showMarks = entry.seen > 0;
     entry.seen += 1;
     this.rv = new FighterView(this, this.stage.layers.actors, f.id, false, false, RIVAL_FEET);
     this.rv.sprite.y = this.rv.home.y - art(90);

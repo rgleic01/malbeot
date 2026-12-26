@@ -10,7 +10,9 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, html = "
   return e;
 };
 
-export type MoveSlot = { id: string; line: Line; state: "ok" | "off" | "empty"; hint?: string };
+/** mark: how this move does against the spirit in front (shown once you've met that spirit before). */
+export type MoveSlot = { id: string; line: Line; state: "ok" | "off" | "empty"; hint?: string; mark?: "strong" | "even" | "weak" };
+const MARK = { strong: "▲", even: "●", weak: "▼" } as const;
 
 type Status = { root: HTMLElement; name: HTMLElement; lvl: HTMLElement; fill: HTMLElement; hp: number; max: number; stop?: () => void };
 
@@ -25,6 +27,7 @@ export class Hud {
   private bubbleEl: HTMLElement;
   private logEl: HTMLElement;
   private typing = 0;
+  private xpFill: HTMLElement;
   onMoveClick?: (index: number) => void;
   private hints: string[] = [];
   onMoveHover?: (index: number) => void;
@@ -40,6 +43,10 @@ export class Hud {
     this.right = el("div", "right");
     this.panel.append(this.right);
     this.status = { rival: this.makeStatus(this.plate), player: this.makeStatus(statusRoot) };
+    this.xpFill = el("div", "xp-fill");
+    const xpTrack = el("div", "xp-track");
+    xpTrack.append(this.xpFill);
+    statusRoot.append(xpTrack);
     this.stanceRow = el("div", "stances hidden");
     this.bubbleEl = el("div", "bubble hidden");
     this.logEl = el("div", "log");
@@ -71,6 +78,11 @@ export class Hud {
     s.hp = hp;
     s.max = max;
     this.paintHp(s, hp);
+  }
+
+  /** The thin XP bar under your health: the share of the way to the next level. */
+  setXp(share: number): void {
+    this.xpFill.style.width = `${Math.max(0, Math.min(1, share)) * 100}%`;
   }
 
   setLevel(side: Side, level: number): void {
@@ -118,7 +130,8 @@ export class Hud {
     this.typing += 1;
     const grid = el("div", "moves");
     slots.forEach((slot, i) => {
-      const cell = el("div", `move hit ${slot.state === "ok" ? "" : slot.state}${i === selected ? " sel" : ""}`, slot.state === "empty" ? "<span class=\"ko\">－</span>" : bi(slot.line));
+      const mark = slot.mark && slot.state !== "empty" ? `<span class="mark ${slot.mark}">${MARK[slot.mark]}</span>` : "";
+      const cell = el("div", `move hit ${slot.state === "ok" ? "" : slot.state}${i === selected ? " sel" : ""}`, (slot.state === "empty" ? "<span class=\"ko\">－</span>" : bi(slot.line)) + mark);
       cell.dataset.move = slot.id;
       cell.addEventListener("click", () => this.onMoveClick?.(i));
       cell.addEventListener("mouseenter", () => this.onMoveHover?.(i));
@@ -151,15 +164,15 @@ export class Hud {
     const ko = box.querySelector(".ko") as HTMLElement;
     const full = ko.textContent ?? "";
     if (!type) return;
-    const enEl = box.querySelector(".en") as HTMLElement;
-    enEl.style.visibility = "hidden";
+    const enEl = box.querySelector(".en") as HTMLElement | null;
+    if (enEl) enEl.style.visibility = "hidden";
     const chars = [...full];
     for (let i = 1; i <= chars.length; i++) {
       if (token !== this.typing) return;
       ko.textContent = chars.slice(0, i).join("");
       await clock.wait(chars[i - 1] === " " ? 10 : 26);
     }
-    enEl.style.visibility = "";
+    if (enEl) enEl.style.visibility = "";
   }
 
   clearRight(): void {

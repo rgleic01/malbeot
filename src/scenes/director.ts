@@ -4,7 +4,7 @@ import { sound } from "../audio/sound";
 import { hasKoreanVoice, recordingFor, speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { moves, script, spirits, type Line, type Stance } from "../rules/content";
-import { usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
+import { typeMul, usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
 import type { Hud, MoveSlot } from "../ui/hud";
 import { bi, enText, escapeHtml, koText, type Vars } from "../ui/lang";
@@ -214,6 +214,8 @@ export class Director {
   }
 
   private chosen = false;
+  /** Strong, even or weak by each move: on once you've met the spirit in front before. */
+  showMarks = false;
 
   /** The turn's choice is made: the shout bubble and the stances go away. */
   endShout(): void {
@@ -235,6 +237,7 @@ export class Director {
     const ids = spirits[p.id].moves;
     const slots = (): MoveSlot[] => ids.map((id) => ({
       id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) ? "off" : "ok",
+      mark: this.showMarks && moves[id].power ? markFor(moves[id].type, spirits[b.rival.id].type) : undefined,
     }));
     if (slots()[this.cursor].state === "empty") this.cursor = 0;
     let stance: Stance | undefined;
@@ -420,3 +423,9 @@ function sums(who: string, move: string, c: DamageCalc, dealt: number): string {
 }
 
 export { escapeHtml, enText };
+
+/** How a move of this type does against a spirit of that type. */
+function markFor(moveType: string | null, defender: string): "strong" | "even" | "weak" {
+  const m = typeMul(moveType, defender);
+  return m > 1 ? "strong" : m < 1 ? "weak" : "even";
+}
