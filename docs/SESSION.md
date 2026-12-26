@@ -1,19 +1,17 @@
 # Session log
 
-**Now:** plan 03, step 1 ("clear at a glance") is built. **The plan says: stop and let Rob play ten minutes** before
-step 2. Start a new game at http://localhost:5173. What's new:
-- The goal line (top right) and your cat walking ahead after six seconds standing still.
-- Tips the first time a rule matters (top left, always with English). Esc → 도움말 (keys, the type chart, tips so far)
-  and → Settings (talking speed 0.75/0.85/1×; words at once / after a second / when I ask, H shows them).
-- C → Enter opens a friend's page (picture, type, health, XP, moves; Enter there puts it at the front).
-- In a fight: a thin XP bar under your health, and ▲ ● ▼ by each move once you've met that spirit before.
-- After a hunt pick, the clue comes back with its deciding words lit; a wrong pick waits for Enter.
-- The three fixes the plan lists: words don't break mid-word, panels hide the hunt box, loaded health is capped.
-Not in step 1 by design: personality, breath and "learns next" on the spirit page (steps 2–3); the goals after 정호
-("sleep at the inn", "go out at night", "see somebody grow up") are skipped until those exist, so the line goes
-straight to "fill the book".
-**Step 2 is built on the branch `plan03-step2`, not merged** (main stays at step 1 for Rob's ten minutes; merge it
-after). The rules with tests, the save, the balance table:
+**Now:** plan 03 steps 1–4 are on main (Rob played step 1: "plays well", 26 Dec 2026; steps 2–3 merged after).
+**Step 4, growing up, is built: the plan says stop and show Rob.** Try it: `?dev=forest`, the panel's "Learn / grow
+on next win" puts your front spirit one XP short (press it until it says 16 for a kitten), then win a fight.
+It follows docs/reference/clip-evolution.mp4: "어? 노랑이가 이상하다…", the world dims, the rival leaves, the spirit
+turns to light with slow rays behind it, the outline flickers between the two shapes, slow then quick, a held breath,
+a flash, the new form lands and the ground jumps. Esc during the change: "그대로 있어!", it settles back and asks again
+at the next level. Then "노랑이가 자랐다! 개호주가 되었다!", you hear the new name and pick its spelling (only one
+spelling until the content session writes three for each grown form), it answers either way, and its book page opens.
+Moves, breath and personality carry over. Only the kittens can grow now (at 16); 밤송이 and 솔방울's grown forms grow
+as soon as their art and spirits.json entries arrive, with no code change.
+
+**Step 2 (merged):** The rules with tests, the save, the balance table:
 - Pay: 4 × foe level × chain × owner (1.5, 정호's spirits) × grown (1.3/1.6) × gap (+20% a level above you, up to
   double). The next level costs level × (6 + level). A line under the XP says when the gap or the chain helped.
   After a win, 10% health back (was 20%).
@@ -31,7 +29,7 @@ after). The rules with tests, the save, the balance table:
   and numb 80% (65–85). **At the top edge: an opening upset stomach or burn wins 95% (65–85)**; burn is "as now" in the
   plan, so I left both at 1/16 a turn. Night grass and the people print "later" until steps 5–6.
 
-**Step 3 is built on the same branch:** learning moves. `learns` in spirits.json (kittens at 10 and 16, forest
+**Step 3 (merged):** learning moves. `learns` in spirits.json (kittens at 10 and 16, forest
 spirits at 8 and 12). After a win a new move goes into a free slot, or a panel asks which move makes room (the plain
 hit is always kept; "not now" is fine, with a tip saying the inn can swap later). 에일로이's menu has a new "change
 moves" line: the team list, Enter, then M swaps in any move that friend once knew. Wild, caught and 정호's spirits know
@@ -71,7 +69,10 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 - **Plan 03 step 2 (on the branch):** `content/battle/script.json` → `messages` gotSleepy, gotStomach, gotNumb,
   stomachTick, dozing, numbLost, woke (TODO); outOfBreath is 숨이 차다 from the plan. `content/forest/script.json` →
   `battle` xpGap, xpChain (TODO). `content/battle/personalities.json` has the six names as the plan gives them.
-- **Plan 03 step 3 (branch):** `content/forest/script.json` → `learn` (8 lines) and `you.moves`; `content/tips.json`
+- **Plan 03 step 4:** `content/forest/script.json` → `grow`: stayed, call, answered (TODO). odd and grew are copied
+  from the reference clip, stay ("그대로 있어!") from the plan: please check. **Grown forms need `spellings`** (three
+  each: gaehoju, salkwaengi, mulbeom, and the stage-3 forms) for the name pick after growing up.
+- **Plan 03 step 3:** `content/forest/script.json` → `learn` (8 lines) and `you.moves`; `content/tips.json`
   → learnFull; the 15 `p_` placeholder moves in `content/battle/moves.json` need names (and may be replaced outright).
 - `content/forest/clues.json`: each line can now take `"key": [...]`, the words that decide it (plan 03). Until then a
   where line lights its place's name and a who line lights nothing.
