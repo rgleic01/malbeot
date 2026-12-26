@@ -18,6 +18,7 @@
     { "id": "bell", "trigger": "bell", "topic": "bell", "line": { "ko": "TODO", "en": "A bell: one of the spots holds a 별난 spirit, in rare colours. Going to it never costs your chain." } },
     { "id": "shout", "trigger": "shout", "topic": "shouts", "line": { "ko": "TODO", "en": "A shout says his next move. Q block, W dodge, E strike first, then your move. Read it right and you take half and hit harder." } },
     { "id": "breath", "trigger": "breath", "topic": "breath", "line": { "ko": "TODO", "en": "숨 (breath): typed moves run out until your next bowl of soup. The plain hit never does." } },
+    { "id": "learnFull", "trigger": "learnFull", "topic": "moves", "line": { "ko": "TODO", "en": "Four moves is the most. Choose one to make room, or not now. At the inn 에일로이 can swap in any move a friend once knew, so no choice is wrong." } },
     { "id": "saving", "trigger": "saved", "topic": "saving", "line": { "ko": "TODO", "en": "The game saves after every fight, catch and bowl of soup, and when you go back to the title." } }
   ]
 }

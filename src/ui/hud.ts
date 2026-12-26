@@ -11,7 +11,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, html = "
 };
 
 /** mark: how this move does against the spirit in front (shown once you've met that spirit before). */
-export type MoveSlot = { id: string; line: Line; state: "ok" | "off" | "empty"; hint?: string; mark?: "strong" | "even" | "weak" };
+export type MoveSlot = {
+  id: string; line: Line; state: "ok" | "off" | "empty"; hint?: string; mark?: "strong" | "even" | "weak";
+  /** Plan 03: breath left and full, for a move that needs it. */
+  breath?: [number, number];
+};
 const MARK = { strong: "▲", even: "●", weak: "▼" } as const;
 
 type Status = { root: HTMLElement; name: HTMLElement; lvl: HTMLElement; fill: HTMLElement; hp: number; max: number; stop?: () => void };
@@ -131,7 +135,8 @@ export class Hud {
     const grid = el("div", "moves");
     slots.forEach((slot, i) => {
       const mark = slot.mark && slot.state !== "empty" ? `<span class="mark ${slot.mark}">${MARK[slot.mark]}</span>` : "";
-      const cell = el("div", `move hit ${slot.state === "ok" ? "" : slot.state}${i === selected ? " sel" : ""}`, (slot.state === "empty" ? "<span class=\"ko\">－</span>" : bi(slot.line)) + mark);
+      const breath = slot.breath && slot.state !== "empty" ? `<span class="breath${slot.breath[0] <= Math.ceil(slot.breath[1] / 5) ? " low" : ""}">${slot.breath[0]}/${slot.breath[1]}</span>` : "";
+      const cell = el("div", `move hit ${slot.state === "ok" ? "" : slot.state}${i === selected ? " sel" : ""}`, (slot.state === "empty" ? "<span class=\"ko\">－</span>" : bi(slot.line)) + mark + breath);
       cell.dataset.move = slot.id;
       cell.addEventListener("click", () => this.onMoveClick?.(i));
       cell.addEventListener("mouseenter", () => this.onMoveHover?.(i));

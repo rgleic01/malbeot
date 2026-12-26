@@ -132,10 +132,10 @@ describe("moves", () => {
   it("burns tick 1/16 of full health at the end of the turn", () => {
     const a = makeFighter("norangi", 12, "player");
     const b = makeFighter("pulkwaengi", 12, "rival");
-    b.burn = true;
+    b.trouble = "burn";
     const { list, sink } = events();
     round(a, b, "eusdaegi", "jjaeryeobogi", fixed(0.5), sink);
-    expect(list.at(-1)).toEqual({ k: "burnTick", who: "rival", amount: Math.round(b.max / 16), hp: b.hp });
+    expect(list.at(-1)).toEqual({ k: "tick", who: "rival", trouble: "burn", amount: Math.round(b.max / 16), hp: b.hp });
   });
 });
 

@@ -12,6 +12,35 @@ step 2. Start a new game at http://localhost:5173. What's new:
 Not in step 1 by design: personality, breath and "learns next" on the spirit page (steps 2–3); the goals after 정호
 ("sleep at the inn", "go out at night", "see somebody grow up") are skipped until those exist, so the line goes
 straight to "fill the book".
+**Step 2 is built on the branch `plan03-step2`, not merged** (main stays at step 1 for Rob's ten minutes; merge it
+after). The rules with tests, the save, the balance table:
+- Pay: 4 × foe level × chain × owner (1.5, 정호's spirits) × grown (1.3/1.6) × gap (+20% a level above you, up to
+  double). The next level costs level × (6 + level). A line under the XP says when the gap or the chain helped.
+  After a win, 10% health back (was 20%).
+- 숨 (breath): shown as 12/15 by each move, red when low; an empty move greys out and says 숨이 차다. Soup (and
+  waking at the inn) refills it. Opponents never run out. The "breath" tip fires when a move is down to 3.
+- Four troubles in the engine (sleepy, upset stomach, numb, burned), one at a time; an upset stomach stays until soup.
+  A charm on a spirit in trouble × 1.2. **No move causes the new three yet**: the ~20 new moves come with step 3.
+- Six personalities (±10%, never health): wild spirits get a random one, the kittens and what they grow into their own
+  (노랑이 brave, 풀쾡이 hasty, 고등어 easy-going), 정호's kitten its own, his others random.
+- The answer log: every clue line, shout and name, right / wrong / heard, and whether English was showing.
+- Save version 2, migration tested on a plan-02 save (and played: a v1 save loads, migrates, fights, saves).
+- Dev panel: evening/night, breath, trouble, personality for the front spirit, jump to a goal, all tips.
+- `npm run balance` ends with plan 03's table. Within the plan's ±10: first trip 7/7/5 fights (4–8), three friends
+  14 (17) and 10 (13), level 6→8 in 8 (8), personalities 39–59% (45–55; a faster twin always moves first), sleepy 73%
+  and numb 80% (65–85). **At the top edge: an opening upset stomach or burn wins 95% (65–85)**; burn is "as now" in the
+  plan, so I left both at 1/16 a turn. Night grass and the people print "later" until steps 5–6.
+
+**Step 3 is built on the same branch:** learning moves. `learns` in spirits.json (kittens at 10 and 16, forest
+spirits at 8 and 12). After a win a new move goes into a free slot, or a panel asks which move makes room (the plain
+hit is always kept; "not now" is fine, with a tip saying the inn can swap later). 에일로이's menu has a new "change
+moves" line: the team list, Enter, then M swaps in any move that friend once knew. Wild, caught and 정호's spirits know
+their plain hit and the newest three for their level. The spirit page now shows personality (▲/▼), breath and "learns
+X at level N". **The 15 moves whose id starts with `p_` are my placeholders** (numbers and English only) so learning and
+the troubles can be played; the content session should replace them. Each forest spirit learns a trouble trick at 8
+and a 60-power hit at 12; the kittens learn their grown form's typed move at 10 and a 55-power hit at 16. 정호 is
+unchanged by it (balance 48/100/72% as before). Not yet: growing up (step 4, then stop and show Rob).
+
 Earlier today (plan 02 polish, while Rob was out): the old broom became a once-only wild fight with 몽당빗자루;
 a closed browser between a lost fight and waking up now wakes you at the inn; the jars never leave only worn-out
 spirits on the team; soup heals the jars too; hunt decoys are always a different spirit from the target; team and
@@ -39,6 +68,11 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
   `content/forest/goals.json` (8 goals), `content/tips.json` (18 tips), `content/forest/script.json` → `menu`
   (settings, talkSpeed, wordsWhen, wordsNow, wordsSecond, wordsAsk, helpKeys, helpTypes, helpTips, helpNoTips,
   strongVs, weakVs) and → `team` (xp, moves, isFirst). `menu.help` is 도움말, as the plan names it.
+- **Plan 03 step 2 (on the branch):** `content/battle/script.json` → `messages` gotSleepy, gotStomach, gotNumb,
+  stomachTick, dozing, numbLost, woke (TODO); outOfBreath is 숨이 차다 from the plan. `content/forest/script.json` →
+  `battle` xpGap, xpChain (TODO). `content/battle/personalities.json` has the six names as the plan gives them.
+- **Plan 03 step 3 (branch):** `content/forest/script.json` → `learn` (8 lines) and `you.moves`; `content/tips.json`
+  → learnFull; the 15 `p_` placeholder moves in `content/battle/moves.json` need names (and may be replaced outright).
 - `content/forest/clues.json`: each line can now take `"key": [...]`, the words that decide it (plan 03). Until then a
   where line lights its place's name and a who line lights nothing.
 - The inn's tall white cat is now 티오 (was 태오), Rob's call, Dec 2026. Every particle is unchanged (both end in a
@@ -48,7 +82,7 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
   screen; nothing else in the content named it). Please confirm or replace.
 
 ## Questions for Rob
-(none open)
+- An opening upset stomach or burn wins 95% against an equal (plan: 65–85%). Lower both to 1/20 a turn, or leave it?
 
 ## Notes
 (newest first)

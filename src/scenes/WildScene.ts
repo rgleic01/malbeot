@@ -6,7 +6,7 @@ import { clock } from "../clock";
 import { script, spirits, type Line } from "../rules/content";
 import type { BattleEvent } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
-import { makeFighter } from "../rules/engine";
+import { makeFighter, type Fighter } from "../rules/engine";
 import type { Foe } from "../rules/shrine";
 import { addCaught, caught, firstAble, healAfterWin, maxHp, memberFighter, shareXp, tryCatch, wildFighter, xpToNext, type Member, type Rustler } from "../rules/wild";
 import { showPage } from "../ui/book";
@@ -25,6 +25,10 @@ import { Fx } from "./fx";
 import { art, loadBackdrop, Stage } from "./stage";
 import { makeTextures } from "./textures";
 import { tip } from "../ui/tips";
+import { logAnswer, nameKey, shoutKey } from "../rules/answers";
+import { learn, learnsBetween, movesAt, plainHit, randomPersonality, settle, swapMove, xpParts } from "../rules/wild";
+import { makeRoom } from "../ui/learnPanel";
+import { kittenPersonality, moves } from "../rules/content";
 
 /** `jeongho`: a match at the shrine instead of a wild spirit (`who` is then his first spirit). */
 export type WildStart = { slot: number; save: SaveData; who: Rustler; jeongho?: { team: Foe[]; again: boolean } };
@@ -131,7 +135,7 @@ export class WildScene extends Phaser.Scene {
     const setup: BattleSetup = jeongho
       ? { stage: "rematch", player: { id: me.id, level: me.level }, rival: jeongho.team[0], brain: "proper", shouts: true }
       : { stage: "rematch", player: { id: me.id, level: me.level }, rival: { id: who.id, level: who.level }, brain: "random", shouts: false };
-    const b = new Battle(setup, { player: memberFighter(me), rival: jeongho ? makeFighter(jeongho.team[0].id, jeongho.team[0].level, "rival") : wildFighter(who) });
+    const b = new Battle(setup, { player: memberFighter(me), rival: jeongho ? this.hisFighter(jeongho.team[0]) : wildFighter(who) });
     let fought = new Set([active]);
     let foe = 0;
     this.battle = b;
@@ -192,6 +196,8 @@ export class WildScene extends Phaser.Scene {
         this.phase = "busy";
         if (!choice) continue;
         ({ events, readRight } = b.resolve(choice.move, choice.stance, Math.random));
+        if (b.player.breath && Object.values(b.player.breath).some((n) => n <= 3)) tip(save, "breath");
+        if (shout) logAnswer(save.answers, shoutKey(shout.ko), readRight ? "right" : choice.stance ? "wrong" : "heard", englishShown());
       } else if (action === "charm") {
         if (save.charms <= 0) {
           playSfx("back");
@@ -206,7 +212,10 @@ export class WildScene extends Phaser.Scene {
           scene: this, stage: this.stage, fx: this.fx, hud: this.hud, director: this.director, ui: this.ui,
           pv: this.pv, rv: this.rv, id: who.id, rare: who.rare, rng: Math.random,
           setKeys: (h) => (this.keyHandler = h),
-          decide: (right) => (this.forceCatch ?? tryCatch(who.id, share, right, Math.random)),
+          decide: (right) => {
+            logAnswer(save.answers, nameKey(who.id), right ? "right" : "wrong", englishShown());
+            return this.forceCatch ?? tryCatch(who.id, share, right, Math.random, !!b.rival.trouble);
+          },
         });
         if (caught) return this.caught(b, fought, active);
         // A failed charm is spent, and the spirit takes its turn.
@@ -230,7 +239,7 @@ export class WildScene extends Phaser.Scene {
       if (readRight) await this.director.readRight(this.pv);
       await this.director.play(events, b, { player: this.pv, rival: this.rv }, false);
       if (shout) this.hud.log(`${script.rival.name.en}: “${shout.en}”`);
-      this.team[active].hp = Math.max(0, b.player.hp);
+      settle(this.team[active], b.player);
 
       if (b.rival.hp <= 0 && jeongho) {
         // Each of his spirits pays like a wild one; then the next comes out, or you've won.
@@ -391,23 +400,30 @@ export class WildScene extends Phaser.Scene {
     return this.leave("caught");
   }
 
-  /** XP for everyone (and levels), 20% health back for those who fought, the kitten struts if it was out. */
+  /** XP for everyone (and levels, and new moves), 10% health back for those who fought, the kitten struts if it was out. */
   private async reward(fought: Set<number>, active: number, strut = true, level = this.start.who.level): Promise<void> {
     const { save } = this.start;
     const before = this.team.map((m) => m.level);
     const xpBefore = this.team.map((m) => m.xp);
-    // The chain is the sound hunt's: a match with 정호 pays without it.
-    shareXp(this.team, fought, level, this.start.jeongho ? 0 : save.chain);
+    // The chain is the sound hunt's: a match with 정호 pays without it, but his spirits are somebody's, so they pay more.
+    const chain = this.start.jeongho ? 0 : save.chain;
+    const payer = { owned: !!this.start.jeongho, stage: spirits[this.battle?.rival.id ?? this.start.who.id]?.stage ?? 1 };
+    shareXp(this.team, fought, level, chain, payer);
     for (const i of fought) {
       const m = this.team[i];
       const gained = gainedXp(before[i], xpBefore[i], m);
       await this.message(B.xp, { A: spirits[m.id].ko, N: gained }, 450);
+      // Say what helped, beside the number.
+      const parts = xpParts(level, before[i], chain, payer);
+      if (parts.gap) await this.message(B.xpGap, undefined, 300);
+      if (parts.chain) await this.message(B.xpChain, { N: chain }, 300);
       if (m.level > before[i]) {
         if (i === active) await this.director.learn(this.pv, m.id, m.level, undefined);
         else await this.message(script.messages.levelUp, { A: spirits[m.id].ko, N: m.level }, 600);
         this.hud.setFighter("player", this.team[active].id, this.team[active].level, this.team[active].hp, maxHp(this.team[active]));
       }
     }
+    await this.learnNew(before);
     this.hud.setXp(this.team[active].xp / xpToNext(this.team[active].level));
     healAfterWin(this.team, fought);
     void this.hud.setHp("player", this.team[active].hp, 500);
@@ -419,10 +435,39 @@ export class WildScene extends Phaser.Scene {
     }
   }
 
+  /** Moves learned on the levels just gained: into a free slot, or the player chooses what makes room (or not now). */
+  private async learnNew(before: number[]): Promise<void> {
+    const L = forestScript.learn;
+    for (let i = 0; i < this.team.length; i++) {
+      const m = this.team[i];
+      for (const move of learnsBetween(m.id, before[i] ?? m.level, m.level)) {
+        const vars = { A: spirits[m.id].ko, M: moves[move].ko };
+        const got = learn(m, move);
+        if (got === "added") {
+          playSfx("learn");
+          await this.message(script.messages.learn, vars, 800);
+        } else if (got === "full") {
+          playSfx("pick");
+          tip(this.start.save, "learnFull");
+          const out = await makeRoom(this.ui, spirits[m.id].ko, spirits[m.id].en, m.moves!, plainHit(m.id), move, (h) => (this.keyHandler = h ? (k) => h(k) : undefined));
+          if (out && swapMove(m, out, move)) {
+            playSfx("learn");
+            await this.message(L.forgot, { ...vars, B: moves[out].ko }, 900);
+          } else await this.message(L.later, vars, 900);
+        }
+      }
+    }
+  }
+
+  /** One of 정호's spirits: his kitten has its own personality, the rest a random one; the moves for its level. */
+  private hisFighter(f: Foe): Fighter {
+    return makeFighter(f.id, f.level, "rival", { personality: kittenPersonality[f.id] ?? randomPersonality(Math.random), moves: movesAt(f.id, f.level) });
+  }
+
   /** His next spirit drops in. */
   private async sendOutHis(b: Battle, f: Foe): Promise<void> {
     this.rv.destroy();
-    b.swapRival(makeFighter(f.id, f.level, "rival"));
+    b.swapRival(this.hisFighter(f));
     const entry = (this.start.save.book[f.id] ??= { seen: 0, caught: 0 });
     this.director.showMarks = entry.seen > 0;
     entry.seen += 1;
@@ -475,6 +520,9 @@ export class WildScene extends Phaser.Scene {
 /** XP gained, from the level and XP before and after (levels may have been crossed). */
 function gainedXp(level: number, xp: number, m: Member): number {
   let total = m.xp - xp;
-  for (let l = level; l < m.level; l++) total += 12 * l;
+  for (let l = level; l < m.level; l++) total += xpToNext(l);
   return total;
 }
+
+/** T is on: English shows under the lines (for the answer log). */
+const englishShown = () => document.body.classList.contains("show-en");

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TIPS } from "./tips";
 
-/** Every moment the game fires a tip (grep `tip(` in src). "breath" waits for plan 03 step 2. */
-const FIRED = ["forest", "talk", "rustle", "wild", "moves", "charm", "charmsLow", "caught", "team2", "fainted", "jar", "aloyMenu", "huntUnlocked", "chain2", "bell", "shout", "breath", "saved"];
+/** Every moment the game fires a tip (grep `tip(` in src). */
+const FIRED = ["learnFull", "forest", "talk", "rustle", "wild", "moves", "charm", "charmsLow", "caught", "team2", "fainted", "jar", "aloyMenu", "huntUnlocked", "chain2", "bell", "shout", "breath", "saved"];
 
 describe("tips", () => {
   it("have unique ids and only use moments the game fires", () => {

@@ -105,10 +105,20 @@ describe("XP", () => {
     expect(xpToNext(6)).toBe(72);
   });
 
+  it("plan 03: pays more for stronger, trained and grown foes; levels get dearer", () => {
+    expect(xpFor(8, 6, 0)).toBe(Math.round(32 * 1.4));
+    expect(xpFor(20, 6, 0)).toBe(Math.round(80 * 2));
+    expect(xpFor(8, 8, 0, { owned: true })).toBe(Math.round(32 * 1.5));
+    expect(xpFor(8, 8, 0, { stage: 2 })).toBe(Math.round(32 * 1.3));
+    expect(xpFor(8, 8, 0, { stage: 3, owned: true })).toBe(Math.round(32 * 1.6 * 1.5));
+    expect(xpToNext(7)).toBe(91);
+    expect(xpToNext(10)).toBe(160);
+  });
+
   it("levels up and grows health by what the level adds", () => {
     const m = member("norangi", 6, 10);
     const before = maxHp(m);
-    expect(addXp(m, 72 + 84)).toBe(2);
+    expect(addXp(m, 72 + 91)).toBe(2);
     expect(m.level).toBe(8);
     expect(m.xp).toBe(0);
     expect(m.hp).toBe(10 + maxHp(m) - before);
@@ -123,10 +133,10 @@ describe("XP", () => {
 });
 
 describe("healing and the team", () => {
-  it("heals 20% after a win, only those who fought and are still up", () => {
+  it("heals 10% after a win (plan 03; it was 20%), only those who fought and are still up", () => {
     const team = [member("norangi", 6, 5), member("solbangul", 6, 0), member("kkachi", 6, 5)];
     healAfterWin(team, new Set([0, 1]));
-    expect(team[0].hp).toBe(5 + Math.round(maxHp(team[0]) * 0.2));
+    expect(team[0].hp).toBe(5 + Math.round(maxHp(team[0]) * 0.1));
     expect(team[1].hp).toBe(0);
     expect(team[2].hp).toBe(5);
   });
@@ -185,5 +195,77 @@ describe("arranging the team", () => {
     expect(toJar(team, jars, 1)).toBe("last");
     expect(toJar(team, jars, 0)).toBe("ok");
     expect(team.map((m) => m.id)).toEqual(["solbangul"]);
+  });
+});
+
+describe("plan 03 on the team", () => {
+  it("soup brings back breath and settles a stomach; a fight keeps only an upset stomach", async () => {
+    const { settle } = await import("./wild");
+    const m = member("norangi", 8);
+    const f = memberFighter(m);
+    expect(m.breath).toEqual({ bulssi: 15, eusdaegi: 10, keunsori: 10 });
+    f.breath!.bulssi = 3;
+    expect(m.breath!.bulssi).toBe(3);
+    f.trouble = "numb";
+    settle(m, f);
+    expect(m.trouble).toBeNull();
+    f.trouble = "stomach";
+    settle(m, f);
+    expect(m.trouble).toBe("stomach");
+    healAll([m]);
+    expect(m.breath!.bulssi).toBe(15);
+    expect(m.trouble).toBeNull();
+  });
+
+  it("a charm on a spirit in trouble has × 1.2 the odds; wild spirits have a personality", () => {
+    expect(catchChance("solbangul", 0.5, false, true)).toBeCloseTo(catchChance("solbangul", 0.5, false) * 1.2);
+    expect(pickRustler([5, 6], 0, seeded(3)).personality).toBeDefined();
+  });
+});
+
+describe("learning moves (plan 03 step 3)", () => {
+  it("every learns entry is a real move, at a level, forest spirits at 8 and 12, kittens at 10 and 16", async () => {
+    const { moves, spirits } = await import("./content");
+    for (const [id, s] of Object.entries(spirits)) {
+      for (const [lv, m] of s.learns ?? []) {
+        expect(moves[m], `${id} learns ${m}`).toBeDefined();
+        expect(Number.isInteger(lv)).toBe(true);
+      }
+    }
+    expect((spirits.solbangul.learns ?? []).map(([lv]) => lv)).toEqual([8, 12]);
+    expect((spirits.norangi.learns ?? []).map(([lv]) => lv)).toEqual([10, 16]);
+  });
+
+  it("a spirit met at a level knows its plain hit and the newest three", async () => {
+    const { movesAt, knewAt, plainHit } = await import("./wild");
+    expect(plainHit("norangi")).toBe("apbal");
+    expect(movesAt("solbangul", 5)).toEqual(["momkung", "sollipchim", "ungkeurigi"]);
+    expect(movesAt("solbangul", 8)).toEqual(["momkung", "sollipchim", "ungkeurigi", "p_solbangul8"]);
+    expect(movesAt("solbangul", 12)).toEqual(["momkung", "ungkeurigi", "p_solbangul8", "p_solbangul12"]);
+    expect(knewAt("solbangul", 12)).toHaveLength(5);
+  });
+
+  it("learns into a free slot, or remembers it and says it's full; the inn swaps back any move it knew", async () => {
+    const { learn, learnsBetween, swapMove } = await import("./wild");
+    const s = member("solbangul", 7);
+    expect(learnsBetween("solbangul", 7, 8)).toEqual(["p_solbangul8"]);
+    expect(learnsBetween("solbangul", 8, 13)).toEqual(["p_solbangul12"]);
+    expect(learn(s, "p_solbangul8")).toBe("added");
+    expect(s.moves).toHaveLength(4);
+    expect(learn(s, "p_solbangul12")).toBe("full");
+    expect(s.moves).not.toContain("p_solbangul12");
+    expect(s.knew).toContain("p_solbangul12");
+    expect(swapMove(s, "momkung", "p_solbangul12")).toBe(false);
+    expect(swapMove(s, "sollipchim", "p_solbangul12")).toBe(true);
+    expect(s.moves).toEqual(["momkung", "p_solbangul12", "ungkeurigi", "p_solbangul8"]);
+    expect(swapMove(s, "p_solbangul12", "sollipchim")).toBe(true);
+    expect(swapMove(s, "ungkeurigi", "bulssi")).toBe(false);
+  });
+
+  it("a caught spirit comes with the moves for its level", () => {
+    const f = memberFighter({ ...member("kkachi", 9), moves: undefined });
+    expect(f.moves).toEqual(["burikok", "dolgaebaram", "jansori"]);
+    const w = wildFighter({ id: "kkachi", level: 12, rare: false });
+    expect(w.moves).toEqual(["burikok", "jansori", "p_kkachi8", "p_kkachi12"]);
   });
 });

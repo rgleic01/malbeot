@@ -4,7 +4,7 @@ import { sound } from "../audio/sound";
 import { hasKoreanVoice, recordingFor, speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { moves, script, spirits, type Line, type Stance } from "../rules/content";
-import { typeMul, usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
+import { breathMax, outOfBreath, typeMul, usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
 import type { Hud, MoveSlot } from "../ui/hud";
 import { bi, enText, escapeHtml, koText, type Vars } from "../ui/lang";
@@ -160,7 +160,7 @@ export class Director {
     const views = { player: pv, rival: rv };
     // Burned spirits flicker now and then.
     const flicker = clock.onFrame(() => {
-      for (const side of ["player", "rival"] as const) if (b.fighter(side).burn && b.fighter(side).hp > 0 && Math.random() < 0.06) burnFlicker(this.host.fx, views[side]);
+      for (const side of ["player", "rival"] as const) if (b.fighter(side).trouble === "burn" && b.fighter(side).hp > 0 && Math.random() < 0.06) burnFlicker(this.host.fx, views[side]);
     });
     let winner: Side | undefined;
     while (!winner) {
@@ -234,10 +234,11 @@ export class Director {
   /** The player picks a move (and maybe a stance). With `allowBack`, Esc or Backspace gives null: back to the menu before. */
   choose(b: Battle, shoutTurn: boolean, allowBack = false): Promise<{ move: string; stance?: Stance } | null> {
     const p = b.player;
-    const ids = spirits[p.id].moves;
+    const ids = p.moves;
     const slots = (): MoveSlot[] => ids.map((id) => ({
-      id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) ? "off" : "ok",
+      id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) || outOfBreath(p, id) ? "off" : "ok",
       mark: this.showMarks && moves[id].power ? markFor(moves[id].type, spirits[b.rival.id].type) : undefined,
+      breath: p.breath && breathMax(moves[id]) ? [p.breath[id] ?? breathMax(moves[id]), breathMax(moves[id])] : undefined,
     }));
     if (slots()[this.cursor].state === "empty") this.cursor = 0;
     let stance: Stance | undefined;
@@ -253,7 +254,7 @@ export class Director {
         if (s.state === "off") {
           busy = true;
           playSfx("back");
-          await this.message(script.messages.noMoreUses, undefined, 700);
+          await this.message(outOfBreath(p, ids[i]) ? script.messages.outOfBreath : script.messages.noMoreUses, undefined, 700);
           this.hud.showMoves(slots(), this.cursor);
           busy = false;
           return;
@@ -315,7 +316,7 @@ export class Director {
       const e = events[i];
       if (e.k === "use") {
         const group: BattleEvent[] = [];
-        while (i + 1 < events.length && !["use", "faint", "burnTick"].includes(events[i + 1].k)) group.push(events[++i]);
+        while (i + 1 < events.length && !["use", "faint", "tick", "lost", "woke"].includes(events[i + 1].k)) group.push(events[++i]);
         const m = moves[e.move];
         const a = views[e.who];
         const d = views[other(e.who)];
@@ -355,18 +356,23 @@ export class Director {
           } else if (g.k === "holdOn") {
             playSfx("spring");
             await this.message(script.messages.holdOn, { ...vars, A: name(g.who) }, 700);
-          } else if (g.k === "burned") {
-            await this.message(script.messages.burned, { ...vars, B: name(g.who) }, 420);
+          } else if (g.k === "trouble") {
+            const line = { burn: script.messages.burned, sleepy: script.messages.gotSleepy, stomach: script.messages.gotStomach, numb: script.messages.gotNumb }[g.trouble];
+            await this.message(line, { ...vars, B: name(g.who) }, 420);
           } else if (g.k === "steps" || g.k === "heal" || g.k === "hide") {
             if (g.k === "steps" && !g.changed) await this.message(script.messages.noChange, vars, 420);
             else if (m.text && m.textEn) await this.message({ ko: m.text, en: m.textEn }, vars, 440);
           }
         }
-      } else if (e.k === "burnTick") {
-        burnFlicker(this.host.fx, views[e.who]);
+      } else if (e.k === "tick") {
+        if (e.trouble === "burn") burnFlicker(this.host.fx, views[e.who]);
         playSfx("burnTick");
         void this.hud.setHp(e.who, e.hp);
-        await this.message(script.messages.burnTick, { B: name(e.who) }, 380);
+        await this.message(e.trouble === "burn" ? script.messages.burnTick : script.messages.stomachTick, { B: name(e.who) }, 380);
+      } else if (e.k === "lost") {
+        await this.message(e.trouble === "sleepy" ? script.messages.dozing : script.messages.numbLost, { A: name(e.who) }, 520);
+      } else if (e.k === "woke") {
+        await this.message(script.messages.woke, { A: name(e.who) }, 420);
       } else if (e.k === "faint") {
         await faint(this.host.fx, views[e.who]);
         await this.message(script.messages.faint, { B: name(e.who) }, 600);

@@ -2,7 +2,7 @@
 // own rules (src/rules/engine.ts and src/rules/wild.ts). `npm run balance` runs it after the plan-01 tables.
 import { counterpick, spirits, types } from "../src/rules/content.ts";
 import { copyFighter, greedyMove, legalMoves, makeFighter, randomMove, round, seeded, shoutMove, RULES } from "../src/rules/engine.ts";
-import { addXp, catchChance, healAfterWin, maxHp, memberFighter, pickRustler, shareXp, wildFighter, xpFor } from "../src/rules/wild.ts";
+import { movesAt, addXp, catchChance, healAfterWin, maxHp, memberFighter, pickRustler, shareXp, wildFighter, xpFor } from "../src/rules/wild.ts";
 
 const rnd = seeded(2024);
 const greedy = (x, y) => greedyMove(x, y, rnd);
@@ -102,7 +102,7 @@ console.log("\n── The forest (plan 02) ──");
 /** 정호 at the shrine: 두꺼비 at 8 then his kitten at 9, both played properly, with shouts. Your team in order. */
 function shrine(team, listen) {
   const mine = team.map(({ id, level }) => makeFighter(id, level, "player"));
-  const his = [makeFighter("dukkeobi", 8, "rival"), makeFighter(counterpick[team[0].id], 9, "rival")];
+  const his = [makeFighter("dukkeobi", 8, "rival", { moves: movesAt("dukkeobi", 8) }), makeFighter(counterpick[team[0].id], 9, "rival", { moves: movesAt(counterpick[team[0].id], 9) })];
   let me = 0, him = 0, turn = 0, guard = 0;
   /** Send whoever does best against his spirit: the type chart first, then level. */
   const pickMine = () => {
@@ -157,7 +157,7 @@ function shrine(team, listen) {
  *  after a faint you choose for free. `swapPolicy` "never": you only change spirits when one faints. */
 function shrineGame(team, listen, swapPolicy) {
   const mine = team.map(({ id, level }) => makeFighter(id, level, "player"));
-  const his = [makeFighter("dukkeobi", 8, "rival"), makeFighter(counterpick[team[0].id], 9, "rival")];
+  const his = [makeFighter("dukkeobi", 8, "rival", { moves: movesAt("dukkeobi", 8) }), makeFighter(counterpick[team[0].id], 9, "rival", { moves: movesAt(counterpick[team[0].id], 9) })];
   const score = (f, foe) => (types[f.type].strong.includes(foe.type) ? 2 : 0) - (types[foe.type].strong.includes(f.type) ? 1 : 0) + f.level / 100;
   const best = () => mine.map((f, i) => [f, i]).filter(([f]) => f.hp > 0).sort((a, b) => score(b[0], his[him]) - score(a[0], his[him]))[0]?.[1] ?? -1;
   let me = 0, him = 0, turn = 0, guard = 0;

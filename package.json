@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "npm test && npm run build",
-    "balance": "tsx tools/duel.mjs && tsx tools/forest.mjs",
+    "balance": "tsx tools/duel.mjs && tsx tools/forest.mjs && tsx tools/plan03.mjs",
     "shot": "node scripts/shot.mjs",
     "audio": "node scripts/audio/generate.mjs",
     "audio:check": "node scripts/audio/check.mjs"
