@@ -22,6 +22,7 @@ describe("the sound hunt", () => {
         expect(clues.where[h.target.landmark].some((l) => l.ko === h.clue.where.ko)).toBe(true);
         expect(h.clue.who).toBeUndefined();
         expect(h.spots.every((s) => !s.showWord)).toBe(true);
+        expect(h.spots.filter((s) => s.who.id === h.target.who.id)).toHaveLength(1);
       }
     }
   });

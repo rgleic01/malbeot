@@ -57,7 +57,8 @@ export function planHunt(patch: Patch, you: [number, number], chain: number, clu
     return true;
   };
   if (!place(order[0][0], order[0][1], targetWho, true, pair)) return undefined;
-  // Decoys: at 6 and up one shares the target's landmark and must be someone else; otherwise each has its own landmark.
+  // Decoys are always someone else, so "a different one came out" is true. At 6 and up one shares the target's
+  // landmark; otherwise each has its own.
   const other = (): Rustler => {
     for (let i = 0; i < 20; i++) {
       const r = roll();
@@ -67,10 +68,10 @@ export function planHunt(patch: Patch, you: [number, number], chain: number, clu
   };
   if (pair) {
     if (!place(order[0][0], order[0][1], other(), false, true)) return undefined;
-    if (!place(order[1][0], order[1][1], roll(), false, false)) return undefined;
+    if (!place(order[1][0], order[1][1], other(), false, false)) return undefined;
   } else {
-    if (!place(order[1][0], order[1][1], roll(), false, false)) return undefined;
-    if (!place(order[2][0], order[2][1], roll(), false, false)) return undefined;
+    if (!place(order[1][0], order[1][1], other(), false, false)) return undefined;
+    if (!place(order[2][0], order[2][1], other(), false, false)) return undefined;
   }
   // 별난 can be in any spot; it rings a bell, and going to it never costs the chain.
   for (const s of spots) s.who.rare = rng() < rareChance(chain);
