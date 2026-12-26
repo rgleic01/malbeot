@@ -31,6 +31,16 @@ after). The rules with tests, the save, the balance table:
   and numb 80% (65–85). **At the top edge: an opening upset stomach or burn wins 95% (65–85)**; burn is "as now" in the
   plan, so I left both at 1/16 a turn. Night grass and the people print "later" until steps 5–6.
 
+**Step 3 is built on the same branch:** learning moves. `learns` in spirits.json (kittens at 10 and 16, forest
+spirits at 8 and 12). After a win a new move goes into a free slot, or a panel asks which move makes room (the plain
+hit is always kept; "not now" is fine, with a tip saying the inn can swap later). 에일로이's menu has a new "change
+moves" line: the team list, Enter, then M swaps in any move that friend once knew. Wild, caught and 정호's spirits know
+their plain hit and the newest three for their level. The spirit page now shows personality (▲/▼), breath and "learns
+X at level N". **The 15 moves whose id starts with `p_` are my placeholders** (numbers and English only) so learning and
+the troubles can be played; the content session should replace them. Each forest spirit learns a trouble trick at 8
+and a 60-power hit at 12; the kittens learn their grown form's typed move at 10 and a 55-power hit at 16. 정호 is
+unchanged by it (balance 48/100/72% as before). Not yet: growing up (step 4, then stop and show Rob).
+
 Earlier today (plan 02 polish, while Rob was out): the old broom became a once-only wild fight with 몽당빗자루;
 a closed browser between a lost fight and waking up now wakes you at the inn; the jars never leave only worn-out
 spirits on the team; soup heals the jars too; hunt decoys are always a different spirit from the target; team and
@@ -61,6 +71,8 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 - **Plan 03 step 2 (on the branch):** `content/battle/script.json` → `messages` gotSleepy, gotStomach, gotNumb,
   stomachTick, dozing, numbLost, woke (TODO); outOfBreath is 숨이 차다 from the plan. `content/forest/script.json` →
   `battle` xpGap, xpChain (TODO). `content/battle/personalities.json` has the six names as the plan gives them.
+- **Plan 03 step 3 (branch):** `content/forest/script.json` → `learn` (8 lines) and `you.moves`; `content/tips.json`
+  → learnFull; the 15 `p_` placeholder moves in `content/battle/moves.json` need names (and may be replaced outright).
 - `content/forest/clues.json`: each line can now take `"key": [...]`, the words that decide it (plan 03). Until then a
   where line lights its place's name and a who line lights nothing.
 - The inn's tall white cat is now 티오 (was 태오), Rob's call, Dec 2026. Every particle is unchanged (both end in a
