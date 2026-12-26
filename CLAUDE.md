@@ -9,7 +9,8 @@ as long as someone says its name. Warm and funny most of the time, sad in a few 
 the two players may want to avoid. Rob has it: if a plan leaves a design question open, ask him rather than guessing. If he
 gives you a copy, keep it at `docs/DESIGN.md`, which git ignores, and never commit it. Never put story spoilers in commit
 messages, PR titles, the README or the running game's menus.
-The current job is always the lowest-numbered unfinished file in `docs/plans/`.
+The current job is always the lowest-numbered unfinished file in `docs/plans/`. **`docs/ROADMAP.md`** has the order of everything, the rules
+all plans share and how the game teaches. Where it differs from the design doc, the roadmap wins.
 
 ## Pillars
 1. Fun first. A battle must be good with the sound off, before any Korean is counted.
