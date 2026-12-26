@@ -1,5 +1,5 @@
 {
- "$comment": "Worked examples for the engine's tests. roll and scale default to 1, crit to false.",
+ "$comment": "Worked examples for the engine's tests. roll and scale default to 1, crit to false. ticks: what a burn or an upset stomach takes at the end of a turn (1/20 of full health, rounded, at least 1).",
  "stats": [
   { "id": "norangi", "level": 5, "hp": 28, "attack": 10, "defence": 9, "speed": 10 },
   { "id": "norangi", "level": 6, "hp": 30, "attack": 11, "defence": 10, "speed": 11 },
@@ -45,5 +45,11 @@
   [ "ghost", "water", 1.5 ],
   [ "earth", "wind", 1.5 ],
   [ "fire", "metal", 1 ]
- ]
+ ],
+  "ticks": [
+    { "id": "norangi", "level": 5, "trouble": "burn", "max": 28, "tick": 1 },
+    { "id": "pulkwaengi", "level": 12, "trouble": "burn", "max": 44, "tick": 2 },
+    { "id": "godeungeo", "level": 16, "trouble": "stomach", "max": 62, "tick": 3 },
+    { "id": "dukkeobi", "level": 30, "trouble": "stomach", "max": 99, "tick": 5 }
+  ]
 }

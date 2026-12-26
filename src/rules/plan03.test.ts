@@ -102,11 +102,11 @@ describe("troubles", () => {
     expect(list.some((e) => e.k === "lost" && e.who === "rival")).toBe(true);
   });
 
-  it("an upset stomach bites 1/16 at the end of each turn, like a burn", () => {
+  it("an upset stomach bites 1/20 at the end of each turn, like a burn", () => {
     const a = makeFighter("norangi", 12);
     const b = makeFighter("pulkwaengi", 12, "rival", { trouble: "stomach" });
     const { list, sink } = events();
     round(a, b, "eusdaegi", "jjaeryeobogi", fixed(0.5), sink);
-    expect(list.at(-1)).toEqual({ k: "tick", who: "rival", trouble: "stomach", amount: Math.round(b.max / 16), hp: b.hp });
+    expect(list.at(-1)).toEqual({ k: "tick", who: "rival", trouble: "stomach", amount: Math.round(b.max / 20), hp: b.hp });
   });
 });

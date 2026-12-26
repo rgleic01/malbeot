@@ -12,9 +12,20 @@ At level L, from the base stats in `spirits.json`:
 1. Both sides pick a move. The rival's pick is made before the player's and never looks at it.
 2. Order: 숨죽이기, and the first attack after it, always go first. Otherwise the faster spirit goes first; a tie is a coin flip.
 3. Each spirit that is still standing acts.
-4. Burned spirits lose 1/16 of their full health (at least 1).
+4. A burned spirit, or one with an upset stomach, loses 1/20 of its full health, rounded (at least 1). (It was 1/16
+   until plan 03: an opening burn then won up to 95% against an equal; at 1/20 it wins 71–81%.)
 
-Nothing ever misses. There are no move points. A move with `uses` runs out after that many uses in one battle.
+Nothing ever misses. A move with `uses` runs out after that many uses in one battle.
+
+## Breath, troubles and personalities (plan 03)
+- 숨 (breath): typed moves under power 60 can be used 15 times, from 60 to 79 ten times, from 80 up five times; tricks
+  ten times. The plain hit and moves with `uses` need none. Breath comes back with soup. Opponents never run out.
+- Troubles, one at a time. A trick that causes one always does; an attack 20% of the time.
+  - sleepy: loses its turn, then wakes half the time; never more than three lost turns.
+  - upset stomach: 1/20 of full health each turn; lasts after the fight, until soup.
+  - numb: half speed, and loses one turn in four; ends with the fight.
+  - burned: 1/20 of full health each turn; ends with the fight.
+- Personality: one of attack, defence or speed × 1.1, another × 0.9 (not rounded); never health.
 
 ## Damage
     base   = (2 × L / 5 + 2) × power × attack / defence / 50 + 2

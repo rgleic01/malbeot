@@ -31,6 +31,15 @@ describe("golden examples", () => {
     expect(damage(a, d, moves[ex.move], { crit: e.crit ?? false, roll: e.roll ?? 1, scale: e.scale ?? 1 })).toBe(ex.damage);
   });
 
+  it.each(golden.ticks)("$trouble on $id at level $level ($max health) takes $tick a turn", ({ id, level, trouble, max, tick }) => {
+    const a = makeFighter("solbangul", 10);
+    const b = makeFighter(id, level, "rival", { trouble: trouble as "burn" | "stomach" });
+    expect(b.max).toBe(max);
+    const { list, sink } = events();
+    round(a, b, "ungkeurigi", "eusdaegi", fixed(0.99), sink);
+    expect(list.find((e) => e.k === "tick")).toMatchObject({ who: "rival", trouble, amount: tick });
+  });
+
   it.each(golden.typeMultiplier)("%s on %s is ×%s", (a, d, m) => {
     expect(typeMul(a as string, d as string)).toBe(m);
   });
@@ -129,13 +138,13 @@ describe("moves", () => {
     expect(legalMoves(makeFighter("norangi", 5, "player", { plain: true }))).toEqual(["apbal", "eusdaegi", "keunsori"]);
   });
 
-  it("burns tick 1/16 of full health at the end of the turn", () => {
+  it("burns tick 1/20 of full health at the end of the turn", () => {
     const a = makeFighter("norangi", 12, "player");
     const b = makeFighter("pulkwaengi", 12, "rival");
     b.trouble = "burn";
     const { list, sink } = events();
     round(a, b, "eusdaegi", "jjaeryeobogi", fixed(0.5), sink);
-    expect(list.at(-1)).toEqual({ k: "tick", who: "rival", trouble: "burn", amount: Math.round(b.max / 16), hp: b.hp });
+    expect(list.at(-1)).toEqual({ k: "tick", who: "rival", trouble: "burn", amount: Math.round(b.max / 20), hp: b.hp });
   });
 });
 

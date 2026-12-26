@@ -15,9 +15,9 @@ export const RULES = {
   critMul: 1.5,
   step: 1.5,
   range: { attack: [-1, 2], defence: [-2, 1] } as Record<StatKey, [number, number]>,
-  burn: 1 / 16,
+  burn: 1 / 20,
   /** Upset stomach: the same bite as a burn, but it stays until soup. */
-  stomach: 1 / 16,
+  stomach: 1 / 20,
   /** An attack that can cause a trouble does so this often; a trick always does. */
   troubleChance: 0.2,
   /** Sleepy: after each lost turn it wakes this often, and after this many lost turns it always does. */
