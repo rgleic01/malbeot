@@ -5,7 +5,7 @@ import { playSfx } from "../audio/sfx";
 import { FORCED_MUTE, sound } from "../audio/sound";
 import { speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
-import { moves, script, type Line, type Trouble } from "../rules/content";
+import { moves, script, spirits, type Line, type Trouble } from "../rules/content";
 import { breathMax, fullBreath } from "../rules/engine";
 import { loadSlot, writeSlot, type SaveData } from "../state/save";
 import { choose, SayBox, vignette } from "../ui/forestUi";
@@ -14,7 +14,7 @@ import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
 import { Rustling, type Spot } from "../world/rustle";
-import { addCaught, allOut, capHp, healAll, knewAt, maxHp, movesAt } from "../rules/wild";
+import { addCaught, allOut, capHp, healAll, knewAt, maxHp, movesAt, xpToNext } from "../rules/wild";
 import { eraseSlot } from "../state/save";
 import { forestDevOn, mountForestDev, type CatchMode } from "../ui/forestDev";
 import { inkCover } from "../ui/inkWipe";
@@ -896,6 +896,19 @@ export class ForestScene extends Phaser.Scene {
         this.kitten.ty = p.y + 2;
         this.kitten.place();
         this.store();
+      },
+      ready: () => {
+        const m = this.save.team[0];
+        if (!m) return;
+        const sp = spirits[m.id];
+        const marks = [...(sp.learns ?? []).map(([lv]) => lv), ...(sp.evolvesAt && sp.evolvesTo ? [sp.evolvesAt] : [])].filter((lv) => lv > m.level);
+        const target = marks.length ? Math.min(...marks) : m.level + 1;
+        m.level = target - 1;
+        m.xp = xpToNext(m.level) - 1;
+        m.hp = maxHp(m);
+        m.stayed = undefined;
+        this.store();
+        notice(this.ui, `${m.id}: lv ${m.level}, one XP short of ${target}`, 1400);
       },
       allTips: () => {
         this.save.tipsSeen = TIPS.map((t) => t.id);

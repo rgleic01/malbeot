@@ -20,13 +20,15 @@ import { notice } from "../ui/screens";
 import { forestScript } from "../world/forestContent";
 import { PLAYER_FEET, RIVAL_FEET } from "./ArenaScene";
 import { Director, type Key } from "./director";
-import { FighterView, loadSpirit } from "./fighterView";
+import { FighterView, loadSpirit, sheets } from "./fighterView";
+import { playGrow } from "./growFx";
+import { pickName } from "./catchFx";
 import { Fx } from "./fx";
 import { art, loadBackdrop, Stage } from "./stage";
 import { makeTextures } from "./textures";
 import { tip } from "../ui/tips";
 import { logAnswer, nameKey, shoutKey } from "../rules/answers";
-import { learn, learnsBetween, movesAt, plainHit, randomPersonality, settle, swapMove, xpParts } from "../rules/wild";
+import { grow, growsInto, stay, learn, learnsBetween, movesAt, plainHit, randomPersonality, settle, swapMove, xpParts } from "../rules/wild";
 import { makeRoom } from "../ui/learnPanel";
 import { kittenPersonality, moves } from "../rules/content";
 
@@ -432,6 +434,54 @@ export class WildScene extends Phaser.Scene {
     if (this.team[active].id === save.kitten) {
       void this.fx.tween(this.pv.sprite, { y: this.pv.home.y - art(10) }, 120, "Quad.Out", { yoyo: true, repeat: 1 });
       if (strut) await this.message(forestScript.kitten.strut, { A: spirits[save.kitten].ko }, 700);
+    }
+    await this.growUp(active);
+  }
+
+  /** Anyone whose level has come grows up, on screen, one at a time (plan 03 step 4). */
+  private async growUp(active: number): Promise<void> {
+    const { save } = this.start;
+    const G = forestScript.grow;
+    const setKeys = (h: ((k: Key) => void) | undefined) => (this.keyHandler = h);
+    for (let i = 0; i < this.team.length; i++) {
+      const m = this.team[i];
+      const to = growsInto(m);
+      if (!to || !sheets[to]) continue;
+      if (this.pv.id !== m.id || i !== active) {
+        // Somebody else on the team: it comes out to grow.
+        this.pv.destroy();
+        this.pv = new FighterView(this, this.stage.layers.actors, m.id, m.rare, true, PLAYER_FEET);
+        this.hud.setFighter("player", m.id, m.level, m.hp, maxHp(m));
+        active = i;
+      }
+      // The fight is over: the rival and its plate leave and don't come back.
+      const quiet = (on: boolean) => {
+        if (!on) return;
+        this.hud.showPlate(false);
+        this.tweens.add({ targets: this.rv.sprite, alpha: 0, duration: 500 });
+      };
+      const nv = await playGrow({ scene: this, stage: this.stage, fx: this.fx, director: this.director, ui: this.ui, pv: this.pv, feet: PLAYER_FEET, rare: m.rare, quiet, setKeys }, to);
+      if (!nv) {
+        stay(m);
+        continue;
+      }
+      const was = spirits[m.id].ko;
+      grow(m);
+      this.pv = nv;
+      this.hud.setFighter("player", m.id, m.level, m.hp, maxHp(m));
+      await this.message(G.grew, { A: was, B: spirits[m.id].ko }, 900);
+      // You hear its new name and call it for the first time. Right or wrong, it answers.
+      const right = await pickName({ id: m.id, rng: Math.random, director: this.director, hud: this.hud, setKeys }, G.call);
+      logAnswer(save.answers, nameKey(m.id), right ? "right" : "wrong", englishShown());
+      playSfx(right ? "readRight" : "hop");
+      void this.fx.tween(nv.sprite, { y: nv.home.y - art(right ? 10 : 5) }, 130, "Quad.Out", { yoyo: true, repeat: right ? 1 : 0 });
+      await this.message(G.answered, { B: spirits[m.id].ko }, 700);
+      // The old page stays in the book; the new one opens.
+      const entry = (save.book[m.id] ??= { seen: 0, caught: 0 });
+      entry.seen = Math.max(1, entry.seen);
+      entry.caught = Math.max(1, entry.caught);
+      writeSlot(this.start.slot, save);
+      await showPage(this.ui, save, m.id, setKeys);
     }
   }
 

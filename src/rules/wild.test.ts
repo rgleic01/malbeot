@@ -269,3 +269,25 @@ describe("learning moves (plan 03 step 3)", () => {
     expect(w.moves).toEqual(["burikok", "jansori", "p_kkachi8", "p_kkachi12"]);
   });
 });
+
+describe("growing up (plan 03 step 4)", () => {
+  it("grows at its level into a form that exists, keeps its moves, gains the health the new body adds", async () => {
+    const { growsInto, grow, stay } = await import("./wild");
+    const k = { ...member("norangi", 15, 30), moves: ["apbal", "bulssi", "eusdaegi", "bulmeori"] };
+    expect(growsInto(k)).toBeUndefined();
+    k.level = 16;
+    expect(growsInto(k)).toBe("gaehoju");
+    stay(k);
+    expect(growsInto(k)).toBeUndefined();
+    k.level = 17;
+    expect(growsInto(k)).toBe("gaehoju");
+    const before = maxHp(k);
+    expect(grow(k)).toBe("gaehoju");
+    expect(k.id).toBe("gaehoju");
+    expect(k.hp).toBe(30 + maxHp(k) - before);
+    expect(k.moves).toEqual(["apbal", "bulssi", "eusdaegi", "bulmeori"]);
+    expect(growsInto(k)).toBeUndefined();
+    // A spirit with no grown form never grows.
+    expect(growsInto(member("kkachi", 40))).toBeUndefined();
+  });
+});

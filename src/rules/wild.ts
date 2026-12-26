@@ -15,7 +15,37 @@ export type Member = {
   personality?: string; breath?: Record<string, number>; trouble?: Trouble | null;
   /** Plan 03: the moves it knows now (at most four), and every move it has ever known (the inn swaps them back in). */
   moves?: string[]; knew?: string[];
+  /** Plan 03: told "그대로 있어!" at this level; it asks again at the next. */
+  stayed?: number;
 };
+
+// ── growing up (plan 03 step 4) ──────────────────────────────────────────
+
+/** What it would grow into now: its level has come, the form exists, and it wasn't told to stay at this level. */
+export function growsInto(m: Member): string | undefined {
+  const sp = spirits[m.id];
+  if (!sp.evolvesTo || !sp.evolvesAt || !spirits[sp.evolvesTo]) return undefined;
+  if (m.level < sp.evolvesAt || (m.stayed ?? 0) >= m.level) return undefined;
+  return sp.evolvesTo;
+}
+
+/** It grows up: the new form, with the health the bigger body adds; moves, breath and personality stay. */
+export function grow(m: Member): string {
+  const to = growsInto(m);
+  if (!to) return m.id;
+  const before = maxHp(m);
+  m.moves ??= [...spirits[m.id].moves];
+  m.knew ??= [...m.moves];
+  m.id = to;
+  m.hp = Math.max(0, Math.min(maxHp(m), m.hp + maxHp(m) - before));
+  m.stayed = undefined;
+  return to;
+}
+
+/** "그대로 있어!": not now; it asks again at the next level. */
+export function stay(m: Member): void {
+  m.stayed = m.level;
+}
 
 // ── learning moves (plan 03) ─────────────────────────────────────────────
 

@@ -21,6 +21,8 @@ export type SpiritSave = {
   personality: string; breath: Record<string, number>; trouble: Trouble | null;
   /** The moves it knows now (at most four) and every move it has known. */
   moves: string[]; knew: string[];
+  /** Told "그대로 있어!" at this level (plan 03 step 4). */
+  stayed?: number;
 };
 /** The answer log (plan 03): for each clue, shout and name, how often heard, got right, got wrong, and with English showing. */
 export type AnswerCount = { heard: number; right: number; wrong: number; en: number };
@@ -139,6 +141,7 @@ function check(raw: Raw): SaveData | null {
       trouble: s.trouble === "stomach" ? "stomach" : null,
       moves: known,
       knew,
+      ...(typeof s.stayed === "number" ? { stayed: s.stayed } : {}),
     };
   };
   return {

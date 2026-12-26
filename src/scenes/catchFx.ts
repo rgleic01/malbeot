@@ -164,8 +164,8 @@ function quietDown(h: CatchHost): Quiet {
   };
 }
 
-/** Says the name and offers three spellings (keys 1–3, R hears it again). True if the right one was picked. */
-function pickName(h: CatchHost): Promise<boolean> {
+/** Says the name and offers three spellings (keys 1–3, R hears it again). True if the right one was picked. Growing up uses it too. */
+export function pickName(h: Pick<CatchHost, "id" | "rng" | "director" | "hud" | "setKeys">, question: Line = C.which): Promise<boolean> {
   const name = spirits[h.id].ko;
   const options = shuffle([...(spirits[h.id].spellings ?? [name])], h.rng);
   if (!options.includes(name)) options[0] = name;
@@ -173,7 +173,7 @@ function pickName(h: CatchHost): Promise<boolean> {
   const slots: MoveSlot[] = options.map((o) => ({ id: o, line: { ko: o, en: "" }, state: "ok", hint: "Which name did you hear? R hears it again." }));
   while (slots.length < 4) slots.push({ id: "", line: { ko: "", en: "" }, state: "empty" });
   return new Promise((resolve) => {
-    h.hud.bubble(bi(C.which), { x: 470, y: 120 });
+    h.hud.bubble(bi(question), { x: 470, y: 120 });
     {
       let cursor = 0;
       h.hud.showMoves(slots, cursor);

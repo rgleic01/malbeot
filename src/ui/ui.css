@@ -377,3 +377,8 @@ body.show-en .learn-ui .lp-name .en { display: inline; font-size: 13px; font-wei
 .sp-pers .up { color: #3c8a2c; font-size: 13px; } .sp-pers .down { color: #c0402a; font-size: 13px; }
 .sp-next { margin-top: 6px; font-size: 14px; color: #6b5c47; }
 .spirit-page .learn-ui { top: 50%; }
+/* Growing up (plan 03 step 4) */
+.grow-stay { position: absolute; right: 28px; top: 150px; padding: 8px 14px; border-radius: 10px; background: rgba(20,16,30,0.72); color: #fff4d6; font-size: 18px; font-weight: 700; pointer-events: none; animation: grow-stay-in 0.6s ease-out; }
+.grow-stay b { color: #ffd56a; margin-right: 6px; }
+@keyframes grow-stay-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+body.growing .tip-box { display: none; }

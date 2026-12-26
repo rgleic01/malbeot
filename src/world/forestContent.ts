@@ -27,6 +27,7 @@ export const forestScript = scriptJson as unknown as {
   hunt: Record<string, Line>;
   map: { inn: Line; bridge: Line; shrine: Line; shrineLocked: Line; broom: Lines; shortcutClosed: Line; shortcutOpen: Line };
   learn: Record<string, Line>;
+  grow: Record<string, Line>;
   team: Record<string, Line>;
   book: Record<string, Line>;
   menu: Record<string, Line>;

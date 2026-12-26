@@ -22,6 +22,8 @@ export type ForestDevHost = {
   front(what: "breath" | "trouble" | "personality", value: string): void;
   goal(id: string): void;
   allTips(): void;
+  /** The front spirit one XP short of the next level that teaches a move or grows it up. */
+  ready(): void;
   state(): { chain: number; charms: number; level: number; catchMode: CatchMode; overlay: boolean; time: "evening" | "night"; personality: string };
 };
 
@@ -47,6 +49,7 @@ export function mountForestDev(parent: HTMLElement, h: ForestDevHost, open = fal
     <b>time</b><select data-k="time">${["evening", "night"].map((t) => `<option${t === st.time ? " selected" : ""}>${t}</option>`).join("")}</select><b>breath</b><input data-k="breath" type="number" min="0" max="15" value="15">
     <b>trouble</b><select data-k="trouble">${["none", "sleepy", "stomach", "numb", "burn"].map((t) => `<option>${t}</option>`).join("")}</select><b>pers.</b><select data-k="pers">${Object.keys(personalities).map((p) => `<option${p === st.personality ? " selected" : ""}>${p}</option>`).join("")}</select>
     <b>goal</b><select data-k="goal">${GOALS.filter((g) => g.at).map((g) => `<option>${g.id}</option>`).join("")}</select><button data-k="goto">Go</button><button data-k="tips">All tips</button>
+    <b>front</b><button data-k="ready" class="wide2">Learn / grow on next win</button><span></span>
     <div class="wide"><button data-k="wipe">Wipe save</button><small>\` hides this panel</small></div>`;
   const q = <T extends HTMLElement = HTMLInputElement & HTMLSelectElement>(k: string) => box.querySelector(`[data-k="${k}"]`) as unknown as T & HTMLInputElement & HTMLSelectElement;
   const num = (k: string) => Number(q(k).value) || 0;
@@ -68,6 +71,7 @@ export function mountForestDev(parent: HTMLElement, h: ForestDevHost, open = fal
   q("pers").onchange = () => h.front("personality", q("pers").value);
   q("goto").onclick = () => h.goal(q("goal").value);
   q("tips").onclick = () => h.allTips();
+  q("ready").onclick = () => h.ready();
   q("wipe").onclick = () => confirm("Wipe this save slot?") && h.wipe();
   for (const b of box.querySelectorAll("button")) b.addEventListener("click", () => b.blur());
   parent.append(box);

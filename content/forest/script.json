@@ -152,6 +152,15 @@
     "shortcutClosed": { "ko": "나뭇가지가 길을 막고 있다.", "en": "Branches are blocking the way." },
     "shortcutOpen": { "ko": "지름길이 열렸다!", "en": "The shortcut is open!" }
   },
+  "grow": {
+    "$comment": "Growing up (plan 03 step 4). odd and grew are the lines in docs/reference/clip-evolution.mp4; stay is the plan's. The rest are for the content session.",
+    "odd": { "ko": "어? {A:이/가} 이상하다…", "en": "Huh? Something's happening to {A}…" },
+    "stayHint": { "ko": "그대로 있어!", "en": "Stay as you are!" },
+    "stayed": { "ko": "TODO", "en": "{A} stayed as it is. It will ask again at the next level." },
+    "grew": { "ko": "{A:이/가} 자랐다! {B:이/가} 되었다!", "en": "{A} grew up! It became {B}!" },
+    "call": { "ko": "TODO", "en": "Call it by its new name!" },
+    "answered": { "ko": "TODO", "en": "{B} answered you." }
+  },
   "learn": {
     "wants": { "ko": "TODO", "en": "{A} wants to learn {M}. Which move makes room?" },
     "notNow": { "ko": "TODO", "en": "Not now" },
