@@ -1,5 +1,5 @@
 {
-  "$comment": "The sound hunt. Voice: clue. Pick any line whose 'from' is at or below the chain, never the same one twice in a row. Chain 0-2: one 'where' line. Chain 3 and up: one 'who' line, then one 'where' line, as two recordings with a short pause. Chain 6 and up: two of the three spots are by the same landmark and hold different spirits; those two show their sound words, so the 'who' line can be matched to one. Every 'who' line fits exactly one of the six spirits.",
+  "$comment": "The sound hunt. Voice: clue. Pick any line whose 'from' is at or below the chain, never the same one twice in a row. Chain 0-2: one 'where' line. Chain 3 and up: one 'who' line, then one 'where' line, as two recordings with a short pause. Chain 6 and up: two of the three spots are by the same landmark and hold different spirits; those two show their sound words, so the 'who' line can be matched to one. Every 'who' line fits exactly one of the six spirits. Plan 03: each line may have \"key\": [the words that decide it, as they appear in ko]; after a pick the game shows the clue again with them lit. Until a line has one, a where line lights its place's name.",
   "reviewed": false,
   "where": {
     "rock": [

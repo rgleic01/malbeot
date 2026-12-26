@@ -60,3 +60,13 @@ describe("the sound hunt", () => {
     expect(chainAfter(0, spot(false))).toBe(0);
   });
 });
+
+describe("what decided the clue", () => {
+  it("uses the line's key, or the place's name in a where line", async () => {
+    const { decidingWords } = await import("./hunt");
+    expect(decidingWords({ ko: "이끼가 낀 바위 옆을 잘 보세요.", en: "", from: 0 }, "바위")).toEqual(["바위"]);
+    expect(decidingWords({ ko: "아주 잘 구르는 애예요.", en: "", from: 3, key: ["구르는"] })).toEqual(["구르는"]);
+    expect(decidingWords({ ko: "아주 잘 구르는 애예요.", en: "", from: 3 })).toEqual([]);
+    expect(decidingWords({ ko: "혼자서는 절대 못 드는 돌 옆에 있어요.", en: "", from: 4 }, "바위")).toEqual([]);
+  });
+});

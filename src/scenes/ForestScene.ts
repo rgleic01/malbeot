@@ -24,7 +24,7 @@ import { bestLevel, jeonghoTeam, readyForJeongho } from "../rules/shrine";
 import cluesJson from "../../content/forest/clues.json";
 import { chainAfter, planHunt, type Clues, type Hunt, type HuntSpot } from "../world/hunt";
 import { wakingPatch } from "../world/rustle";
-import { ChainBadge, ClueBox } from "../ui/huntUi";
+import { ChainBadge, ClueBox, ClueRecap } from "../ui/huntUi";
 import { GoalLine } from "../ui/goalUi";
 import { HelpPanel, SettingsPanel } from "../ui/help";
 import { bindSettings } from "../ui/settings";
@@ -591,8 +591,12 @@ export class ForestScene extends Phaser.Scene {
     this.rview.keep(this.rustling.spots);
   }
 
-  /** Stepped on one of the three: the chain moves, a word says how it went, and the fight starts. */
-  private huntStep(spot: HuntSpot): void {
+  /**
+   * Stepped on one of the three: the chain moves, a word says how it went, and the clue comes back with the words that
+   * decided it lit. Right: a second, then the fight. Wrong: it waits for a key, so you can see what you missed.
+   */
+  private async huntStep(spot: HuntSpot): Promise<void> {
+    const plan = this.hunt!.plan;
     const before = this.save.chain;
     this.save.chain = chainAfter(before, spot);
     this.save.flags.hunted = true;
@@ -606,7 +610,24 @@ export class ForestScene extends Phaser.Scene {
     this.chainBadge.set(this.save.chain);
     this.busy = true;
     this.held = [];
-    void clock.wait(450).then(() => this.intoFight({ x: spot.x, y: spot.y, who: spot.who, patch: spot.patch }));
+    const recap = new ClueRecap(this.ui, plan, spot.target || spot.who.rare);
+    if (spot.target || spot.who.rare) await clock.wait(1100);
+    else {
+      await clock.wait(500);
+      await new Promise<void>((resolve) => {
+        const panel = {
+          key: (code: string) => {
+            if (!["Enter", "NumpadEnter", "Space", "KeyE", "Escape"].includes(code)) return;
+            this.openPanel = undefined;
+            resolve();
+          },
+        };
+        // Takes the keys without hiding anything (the plain field, not the overlay setter).
+        this.openPanel = panel;
+      });
+    }
+    recap.destroy();
+    void this.intoFight({ x: spot.x, y: spot.y, who: spot.who, patch: spot.patch });
   }
 
   // ── into a fight and back ────────────────────────────────────────────────

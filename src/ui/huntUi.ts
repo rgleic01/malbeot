@@ -4,9 +4,10 @@ import { sound } from "../audio/sound";
 import { speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import type { Line } from "../rules/content";
-import type { Hunt } from "../world/hunt";
+import { decidingWords, type Hunt } from "../world/hunt";
 import { forestScript } from "../world/forestContent";
-import { bi } from "./lang";
+import { bi, escapeHtml, isTodo } from "./lang";
+import { places } from "../world/forestContent";
 import { wordsDelay } from "./settings";
 
 const H = forestScript.hunt as unknown as Record<string, Line>;
@@ -86,5 +87,33 @@ export class ChainBadge {
     this.root.innerHTML = chain > 0 ? bi(H.chain, { N: chain }, { N: chain }) : "";
     this.root.classList.toggle("on", chain > 0);
     this.root.classList.toggle("full", chain >= 10);
+  }
+}
+
+/** A clue line with its deciding words lit, and its English always under it. */
+function litLine(line: Line & { from: number; key?: string[] }, placeName?: string): string {
+  if (isTodo(line)) return `<div class="recap-line"><div class="recap-ko">${escapeHtml(line.en)}</div></div>`;
+  let html = escapeHtml(line.ko);
+  for (const w of decidingWords(line, placeName)) html = html.split(escapeHtml(w)).join(`<mark>${escapeHtml(w)}</mark>`);
+  return `<div class="recap-line"><div class="recap-ko">${html}</div><div class="recap-en">${escapeHtml(line.en)}</div></div>`;
+}
+
+/**
+ * After a pick: the clue again, with the words that decided it lit and the English under it, so you know what you
+ * heard right, or what you missed. Right: it goes with the fight. Wrong: it waits for a key.
+ */
+export class ClueRecap {
+  private root = document.createElement("div");
+
+  constructor(parent: HTMLElement, hunt: Hunt, right: boolean) {
+    this.root.className = `clue-box clue-recap ${right ? "right" : "wrong"}`;
+    const where = places[hunt.target.landmark]?.name.ko;
+    const lines = [hunt.clue.who ? litLine(hunt.clue.who) : "", litLine(hunt.clue.where, where)].join("");
+    this.root.innerHTML = `<div class="clue-title">${bi(H.name)}</div>${lines}` + (right ? "" : `<div class="clue-keys"><b>Enter</b> on to the fight</div>`);
+    parent.append(this.root);
+  }
+
+  destroy(): void {
+    this.root.remove();
   }
 }

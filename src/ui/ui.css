@@ -348,3 +348,10 @@ body.show-en .panel .xp-track { top: 112px; }
 /* Strong, even or weak against the spirit in front, once you've met it. */
 .move .mark { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; }
 .mark.strong { color: #3c8a2c; } .mark.even { color: #a89878; } .mark.weak { color: #c0402a; }
+/* After a hunt pick: the clue again, deciding words lit (plan 03). */
+.clue-recap .recap-line { margin: 4px 0; }
+.clue-recap .recap-ko { font-weight: 700; font-size: 24px; }
+.clue-recap .recap-en { font-weight: 500; font-size: 16px; color: var(--soft); }
+.clue-recap mark { background: #ffd56a; color: inherit; padding: 0 3px; border-radius: 4px; }
+.clue-recap.wrong mark { background: #ffb08a; }
+.clue-recap.right { border-color: #3c8a2c; }

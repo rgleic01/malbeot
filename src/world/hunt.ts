@@ -12,7 +12,8 @@ import type { Rng } from "../rules/engine";
 import { pickRustler, rareChance, type Rustler } from "../rules/wild";
 import type { Landmark, Patch } from "./forest";
 
-export type ClueLine = Line & { from: number };
+/** key: the words that decide the line, as written in ko (plan 03); lit when the clue is shown again after a pick. */
+export type ClueLine = Line & { from: number; key?: string[] };
 export type Clues = { where: Record<string, ClueLine[]>; who: Record<string, ClueLine[]> };
 
 export type HuntSpot = { x: number; y: number; who: Rustler; landmark: Landmark; target: boolean; showWord: boolean; patch: string };
@@ -86,4 +87,10 @@ export function chainAfter(chain: number, spot: HuntSpot): number {
   if (spot.target) return chain + 1;
   if (spot.who.rare) return chain;
   return chain > 0 ? Math.max(1, chain - 1) : 0;
+}
+
+/** The deciding words of a clue line: its key, or for a where line its place's name if the line says it. */
+export function decidingWords(line: ClueLine, placeName?: string): string[] {
+  if (line.key?.length) return line.key.filter((k) => line.ko.includes(k));
+  return placeName && line.ko.includes(placeName) ? [placeName] : [];
 }
