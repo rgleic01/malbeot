@@ -92,6 +92,51 @@ export class ForestMap {
     return this.at(x, y) === "g";
   }
 
+  /** A goal's `at` as a tile: a map letter (the first one), or patch:<id> (its grass tile nearest the patch's centre). */
+  point(at: string | undefined): { x: number; y: number } | undefined {
+    if (!at) return undefined;
+    if (at.startsWith("patch:")) {
+      const p = this.patches.find((q) => q.id === at.slice(6));
+      if (!p) return undefined;
+      const [x, y] = p.tiles.map((k) => k.split(",").map(Number)).sort((a, b) => dist(a as [number, number], p.at) - dist(b as [number, number], p.at))[0];
+      return { x, y };
+    }
+    return this.find(at);
+  }
+
+  /**
+   * The shortest walk from one tile to within `reach` tiles of a target (1: next to it, for a person or a building; 0: onto
+   * it), step by step, ledges only downwards. `blocked` tiles can't be walked onto. Empty if already there; undefined if
+   * there's no way.
+   */
+  path(from: { x: number; y: number }, to: { x: number; y: number }, flags: Flags, blocked: { x: number; y: number }[] = [], reach = 1, limit = 6000): { x: number; y: number; jump: boolean }[] | undefined {
+    const near = (x: number, y: number) => Math.abs(x - to.x) + Math.abs(y - to.y) <= reach;
+    if (near(from.x, from.y)) return [];
+    const key = (x: number, y: number) => y * this.width + x;
+    const prev = new Map<number, { k: number; x: number; y: number; jump: boolean }>();
+    const start = key(from.x, from.y);
+    prev.set(start, { k: -1, x: from.x, y: from.y, jump: false });
+    const queue: [number, number][] = [[from.x, from.y]];
+    const stop = new Set(blocked.map((b) => key(b.x, b.y)));
+    for (let i = 0; i < queue.length && i < limit; i++) {
+      const [x, y] = queue[i];
+      for (const dir of ["up", "down", "left", "right"] as Dir[]) {
+        const n = this.step(x, y, dir, flags);
+        if (!n) continue;
+        const k = key(n.x, n.y);
+        if (prev.has(k) || stop.has(k)) continue;
+        prev.set(k, { k: key(x, y), x: n.x, y: n.y, jump: n.jump });
+        if (near(n.x, n.y)) {
+          const out: { x: number; y: number; jump: boolean }[] = [];
+          for (let c = prev.get(k)!; c.k !== -1; c = prev.get(c.k)!) out.unshift({ x: c.x, y: c.y, jump: c.jump });
+          return out;
+        }
+        queue.push([n.x, n.y]);
+      }
+    }
+    return undefined;
+  }
+
   patchAt(x: number, y: number): Patch | undefined {
     const key = `${x},${y}`;
     return this.patches.find((p) => p.tiles.includes(key));

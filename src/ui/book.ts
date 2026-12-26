@@ -6,6 +6,7 @@ import { sound } from "../audio/sound";
 import { speak, stopSpeaking } from "../audio/speech";
 import { spirits, type Line } from "../rules/content";
 import { rarityOf } from "../rules/wild";
+import { bookPages } from "../rules/goals";
 import type { SaveData } from "../state/save";
 import { forestScript } from "../world/forestContent";
 import { bi } from "./lang";
@@ -16,7 +17,7 @@ const sheets = sheetsJson.sheets as Record<string, { frameWidth: number; frameHe
 
 /** Which spirits have a page, in order. */
 export function bookOrder(save: SaveData): string[] {
-  return [save.kitten, ...Object.keys(spirits).filter((id) => rarityOf(id))];
+  return bookPages(save);
 }
 
 /** A spirit's picture at a whole multiple of its art pixels, drawn on a canvas. */

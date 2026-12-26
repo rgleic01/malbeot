@@ -25,6 +25,8 @@ import cluesJson from "../../content/forest/clues.json";
 import { chainAfter, planHunt, type Clues, type Hunt, type HuntSpot } from "../world/hunt";
 import { wakingPatch } from "../world/rustle";
 import { ChainBadge, ClueBox } from "../ui/huntUi";
+import { GoalLine } from "../ui/goalUi";
+import { currentGoal } from "../rules/goals";
 import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
@@ -172,6 +174,15 @@ export class ForestScene extends Phaser.Scene {
   private hunt?: { plan: Hunt; shown: HuntSpot[]; box: ClueBox };
   private lastClue: { who?: string; where?: string } = {};
   private chainBadge!: ChainBadge;
+  private goalLine!: GoalLine;
+  private goalClock = 0;
+  /** Where the kitten walks next: the tiles you left, or the way to the goal and back. */
+  private catQueue: { x: number; y: number; jump: boolean; ms: number }[] = [];
+  /** The tiles the kitten walked while showing you the way, starting where it stood. */
+  private catTrail: { x: number; y: number }[] = [];
+  /** How long you've stood still, for the kitten to show the way (six seconds), and whether it has. */
+  private stillMs = 0;
+  private catLed = false;
   private dev?: { panel?: HTMLElement; open: boolean; catchMode: CatchMode; overlay?: Phaser.GameObjects.Graphics; labels: Phaser.GameObjects.Text[]; shown: string };
 
   constructor() {
@@ -208,6 +219,8 @@ export class ForestScene extends Phaser.Scene {
     this.rview.mount(this.ui);
     this.chainBadge = new ChainBadge(this.ui);
     this.chainBadge.set(this.save.chain);
+    this.goalLine = new GoalLine(this.ui);
+    this.goalLine.set(currentGoal(this.save));
     this.say = new SayBox(this.ui);
     this.mountDev();
 
@@ -411,7 +424,14 @@ export class ForestScene extends Phaser.Scene {
     this.devLabels();
     if (done) this.arrived();
     if (!this.you.moving && !this.busy && !this.say.open) this.tryStep();
-    if (!this.you.moving && !this.kitten.moving) {
+    this.catStep();
+    this.showTheWay(delta);
+    this.goalClock += delta;
+    if (this.goalClock > 400) {
+      this.goalClock = 0;
+      this.goalLine.set(currentGoal(this.save));
+    }
+    if (!this.you.moving && !this.kitten.moving && !this.catQueue.length) {
       this.idleMs += delta;
       // Something rustling nearby: the kitten stands and turns its ears that way. Otherwise it sits.
       const spot = this.rview.nearest();
@@ -445,13 +465,61 @@ export class ForestScene extends Phaser.Scene {
     const ms = this.run ? RUN_MS : WALK_MS;
     const from = { x: this.you.tx, y: this.you.ty };
     this.you.start(next.x, next.y, ms, next.jump);
-    // The kitten takes the tile you have just left, jumping where you jumped.
-    this.kitten.start(from.x, from.y, ms * (next.jump ? 2.2 : 1) / (this.lastJump ? 2.2 : 1), this.lastJump);
+    // The kitten takes the tile you have just left, jumping where you jumped. If it was showing you the way, it
+    // trots back along its trail first.
+    if (this.catTrail.length) {
+      const back = this.catTrail.slice(0, -1).reverse();
+      this.catQueue = back.map((t) => ({ ...t, jump: false, ms: RUN_MS * 0.7 }));
+      this.catTrail = [];
+    }
+    this.catQueue.push({ x: from.x, y: from.y, jump: this.lastJump, ms: ms * (next.jump ? 2.2 : 1) / (this.lastJump ? 2.2 : 1) });
     this.lastJump = next.jump;
     this.idleMs = 0;
+    this.stillMs = 0;
+    this.catLed = false;
     this.moved = true;
     if (next.jump) playSfx("hop");
     this.unpart();
+  }
+
+  /** The kitten's next step, if it has one waiting. */
+  private catStep(): void {
+    if (this.kitten.moving || !this.catQueue.length) return;
+    const n = this.catQueue.shift()!;
+    // Behind by more than a step: hurry.
+    this.kitten.start(n.x, n.y, this.catQueue.length ? Math.min(n.ms, RUN_MS * 0.7) : n.ms, n.jump);
+    if (!this.catQueue.length && this.catTrail.length) {
+      // Its last step showing the way: then it looks back at you and sits.
+      const k = this.kitten;
+      void clock.wait(n.ms + 60).then(() => {
+        if (!this.catTrail.length || k.moving) return;
+        k.face(toward(k.tx, k.ty, this.you.tx, this.you.ty));
+        this.idleMs = -500;
+      });
+    }
+  }
+
+  /** Stand still for six seconds and your cat walks two steps towards the goal, looks back at you and sits. */
+  private showTheWay(dt: number): void {
+    const calm = !this.you.moving && !this.kitten.moving && !this.busy && !this.say.open && !this.overlay && !this.hunt && !this.catQueue.length;
+    if (!calm) {
+      if (this.you.moving || this.busy) this.stillMs = 0;
+      return;
+    }
+    this.stillMs += dt;
+    if (this.catLed || this.stillMs < 6000) return;
+    this.catLed = true;
+    const to = this.map.point(currentGoal(this.save)?.at);
+    if (!to) return;
+    const him = this.jeongho ? [{ x: this.jeongho.tx, y: this.jeongho.ty }] : [];
+    // Your way there; the kitten goes to the tile two steps along it, around you.
+    const yours = this.map.path({ x: this.you.tx, y: this.you.ty }, to, this.save.flags, him);
+    // Nowhere to go, or you're practically there already.
+    if (!yours || yours.length < 4 || yours.slice(0, 2).some((s) => s.jump)) return;
+    const way = this.map.path({ x: this.kitten.tx, y: this.kitten.ty }, yours[1], this.save.flags, [{ x: this.you.tx, y: this.you.ty }, ...him], 0);
+    if (!way || !way.length || way.length > 5 || way.some((s) => s.jump)) return;
+    this.catTrail = [{ x: this.kitten.tx, y: this.kitten.ty }, ...way.map(({ x, y }) => ({ x, y }))];
+    this.catQueue = way.map((s) => ({ ...s, ms: WALK_MS * 1.4 }));
   }
 
   private arrived(): void {
@@ -517,6 +585,7 @@ export class ForestScene extends Phaser.Scene {
   private huntStep(spot: HuntSpot): void {
     const before = this.save.chain;
     this.save.chain = chainAfter(before, spot);
+    this.save.flags.hunted = true;
     this.endHunt();
     const H = forestScript.hunt as unknown as Record<string, Line>;
     if (spot.target) {
@@ -555,6 +624,8 @@ export class ForestScene extends Phaser.Scene {
     this.rview.mount(this.ui);
     this.chainBadge = new ChainBadge(this.ui);
     this.chainBadge.set(this.save.chain);
+    this.goalLine = new GoalLine(this.ui);
+    this.goalLine.set(currentGoal(this.save));
     this.say = new SayBox(this.ui);
     this.mountDev();
     this.held = [];
@@ -584,6 +655,8 @@ export class ForestScene extends Phaser.Scene {
     this.kitten.tx = k.x;
     this.kitten.ty = k.y;
     this.kitten.place();
+    this.catQueue = [];
+    this.catTrail = [];
     this.rustling = new Rustling(this.map);
     this.rview.keep([]);
     this.store();
@@ -722,6 +795,8 @@ export class ForestScene extends Phaser.Scene {
         this.kitten.tx = k.x;
         this.kitten.ty = k.y;
         this.kitten.place();
+        this.catQueue = [];
+        this.catTrail = [];
         this.store();
       },
       force: (id, level, rare) => {

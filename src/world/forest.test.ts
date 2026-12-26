@@ -86,3 +86,33 @@ function distance(from: { x: number; y: number }, to: { x: number; y: number }, 
   }
   return Infinity;
 }
+
+describe("finding the way (your cat knows it)", () => {
+  const map = new ForestMap();
+  const flags = { shortcut: false };
+  it("walks from the inn to beside 정호 at the shrine, one tile at a time, never through trees", () => {
+    const from = map.find("@")!;
+    const j = map.find("j")!;
+    const p = map.path(from, j, flags)!;
+    expect(p.length).toBeGreaterThan(20);
+    let at = from;
+    for (const s of p) {
+      expect(Math.abs(s.x - at.x) + Math.abs(s.y - at.y)).toBeLessThanOrEqual(s.jump ? 2 : 1);
+      expect(map.walkable(map.at(s.x, s.y), flags)).toBe(true);
+      at = s;
+    }
+    expect(Math.abs(at.x - j.x) + Math.abs(at.y - j.y)).toBeLessThanOrEqual(1);
+  });
+
+  it("is shorter once the shortcut is open", () => {
+    const from = map.find("@")!, j = map.find("j")!;
+    expect(map.path(from, j, { shortcut: true })!.length).toBeLessThan(map.path(from, j, flags)!.length);
+  });
+
+  it("knows a patch by name and the platform by its letter", () => {
+    const g = map.point("patch:inn")!;
+    expect(map.isGrass(g.x, g.y)).toBe(true);
+    expect(map.point("P")).toEqual(map.find("P"));
+    expect(map.point(undefined)).toBeUndefined();
+  });
+});

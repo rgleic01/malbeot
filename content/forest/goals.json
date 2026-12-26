@@ -1,0 +1,13 @@
+{
+  "$comment": "The goal line in the top right corner: always one, the first that isn't done. done = the check in src/rules/goals.ts that finishes it (a goal whose check the game doesn't have yet is skipped). at = where your cat leads you: a map letter from map.json's key, or patch:<id>. Korean: the content session writes it; until then TODO shows the English.",
+  "goals": [
+    { "id": "aloy", "done": "aloy", "at": "P", "line": { "ko": "TODO", "en": "Talk to Aloy at the inn." } },
+    { "id": "catch", "done": "caught", "at": "patch:inn", "line": { "ko": "TODO", "en": "Catch somebody in the tall grass." } },
+    { "id": "hunt", "done": "hunted", "at": "patch:inn", "line": { "ko": "TODO", "en": "Try a sound hunt: press F by tall grass." } },
+    { "id": "jeongho", "done": "jeongho", "at": "j", "line": { "ko": "TODO", "en": "Beat Jeongho at the shrine." } },
+    { "id": "sleep", "done": "slept", "at": "P", "line": { "ko": "TODO", "en": "Sleep at the inn." } },
+    { "id": "night", "done": "night", "at": "patch:bridge", "line": { "ko": "TODO", "en": "Go out at night." } },
+    { "id": "grow", "done": "grown", "line": { "ko": "TODO", "en": "See somebody grow up." } },
+    { "id": "book", "done": "book", "line": { "ko": "TODO", "en": "Fill the book." } }
+  ]
+}
