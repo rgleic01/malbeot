@@ -2,7 +2,7 @@
  * The forest's rules (plan 02, "Numbers"; plan 03's pay): who rustles, wild fights, catching, XP, the chain and the team.
  * Plain TypeScript: no Phaser, no DOM. Every random choice comes from the `rng` passed in.
  */
-import { personalities, spirits, type Trouble } from "./content";
+import { moves, personalities, spirits, type Trouble } from "./content";
 import { fullBreath, makeFighter, stats, type Fighter, type Rng } from "./engine";
 
 export type Rarity = "often" | "sometimes" | "rarely";
@@ -13,7 +13,59 @@ export type Member = {
   id: string; level: number; xp: number; hp: number; rare: boolean;
   /** Plan 03: one of the six personalities; breath left per move; an upset stomach stays until soup. */
   personality?: string; breath?: Record<string, number>; trouble?: Trouble | null;
+  /** Plan 03: the moves it knows now (at most four), and every move it has ever known (the inn swaps them back in). */
+  moves?: string[]; knew?: string[];
 };
+
+// ── learning moves (plan 03) ─────────────────────────────────────────────
+
+export const MAX_MOVES = 4;
+
+/** A spirit's plain hit: the move that never runs out and is never swapped away. */
+export function plainHit(id: string): string {
+  return spirits[id].moves.find((m) => moves[m].power && !moves[m].type && !moves[m].uses) ?? spirits[id].moves[0];
+}
+
+/** Everything a spirit would have learned by this level, oldest first: its first moves, then its `learns`. */
+export function knewAt(id: string, level: number): string[] {
+  const out = [...spirits[id].moves];
+  for (const [lv, m] of spirits[id].learns ?? []) if (lv <= level && !out.includes(m)) out.push(m);
+  return out;
+}
+
+/** A spirit met at this level (wild, caught or somebody's): its plain hit and the newest three it would have learned. */
+export function movesAt(id: string, level: number): string[] {
+  const plain = plainHit(id);
+  return [plain, ...knewAt(id, level).filter((m) => m !== plain).slice(-(MAX_MOVES - 1))];
+}
+
+/** Moves learned on the way from one level to another (not counting the first). */
+export function learnsBetween(id: string, from: number, to: number): string[] {
+  return (spirits[id].learns ?? []).filter(([lv]) => lv > from && lv <= to).map(([, m]) => m);
+}
+
+/** Learns a move: added if there's room; otherwise only remembered, and the caller asks what makes room. */
+export function learn(m: Member, move: string): "added" | "full" | "known" {
+  m.moves ??= [...spirits[m.id].moves];
+  m.knew ??= [...m.moves];
+  if (!m.knew.includes(move)) m.knew.push(move);
+  if (m.moves.includes(move)) return "known";
+  if (m.moves.length < MAX_MOVES) {
+    m.moves.push(move);
+    return "added";
+  }
+  return "full";
+}
+
+/** Puts `move` in place of `old`. The plain hit stays; only a move it knew can come in. */
+export function swapMove(m: Member, old: string, move: string): boolean {
+  const list = m.moves ?? [...spirits[m.id].moves];
+  const i = list.indexOf(old);
+  if (i < 0 || old === plainHit(m.id) || list.includes(move) || !(m.knew ?? list).includes(move)) return false;
+  list[i] = move;
+  m.moves = list;
+  return true;
+}
 
 export const WILD = {
   /** Wild spirits have this share of their health until caught. */
@@ -95,7 +147,7 @@ export function pickRustler(levels: [number, number], chain: number, rng: Rng, p
 
 /** A wild spirit ready to fight: 70% of its health, random moves, no shouts. */
 export function wildFighter(r: Rustler): Fighter {
-  const f = makeFighter(r.id, r.level, "rival", { personality: r.personality });
+  const f = makeFighter(r.id, r.level, "rival", { personality: r.personality, moves: movesAt(r.id, r.level) });
   f.max = f.hp = Math.max(1, Math.floor(f.max * WILD.hp));
   return f;
 }
@@ -105,8 +157,9 @@ export const maxHp = (m: Pick<Member, "id" | "level">) => stats(m.id, m.level).h
 
 /** A team member as a fighter, with the health it has now. Its breath is the member's own: what it spends stays spent. */
 export function memberFighter(m: Member): Fighter {
-  m.breath ??= fullBreath(m.id);
-  const f = makeFighter(m.id, m.level, "player", { personality: m.personality, breath: m.breath, trouble: m.trouble ?? null });
+  m.moves ??= [...spirits[m.id].moves];
+  m.breath ??= fullBreath(m.id, m.moves);
+  const f = makeFighter(m.id, m.level, "player", { personality: m.personality, breath: m.breath, trouble: m.trouble ?? null, moves: m.moves });
   f.hp = Math.max(0, Math.min(f.max, m.hp));
   return f;
 }
@@ -133,7 +186,8 @@ export function caught(r: Rustler, foe: Fighter): Member {
   const share = foe.max ? foe.hp / foe.max : 1;
   return {
     id: r.id, level: r.level, xp: 0, hp: Math.max(1, Math.round(maxHp(r) * share)), rare: r.rare,
-    personality: r.personality, breath: fullBreath(r.id), trouble: foe.trouble === "stomach" ? "stomach" : null,
+    personality: r.personality, moves: movesAt(r.id, r.level), knew: knewAt(r.id, r.level),
+    breath: fullBreath(r.id, knewAt(r.id, r.level)), trouble: foe.trouble === "stomach" ? "stomach" : null,
   };
 }
 
@@ -200,7 +254,7 @@ export function capHp(list: Member[]): void {
 export function healAll(team: Member[]): void {
   for (const m of team) {
     m.hp = maxHp(m);
-    m.breath = fullBreath(m.id);
+    m.breath = fullBreath(m.id, m.knew ?? m.moves);
     m.trouble = null;
   }
 }

@@ -222,3 +222,50 @@ describe("plan 03 on the team", () => {
     expect(pickRustler([5, 6], 0, seeded(3)).personality).toBeDefined();
   });
 });
+
+describe("learning moves (plan 03 step 3)", () => {
+  it("every learns entry is a real move, at a level, forest spirits at 8 and 12, kittens at 10 and 16", async () => {
+    const { moves, spirits } = await import("./content");
+    for (const [id, s] of Object.entries(spirits)) {
+      for (const [lv, m] of s.learns ?? []) {
+        expect(moves[m], `${id} learns ${m}`).toBeDefined();
+        expect(Number.isInteger(lv)).toBe(true);
+      }
+    }
+    expect((spirits.solbangul.learns ?? []).map(([lv]) => lv)).toEqual([8, 12]);
+    expect((spirits.norangi.learns ?? []).map(([lv]) => lv)).toEqual([10, 16]);
+  });
+
+  it("a spirit met at a level knows its plain hit and the newest three", async () => {
+    const { movesAt, knewAt, plainHit } = await import("./wild");
+    expect(plainHit("norangi")).toBe("apbal");
+    expect(movesAt("solbangul", 5)).toEqual(["momkung", "sollipchim", "ungkeurigi"]);
+    expect(movesAt("solbangul", 8)).toEqual(["momkung", "sollipchim", "ungkeurigi", "p_solbangul8"]);
+    expect(movesAt("solbangul", 12)).toEqual(["momkung", "ungkeurigi", "p_solbangul8", "p_solbangul12"]);
+    expect(knewAt("solbangul", 12)).toHaveLength(5);
+  });
+
+  it("learns into a free slot, or remembers it and says it's full; the inn swaps back any move it knew", async () => {
+    const { learn, learnsBetween, swapMove } = await import("./wild");
+    const s = member("solbangul", 7);
+    expect(learnsBetween("solbangul", 7, 8)).toEqual(["p_solbangul8"]);
+    expect(learnsBetween("solbangul", 8, 13)).toEqual(["p_solbangul12"]);
+    expect(learn(s, "p_solbangul8")).toBe("added");
+    expect(s.moves).toHaveLength(4);
+    expect(learn(s, "p_solbangul12")).toBe("full");
+    expect(s.moves).not.toContain("p_solbangul12");
+    expect(s.knew).toContain("p_solbangul12");
+    expect(swapMove(s, "momkung", "p_solbangul12")).toBe(false);
+    expect(swapMove(s, "sollipchim", "p_solbangul12")).toBe(true);
+    expect(s.moves).toEqual(["momkung", "p_solbangul12", "ungkeurigi", "p_solbangul8"]);
+    expect(swapMove(s, "p_solbangul12", "sollipchim")).toBe(true);
+    expect(swapMove(s, "ungkeurigi", "bulssi")).toBe(false);
+  });
+
+  it("a caught spirit comes with the moves for its level", () => {
+    const f = memberFighter({ ...member("kkachi", 9), moves: undefined });
+    expect(f.moves).toEqual(["burikok", "dolgaebaram", "jansori"]);
+    const w = wildFighter({ id: "kkachi", level: 12, rare: false });
+    expect(w.moves).toEqual(["burikok", "jansori", "p_kkachi8", "p_kkachi12"]);
+  });
+});

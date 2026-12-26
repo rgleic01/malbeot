@@ -39,6 +39,8 @@ export type Spirit = {
   evolvesAt?: number;
   base: { hp: number; attack: number; defence: number; speed: number };
   moves: string[];
+  /** Plan 03: [level, move] pairs, learned on reaching that level. */
+  learns?: [number, string][];
   firstWord?: Line;
   /** Forest spirits (plan 02): how often seen, the sound word, the book page, the 별난 line, three spellings. */
   rarity?: string;
@@ -79,7 +81,7 @@ export type Script = {
   particleTests: [string, string, string][];
 };
 
-export const spirits = spiritsJson.spirits as Record<string, Spirit>;
+export const spirits = spiritsJson.spirits as unknown as Record<string, Spirit>;
 export const counterpick = spiritsJson.counterpick as Record<string, string>;
 export const moves = movesJson.moves as Record<string, Move>;
 export const types = typesJson.types as Record<string, TypeInfo>;

@@ -13,7 +13,7 @@ describe("saves", () => {
     writeSlot(0, s, store);
     const back = loadSlot(0, store)!;
     expect(back.name).toBe("Rob");
-    expect(back.team).toEqual([{ id: "norangi", level: 6, xp: 0, hp: 0, rare: false, personality: "brave", breath: { bulssi: 15, eusdaegi: 10, keunsori: 10 }, trouble: null }]);
+    expect(back.team).toEqual([{ id: "norangi", level: 6, xp: 0, hp: 0, rare: false, personality: "brave", breath: { bulssi: 15, eusdaegi: 10, keunsori: 10 }, trouble: null, moves: ["apbal", "bulssi", "eusdaegi", "keunsori"], knew: ["apbal", "bulssi", "eusdaegi", "keunsori"] }]);
     expect(loadSlot(1, store)).toBeNull();
     eraseSlot(0, store);
     expect(loadSlot(0, store)).toBeNull();
@@ -87,5 +87,22 @@ describe("version 2 (plan 03)", () => {
     const odd = parseSave(JSON.stringify({ ...s, team: [{ ...s.team[0], trouble: "numb", breath: { pullipkal: 99 } }] }))!;
     expect(odd.team[0].trouble).toBeNull();
     expect(odd.team[0].breath.pullipkal).toBe(15);
+  });
+});
+
+describe("moves in the save (plan 03 step 3)", () => {
+  it("keeps the moves known and every move known before; drops what isn't a move", () => {
+    const s = newSave("A", "norangi", { x: 0, y: 0 });
+    s.team[0].moves = ["apbal", "bulmeori", "eusdaegi", "keunsori"];
+    s.team[0].knew = ["apbal", "bulssi", "eusdaegi", "keunsori", "bulmeori", "nonsense"];
+    const back = parseSave(JSON.stringify(s))!;
+    expect(back.team[0].moves).toEqual(["apbal", "bulmeori", "eusdaegi", "keunsori"]);
+    expect(back.team[0].knew).toEqual(["apbal", "bulssi", "eusdaegi", "keunsori", "bulmeori"]);
+    expect(back.team[0].breath.bulmeori).toBe(10);
+  });
+
+  it("gives an old spirit the moves it had", () => {
+    const old = { version: 1, name: "A", kitten: "godeungeo", at: { x: 1, y: 2 }, team: [{ id: "godeungeo", level: 12, xp: 0, hp: 20 }] };
+    expect(parseSave(JSON.stringify(old))!.team[0].moves).toEqual(["baechigi", "mulbyeorak", "natjam", "ttansaenggak"]);
   });
 });

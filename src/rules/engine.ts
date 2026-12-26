@@ -52,6 +52,8 @@ export type Fighter = {
   slept: number;
   /** One of the six (content/battle/personalities.json), or none. */
   personality?: string;
+  /** The moves it knows now, at most four (plan 03); a spirit's starting four unless given. */
+  moves: string[];
   /** Breath left for each move that needs it (a player's spirit). Undefined: never runs out (opponents). */
   breath?: Record<string, number>;
   /** Used 숨죽이기: the next attack goes first and hits ×1.8. */
@@ -113,12 +115,12 @@ export function typeMul(moveType: string | null, defender: string): number {
   return 1;
 }
 
-export type FighterOptions = { plain?: boolean; cantLose?: boolean; personality?: string; breath?: Record<string, number>; trouble?: Trouble | null };
+export type FighterOptions = { plain?: boolean; cantLose?: boolean; personality?: string; breath?: Record<string, number>; trouble?: Trouble | null; moves?: string[] };
 
 export function makeFighter(id: string, level: number, side: Side = "player", options: FighterOptions = {}): Fighter {
   const s = stats(id, level, options.personality);
   return {
-    side, id, level, type: spirits[id].type, max: s.hp, hp: s.hp, s,
+    side, id, level, type: spirits[id].type, max: s.hp, hp: s.hp, s, moves: options.moves ?? spirits[id].moves,
     st: { attack: 0, defence: 0 }, trouble: options.trouble ?? null, slept: 0, personality: options.personality, breath: options.breath,
     ambush: false, guard: false, read: false, uses: {},
     plain: options.plain ?? false, cantLose: options.cantLose ?? false, heldOn: false,
@@ -307,7 +309,7 @@ function canAct(x: Fighter, rng: Rng, sink: Sink): boolean {
 
 /** Moves the spirit can pick now. */
 export function legalMoves(f: Fighter): string[] {
-  return spirits[f.id].moves.filter((m) => !(f.plain && moves[m].type) && (!moves[m].uses || (f.uses[m] ?? 0) < moves[m].uses!) && !outOfBreath(f, m));
+  return f.moves.filter((m) => !(f.plain && moves[m].type) && (!moves[m].uses || (f.uses[m] ?? 0) < moves[m].uses!) && !outOfBreath(f, m));
 }
 
 /** True if the move is known but used up for this battle. */

@@ -7,7 +7,7 @@
  *   2. add a migration from the previous version to MIGRATIONS,
  *   3. add a test with a real-looking old save to save.test.ts.
  */
-import { kittenPersonality, personalities, spirits, type Trouble } from "../rules/content";
+import { kittenPersonality, moves, personalities, spirits, type Trouble } from "../rules/content";
 import { fullBreath } from "../rules/engine";
 import type { Dir } from "../world/forest";
 
@@ -16,7 +16,12 @@ export const SLOTS = 2;
 export const slotKey = (slot: number) => `malbeot:slot${slot}`;
 
 /** A spirit you own. Version 2 (plan 03) adds its personality, breath left per move, and an upset stomach. */
-export type SpiritSave = { id: string; level: number; xp: number; hp: number; rare: boolean; personality: string; breath: Record<string, number>; trouble: Trouble | null };
+export type SpiritSave = {
+  id: string; level: number; xp: number; hp: number; rare: boolean;
+  personality: string; breath: Record<string, number>; trouble: Trouble | null;
+  /** The moves it knows now (at most four) and every move it has known. */
+  moves: string[]; knew: string[];
+};
 /** The answer log (plan 03): for each clue, shout and name, how often heard, got right, got wrong, and with English showing. */
 export type AnswerCount = { heard: number; right: number; wrong: number; en: number };
 export type BookEntry = { seen: number; caught: number; rare?: boolean };
@@ -55,7 +60,7 @@ export type SaveData = {
 export function newSave(name: string, kitten: string, at: { x: number; y: number }, level = 6, hp = 0): SaveData {
   return {
     version: SAVE_VERSION, name, kitten, at: { ...at, dir: "up" },
-    team: [{ id: kitten, level, xp: 0, hp, rare: false, personality: personalityOf(kitten), breath: fullBreath(kitten), trouble: null }], jars: [],
+    team: [{ id: kitten, level, xp: 0, hp, rare: false, personality: personalityOf(kitten), breath: fullBreath(kitten), trouble: null, moves: [...spirits[kitten].moves], knew: [...spirits[kitten].moves] }], jars: [],
     book: { [kitten]: { seen: 1, caught: 1 } },
     charms: 10, chain: 0, tab: 0,
     flags: { shortcut: false, broom: false, jeongho: false, hunt: false, aloy: false, met: false, eggs: false, hunted: false },
@@ -87,7 +92,10 @@ type Raw = Record<string, unknown> & { version?: number };
 const MIGRATIONS: Record<number, (old: Raw) => Raw> = {
   // Plan 03: spirits get the moves they had, full breath and a personality; the answer log, the bag and the time of day.
   1: (old) => {
-    const spirit = (s: Record<string, unknown>) => ({ ...s, personality: personalityOf(String(s.id)), breath: fullBreath(String(s.id)), trouble: null });
+    const spirit = (s: Record<string, unknown>) => {
+      const id = String(s.id);
+      return { ...s, personality: personalityOf(id), breath: fullBreath(id), trouble: null, moves: [...(spirits[id]?.moves ?? [])], knew: [...(spirits[id]?.moves ?? [])] };
+    };
     const list = (v: unknown) => (Array.isArray(v) ? v.map(spirit) : v);
     return { ...old, team: list(old.team), jars: list(old.jars), answers: {}, bag: { riceBalls: 0 }, time: "evening" };
   },
@@ -118,13 +126,19 @@ function check(raw: Raw): SaveData | null {
   if (typeof r.name !== "string" || typeof r.kitten !== "string" || !r.at || !Array.isArray(r.team) || r.team.length === 0) return null;
   const spirit = (s: Partial<SpiritSave>): SpiritSave => {
     const id = String(s.id);
-    const breath = fullBreath(id);
+    const real = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((m): m is string => typeof m === "string" && !!moves[m]))] : []);
+    let known = real(s.moves).slice(0, 4);
+    if (!known.length) known = [...(spirits[id]?.moves ?? [])];
+    const knew = [...new Set([...real(s.knew), ...known])];
+    const breath = fullBreath(id, knew);
     for (const k of Object.keys(breath)) if (typeof s.breath?.[k] === "number") breath[k] = Math.max(0, Math.min(breath[k], s.breath[k]));
     return {
       id, level: num(s.level, 5), xp: num(s.xp, 0), hp: num(s.hp, 0), rare: !!s.rare,
       personality: s.personality && personalities[s.personality] ? s.personality : personalityOf(id),
       breath,
       trouble: s.trouble === "stomach" ? "stomach" : null,
+      moves: known,
+      knew,
     };
   };
   return {

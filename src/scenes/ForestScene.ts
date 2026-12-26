@@ -14,7 +14,7 @@ import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
 import { Rustling, type Spot } from "../world/rustle";
-import { addCaught, allOut, capHp, healAll, maxHp } from "../rules/wild";
+import { addCaught, allOut, capHp, healAll, knewAt, maxHp, movesAt } from "../rules/wild";
 import { eraseSlot } from "../state/save";
 import { forestDevOn, mountForestDev, type CatchMode } from "../ui/forestDev";
 import { inkCover } from "../ui/inkWipe";
@@ -851,7 +851,7 @@ export class ForestScene extends Phaser.Scene {
         this.store();
       },
       addSpirit: (id, level) => {
-        const m = { id, level, xp: 0, hp: 0, rare: false, personality: "calm", breath: fullBreath(id), trouble: null };
+        const m = { id, level, xp: 0, hp: 0, rare: false, personality: "calm", breath: fullBreath(id, knewAt(id, level)), trouble: null, moves: movesAt(id, level), knew: knewAt(id, level) };
         m.hp = maxHp(m);
         const where = addCaught(this.save.team, this.save.jars, m);
         this.save.book[id] = { seen: Math.max(1, this.save.book[id]?.seen ?? 0), caught: Math.max(1, this.save.book[id]?.caught ?? 0) };

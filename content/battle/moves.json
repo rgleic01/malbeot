@@ -1,5 +1,5 @@
 {
-  "$comment": "type null = plain move, always x1. No move ever misses and there are no move points. 'uses' = limit per battle. 'hint' = one English line under the highlighted move, saying what it does. Steps: attack/defence change by one step, see BATTLE_RULES.md.",
+  "$comment": "type null = plain move, always x1. No move ever misses. Breath (숨, plan 03) comes from type and power, see breathMax in src/rules/engine.ts. 'trouble' = sleepy, stomach, numb or burn: a trick always causes it, an attack 20% of the time. Moves whose id starts with p_ are placeholders (plan 03 step 3): numbers and English by the code session so learning and the troubles can be played; the content session replaces them (rename freely and change learns in spirits.json to match). 'uses' = limit per battle. 'hint' = one English line under the highlighted move, saying what it does. Steps: attack/defence change by one step, see BATTLE_RULES.md.",
   "moves": {
     "apbal": { "ko": "앞발치기", "en": "Paw swat", "type": null, "power": 40, "fx": "swat", "hint": "A plain hit, the same against every type." },
     "bulssi": { "ko": "불씨", "en": "Ember", "type": "fire", "power": 42, "burn": 0.15, "fx": "ember", "hint": "Fire hit: strong against grass, weak against water and ghost. May burn." },
@@ -45,6 +45,21 @@
 
     "jaruttak": { "ko": "자루로 딱", "en": "Handle whack", "type": null, "power": 38, "fx": "swat", "hint": "A plain hit, the same against every type." },
     "dokkaebijangnan": { "ko": "도깨비장난", "en": "Goblin prank", "type": "ghost", "power": 42, "fx": "bump", "hint": "Ghost hit: strong against water and fire, weak against wind." },
-    "meonjiteolgi": { "ko": "먼지 털기", "en": "Dust off", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A:은/는} 먼지를 털고 똑바로 섰다.", "textEn": "{A} dusted itself off and stood up straight.", "hint": "Raises your attack." }
+    "meonjiteolgi": { "ko": "먼지 털기", "en": "Dust off", "type": null, "self": { "attack": 1 }, "fx": "puff-up", "text": "{A:은/는} 먼지를 털고 똑바로 섰다.", "textEn": "{A} dusted itself off and stood up straight.", "hint": "Raises your attack." },
+    "p_solbangul8": { "ko": "TODO", "en": "Pine-scent lullaby", "type": null, "trouble": "sleepy", "fx": "daydream", "hint": "Makes the other side sleepy: it loses turns until it wakes." },
+    "p_dukkeobi8": { "ko": "TODO", "en": "Numbing slime", "type": null, "trouble": "numb", "fx": "splash", "hint": "Makes the other side numb: slower, and sometimes it can't move." },
+    "p_kkachi8": { "ko": "TODO", "en": "Bad berries", "type": null, "trouble": "stomach", "fx": "swat", "hint": "Gives the other side an upset stomach: it hurts every turn until soup." },
+    "p_mikkuraji8": { "ko": "TODO", "en": "Pond water", "type": null, "trouble": "stomach", "fx": "splash", "hint": "Gives the other side an upset stomach: it hurts every turn until soup." },
+    "p_banditbul8": { "ko": "TODO", "en": "Soft glow", "type": null, "trouble": "sleepy", "fx": "glare", "hint": "Makes the other side sleepy: it loses turns until it wakes." },
+    "p_mongdang8": { "ko": "TODO", "en": "Cold sweep", "type": null, "trouble": "numb", "fx": "wave", "hint": "Makes the other side numb: slower, and sometimes it can't move." },
+    "p_solbangul12": { "ko": "TODO", "en": "Pine-cone drop", "type": "grass", "power": 60, "fx": "leaves", "hint": "Big grass hit: strong against water and earth, weak against fire and wind." },
+    "p_dukkeobi12": { "ko": "TODO", "en": "Mud slam", "type": "earth", "power": 60, "fx": "bump", "hint": "Big earth hit: strong against wind, weak against grass." },
+    "p_kkachi12": { "ko": "TODO", "en": "Dive", "type": "wind", "power": 60, "fx": "leaves", "hint": "Big wind hit: strong against grass and ghost, weak against earth." },
+    "p_mikkuraji12": { "ko": "TODO", "en": "Eddy", "type": "water", "power": 60, "fx": "wave", "hint": "Big water hit: strong against fire, weak against grass and ghost." },
+    "p_banditbul12": { "ko": "TODO", "en": "Spark swarm", "type": "fire", "power": 60, "fx": "ember", "hint": "Big fire hit: strong against grass, weak against water and ghost." },
+    "p_mongdang12": { "ko": "TODO", "en": "Midnight sweep", "type": "ghost", "power": 60, "fx": "glare", "hint": "Big ghost hit: strong against water and fire, weak against wind." },
+    "p_norangi16": { "ko": "TODO", "en": "Hot paws", "type": "fire", "power": 55, "trouble": "burn", "fx": "ember", "hint": "Fire hit: strong against grass, weak against water and ghost. May burn." },
+    "p_pulkwaengi16": { "ko": "TODO", "en": "Itchy seeds", "type": "grass", "power": 55, "trouble": "numb", "fx": "leaves", "hint": "Grass hit: strong against water and earth, weak against fire and wind. May leave it numb." },
+    "p_godeungeo16": { "ko": "TODO", "en": "Fishy splash", "type": "water", "power": 55, "trouble": "stomach", "fx": "splash", "hint": "Water hit: strong against fire, weak against grass and ghost. May upset its stomach." }
   }
 }

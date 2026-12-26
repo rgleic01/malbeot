@@ -234,7 +234,7 @@ export class Director {
   /** The player picks a move (and maybe a stance). With `allowBack`, Esc or Backspace gives null: back to the menu before. */
   choose(b: Battle, shoutTurn: boolean, allowBack = false): Promise<{ move: string; stance?: Stance } | null> {
     const p = b.player;
-    const ids = spirits[p.id].moves;
+    const ids = p.moves;
     const slots = (): MoveSlot[] => ids.map((id) => ({
       id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) || outOfBreath(p, id) ? "off" : "ok",
       mark: this.showMarks && moves[id].power ? markFor(moves[id].type, spirits[b.rival.id].type) : undefined,
