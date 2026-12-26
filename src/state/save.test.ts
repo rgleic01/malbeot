@@ -13,7 +13,7 @@ describe("saves", () => {
     writeSlot(0, s, store);
     const back = loadSlot(0, store)!;
     expect(back.name).toBe("Rob");
-    expect(back.team).toEqual([{ id: "norangi", level: 6, xp: 0, hp: 0, rare: false }]);
+    expect(back.team).toEqual([{ id: "norangi", level: 6, xp: 0, hp: 0, rare: false, personality: "brave", breath: { bulssi: 15, eusdaegi: 10, keunsori: 10 }, trouble: null }]);
     expect(loadSlot(1, store)).toBeNull();
     eraseSlot(0, store);
     expect(loadSlot(0, store)).toBeNull();
@@ -50,5 +50,42 @@ describe("fields added later", () => {
     const s = parseSave(JSON.stringify(old))!;
     expect(s.flags).toEqual({ shortcut: true, broom: false, jeongho: false, hunt: false, aloy: false, met: false, eggs: false, hunted: false });
     expect(s.innFriends).toBe(1);
+  });
+});
+
+describe("version 2 (plan 03)", () => {
+  // A plan-02 save at the end of an evening: 정호 beaten, a full team and a jar (written by the build of 26 Dec 2026).
+  const plan02 = '{"version":1,"name":"Rob","kitten":"norangi","at":{"x":36,"y":9,"dir":"up"},"team":[{"id":"norangi","level":9,"xp":40,"hp":12,"rare":false},{"id":"solbangul","level":7,"xp":20,"hp":31,"rare":false},{"id":"dukkeobi","level":7,"xp":3,"hp":0,"rare":false}],"jars":[{"id":"mongdang","level":7,"xp":0,"hp":30,"rare":true}],"book":{"norangi":{"seen":1,"caught":1},"solbangul":{"seen":4,"caught":1},"dukkeobi":{"seen":3,"caught":1},"godeungeo":{"seen":1,"caught":0},"mongdang":{"seen":1,"caught":1,"rare":true}},"charms":6,"chain":3,"tab":2,"flags":{"shortcut":true,"broom":true,"jeongho":true,"hunt":true,"aloy":true,"met":true,"eggs":false},"innFriends":3,"savedAt":1798300000000}';
+
+  it("migrates a plan-02 save: moves kept, full breath, a personality each, the kitten's own", () => {
+    const s = parseSave(plan02)!;
+    expect(s.version).toBe(2);
+    expect(s.team.map((m) => [m.id, m.level, m.hp])).toEqual([["norangi", 9, 12], ["solbangul", 7, 31], ["dukkeobi", 7, 0]]);
+    expect(s.team[0].personality).toBe("brave");
+    for (const m of [...s.team, ...s.jars]) {
+      expect(["brave", "stubborn", "calm", "easygoing", "timid", "hasty"]).toContain(m.personality);
+      expect(m.trouble).toBeNull();
+      expect(Object.values(m.breath).every((n) => n > 0)).toBe(true);
+    }
+    expect(s.team[0].breath).toEqual({ bulssi: 15, eusdaegi: 10, keunsori: 10 });
+    expect(s.jars[0].rare).toBe(true);
+    expect(s.answers).toEqual({});
+    expect(s.bag).toEqual({ riceBalls: 0 });
+    expect(s.time).toBe("evening");
+    expect(s.flags.jeongho).toBe(true);
+    expect(s.flags.hunted).toBe(true);
+  });
+
+  it("keeps breath spent and an upset stomach, and nothing it shouldn't", () => {
+    const s = newSave("A", "pulkwaengi", { x: 0, y: 0 });
+    s.team[0].breath.pullipkal = 4;
+    s.team[0].trouble = "stomach";
+    const back = parseSave(JSON.stringify(s))!;
+    expect(back.team[0].breath.pullipkal).toBe(4);
+    expect(back.team[0].trouble).toBe("stomach");
+    expect(back.team[0].personality).toBe("hasty");
+    const odd = parseSave(JSON.stringify({ ...s, team: [{ ...s.team[0], trouble: "numb", breath: { pullipkal: 99 } }] }))!;
+    expect(odd.team[0].trouble).toBeNull();
+    expect(odd.team[0].breath.pullipkal).toBe(15);
   });
 });

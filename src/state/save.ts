@@ -7,13 +7,18 @@
  *   2. add a migration from the previous version to MIGRATIONS,
  *   3. add a test with a real-looking old save to save.test.ts.
  */
+import { kittenPersonality, personalities, spirits, type Trouble } from "../rules/content";
+import { fullBreath } from "../rules/engine";
 import type { Dir } from "../world/forest";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SLOTS = 2;
 export const slotKey = (slot: number) => `malbeot:slot${slot}`;
 
-export type SpiritSave = { id: string; level: number; xp: number; hp: number; rare: boolean };
+/** A spirit you own. Version 2 (plan 03) adds its personality, breath left per move, and an upset stomach. */
+export type SpiritSave = { id: string; level: number; xp: number; hp: number; rare: boolean; personality: string; breath: Record<string, number>; trouble: Trouble | null };
+/** The answer log (plan 03): for each clue, shout and name, how often heard, got right, got wrong, and with English showing. */
+export type AnswerCount = { heard: number; right: number; wrong: number; en: number };
 export type BookEntry = { seen: number; caught: number; rare?: boolean };
 export type SaveData = {
   version: number;
@@ -37,6 +42,12 @@ export type SaveData = {
   tipsSeen: string[];
   /** The Esc menu's two settings: how fast people talk, and when a spoken line's words appear. */
   settings: { speed: number; words: "now" | "second" | "ask" };
+  /** "clue|<ko>", "shout|<ko>" or "name|<spirit id>" → counts. Plan 05 chooses lines from it. */
+  answers: Record<string, AnswerCount>;
+  /** What you carry. Plan 03: rice balls, up to five. */
+  bag: { riceBalls: number };
+  /** Evening or night (plan 03 step 6). */
+  time: "evening" | "night";
   savedAt: number;
 };
 
@@ -44,20 +55,43 @@ export type SaveData = {
 export function newSave(name: string, kitten: string, at: { x: number; y: number }, level = 6, hp = 0): SaveData {
   return {
     version: SAVE_VERSION, name, kitten, at: { ...at, dir: "up" },
-    team: [{ id: kitten, level, xp: 0, hp, rare: false }], jars: [],
+    team: [{ id: kitten, level, xp: 0, hp, rare: false, personality: personalityOf(kitten), breath: fullBreath(kitten), trouble: null }], jars: [],
     book: { [kitten]: { seen: 1, caught: 1 } },
     charms: 10, chain: 0, tab: 0,
     flags: { shortcut: false, broom: false, jeongho: false, hunt: false, aloy: false, met: false, eggs: false, hunted: false },
     innFriends: 1,
     tipsSeen: [],
     settings: { speed: 1, words: "second" },
+    answers: {},
+    bag: { riceBalls: 0 },
+    time: "evening",
     savedAt: Date.now(),
   };
 }
 
+const PERSONALITIES = Object.keys(personalities);
+/** A kitten (or what it grew into) has its own personality; anyone else a random one. */
+function personalityOf(id: string, rng: () => number = Math.random): string {
+  for (const [kitten, p] of Object.entries(kittenPersonality)) {
+    let at: string | undefined = kitten;
+    while (at) {
+      if (at === id) return p;
+      at = spirits[at]?.evolvesTo;
+    }
+  }
+  return PERSONALITIES[Math.floor(rng() * PERSONALITIES.length)];
+}
+
 type Raw = Record<string, unknown> & { version?: number };
 /** version n → n + 1. Each takes the old object and returns the next version's shape. */
-const MIGRATIONS: Record<number, (old: Raw) => Raw> = {};
+const MIGRATIONS: Record<number, (old: Raw) => Raw> = {
+  // Plan 03: spirits get the moves they had, full breath and a personality; the answer log, the bag and the time of day.
+  1: (old) => {
+    const spirit = (s: Record<string, unknown>) => ({ ...s, personality: personalityOf(String(s.id)), breath: fullBreath(String(s.id)), trouble: null });
+    const list = (v: unknown) => (Array.isArray(v) ? v.map(spirit) : v);
+    return { ...old, team: list(old.team), jars: list(old.jars), answers: {}, bag: { riceBalls: 0 }, time: "evening" };
+  },
+};
 
 /** Text from storage to a save, migrated to the current version; null if it isn't one. */
 export function parseSave(text: string | null): SaveData | null {
@@ -82,9 +116,17 @@ export function parseSave(text: string | null): SaveData | null {
 function check(raw: Raw): SaveData | null {
   const r = raw as Partial<SaveData>;
   if (typeof r.name !== "string" || typeof r.kitten !== "string" || !r.at || !Array.isArray(r.team) || r.team.length === 0) return null;
-  const spirit = (s: Partial<SpiritSave>): SpiritSave => ({
-    id: String(s.id), level: num(s.level, 5), xp: num(s.xp, 0), hp: num(s.hp, 0), rare: !!s.rare,
-  });
+  const spirit = (s: Partial<SpiritSave>): SpiritSave => {
+    const id = String(s.id);
+    const breath = fullBreath(id);
+    for (const k of Object.keys(breath)) if (typeof s.breath?.[k] === "number") breath[k] = Math.max(0, Math.min(breath[k], s.breath[k]));
+    return {
+      id, level: num(s.level, 5), xp: num(s.xp, 0), hp: num(s.hp, 0), rare: !!s.rare,
+      personality: s.personality && personalities[s.personality] ? s.personality : personalityOf(id),
+      breath,
+      trouble: s.trouble === "stomach" ? "stomach" : null,
+    };
+  };
   return {
     version: SAVE_VERSION,
     name: r.name,
@@ -103,6 +145,9 @@ function check(raw: Raw): SaveData | null {
       speed: [0.75, 0.85, 1].includes(r.settings?.speed as number) ? r.settings!.speed : 1,
       words: (["now", "second", "ask"] as const).includes(r.settings?.words as "now") ? r.settings!.words : "second",
     },
+    answers: r.answers && typeof r.answers === "object" ? r.answers : {},
+    bag: { riceBalls: Math.max(0, Math.min(5, num(r.bag?.riceBalls, 0))) },
+    time: r.time === "night" ? "night" : "evening",
     savedAt: num(r.savedAt, 0),
   };
 }
