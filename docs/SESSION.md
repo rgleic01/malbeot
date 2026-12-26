@@ -6,9 +6,14 @@ each without walking, no page errors. Waiting for Rob to play it.
 The old broom (far north-east) now does what the plan says: E reads two lines, it opens its eyes and it's a wild
 fight with 몽당빗자루 (level 7, in map.json → `broom`), once only. I had left it at the two lines.
 One balance question for Rob: see the 정호 note below.
-Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Their lines aren't rendered yet: the Gemini daily limit
-(100) ran out; run `npm run audio` again after it resets (122 lines to make, so it takes two days), then
-`npm run audio:check`.
+Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Render, 26 Dec 2026: 139 of 171 lines are recorded; the
+Gemini daily limit (100) stopped the rest. The 7 book pages wait for Rob to pick the `book` voice.
+`npm run audio:check` on the new clips: 9 "probably fine" (one model heard them right), 18 heard differently by both.
+Most of those are the transcribers, not the voice (이 애 → 얘, 쓱쓱 → 슥슥, 네 → 내). **Re-roll these 13 next time
+(delete each mp3, then `npm run audio`, then `npm run audio:check`)**, because a misheard word changes the meaning:
+aloy 또 데려왔어 (heard 내려왔어), 여섯까지만 (여섯 가지만), 정호를 이겼어 (정우/종호), 티오! 여기 국밥 (이모);
+clue 까치 (같이), 깍깍, 낙엽만 보면, 다리 옆에 있어요, 물가에 있어요 (불가했어요), 반딧불이 (단디뿌리),
+소나무에서 떨어진 애예요; jeongho 둘만 오면 (하면), 우아, 졌다 (좋다). Then about 45 requests in all: one day.
 
 **Answered (Dec 2026):** the soup-run balance row stays as the plan has it; revisit only if the forest feels too easy.
 
