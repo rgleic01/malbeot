@@ -2,7 +2,7 @@
    python3 scripts/art/export.py          needs: pip install numpy opencv-python-headless pillow cairocffi"""
 import json, os, sys
 sys.path.insert(0,os.path.dirname(__file__))
-import starters as S, forest_spirits as F, forest_dusk as D, inn_cats as I
+import starters as S, forest_spirits as F, forest_more as M, forest_dusk as D, inn_cats as I
 from PIL import Image
 import numpy as np
 OUT=os.path.join(os.path.dirname(__file__),'../../public/assets'); T=(0,1,2,1); B=(0,0,1,1); X=(0,1,2,1); Y=(0,1,1,0)
@@ -12,7 +12,9 @@ ART=dict(
  pulkwaengi=(S.pulk,P(tail=T,by=B),dict(word=True)), salkwaengi=(S.wildcat,P(tail=T,by=B),None), pyobeom=(S.leopard,P(tail=T,by=B),None),
  godeungeo=(S.godeung,P(tail=T,by=B),dict(word=True)), mulbeom=(S.seal,P(tail=Y,by=B,bub=T),None), haetae=(S.haetae,P(tail=T,by=B),None),
  solbangul=(F.sol,P(by=B),None), mongdang=(F.broom,P(by=T,wisp=T),None), mikkuraji=(F.loach,P(wig=T),None),
- dukkeobi=(F.toad,P(by=B,puff=T),None), kkachi=(F.magpie,P(by=B,wing=(0,2,3,1),tail=Y),None), banditbul=(F.firefly,P(by=T,glow=(0,1,1,0),flap=(0,2,0,2)),None))
+ dukkeobi=(F.toad,P(by=B,puff=T),None), kkachi=(F.magpie,P(by=B,wing=(0,2,3,1),tail=Y),None), banditbul=(F.firefly,P(by=T,glow=(0,1,1,0),flap=(0,2,0,2)),None),
+ bamsongi=(M.bam,P(by=B),None), goseumdochi=(M.hedgehog,P(by=B,sniff=X),None), jangseung=(M.jangseung,P(by=B,sway=T),None),
+ bueongi=(M.owl,P(by=B,wind=T,tilt=(0,2,3,1)),None), jipsin=(M.shoe,P(by=B,wisp=(0,2,3,1)),None))
 HOVER=dict(banditbul=9)  # art pixels between the lowest point and the ground, for spirits that float
 def build(id_,fn,poses,talk):
     kw=poses+[dict(p,blink=True) for p in poses]+([dict(poses[0],**talk)] if talk else [])
