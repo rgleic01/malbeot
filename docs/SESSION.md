@@ -1,11 +1,21 @@
 # Session log
 
-**Now:** plan 02 is built and played through: one silent evening per kitten, from the title to beating 정호 (a
-driver script with real key presses; the dev panel only skipped walks and made the first catch certain), 5–6 minutes
-each without walking, no page errors. Waiting for Rob to play it.
-The old broom (far north-east) now does what the plan says: E reads two lines, it opens its eyes and it's a wild
-fight with 몽당빗자루 (level 7, in map.json → `broom`), once only. I had left it at the two lines.
-One balance question for Rob: see the 정호 note below.
+**Now:** plan 03, step 1 ("clear at a glance") is built. **The plan says: stop and let Rob play ten minutes** before
+step 2. Start a new game at http://localhost:5173. What's new:
+- The goal line (top right) and your cat walking ahead after six seconds standing still.
+- Tips the first time a rule matters (top left, always with English). Esc → 도움말 (keys, the type chart, tips so far)
+  and → Settings (talking speed 0.75/0.85/1×; words at once / after a second / when I ask, H shows them).
+- C → Enter opens a friend's page (picture, type, health, XP, moves; Enter there puts it at the front).
+- In a fight: a thin XP bar under your health, and ▲ ● ▼ by each move once you've met that spirit before.
+- After a hunt pick, the clue comes back with its deciding words lit; a wrong pick waits for Enter.
+- The three fixes the plan lists: words don't break mid-word, panels hide the hunt box, loaded health is capped.
+Not in step 1 by design: personality, breath and "learns next" on the spirit page (steps 2–3); the goals after 정호
+("sleep at the inn", "go out at night", "see somebody grow up") are skipped until those exist, so the line goes
+straight to "fill the book".
+Earlier today (plan 02 polish, while Rob was out): the old broom became a once-only wild fight with 몽당빗자루;
+a closed browser between a lost fight and waking up now wakes you at the inn; the jars never leave only worn-out
+spirits on the team; soup heals the jars too; hunt decoys are always a different spirit from the target; team and
+jars rows keep long names on one line. PR #4 (roadmap, plans 03–05) merged.
 Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Render, 26 Dec 2026: 139 of 171 lines are recorded; the
 Gemini daily limit (100) stopped the rest. The 7 book pages wait for Rob to pick the `book` voice.
 `npm run audio:check` on the new clips: 9 "probably fine" (one model heard them right), 18 heard differently by both.
@@ -25,6 +35,12 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 20% heal being of what was lost, or the run being the walk out through all patches)?
 
 ## Missing or doubtful Korean
+- **Plan 03 step 1 lines, all `"ko": "TODO"` with English (the game shows the English in italics and says nothing):**
+  `content/forest/goals.json` (8 goals), `content/tips.json` (18 tips), `content/forest/script.json` → `menu`
+  (settings, talkSpeed, wordsWhen, wordsNow, wordsSecond, wordsAsk, helpKeys, helpTypes, helpTips, helpNoTips,
+  strongVs, weakVs) and → `team` (xp, moves, isFirst). `menu.help` is 도움말, as the plan names it.
+- `content/forest/clues.json`: each line can now take `"key": [...]`, the words that decide it (plan 03). Until then a
+  where line lights its place's name and a who line lights nothing.
 - The inn's tall white cat is now 티오 (was 태오), Rob's call, Dec 2026. Every particle is unchanged (both end in a
   vowel). The content session may want to glance at the 10 lines that name him in `content/forest/script.json`.
 - `content/forest/clues.json` still says `"reviewed": false`.
