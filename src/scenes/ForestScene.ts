@@ -644,9 +644,32 @@ export class ForestScene extends Phaser.Scene {
     if (c === "P" || c === "a") return this.inn?.talkToAloy();
     if (c === "J") return this.inn?.openJars();
     if (c === "C" || c === "t") return this.inn?.lookAtTheo();
-    if (c === "b" && !this.save.flags.broom) {
-      for (const line of forestScript.map.broom.slice(0, 2)) await this.talk(line);
+    if (c === "b" && !this.save.flags.broom) return this.wakeBroom();
+  }
+
+  /** It is not a broom. Once only: it wakes, the broom on the tree is gone, and it's a wild fight. */
+  private async wakeBroom(): Promise<void> {
+    const [a, b, woke] = forestScript.map.broom as Line[];
+    await this.talk(a);
+    await this.talk(b);
+    this.save.flags.broom = true;
+    this.store();
+    for (const e of this.items.filter((e) => e.it.tag === "broom")) {
+      this.tweens.add({ targets: e.img, y: e.img.y - 4, yoyo: true, repeat: 2, duration: 90, onComplete: () => e.img.destroy() });
     }
+    this.items = this.items.filter((e) => e.it.tag !== "broom");
+    this.swaying = this.swaying.filter((e) => e.it.tag !== "broom");
+    playSfx("whistle");
+    await this.talk(woke);
+    this.busy = true;
+    this.held = [];
+    this.buffered = undefined;
+    playSfx("brush");
+    await inkCover(260);
+    this.unpart();
+    const data: WildStart = { slot: this.slot, save: this.save, who: { ...this.map.broom, rare: false } };
+    this.scene.launch("wild", data);
+    this.scene.sleep();
   }
 
   /** A line in the box; spoken first when someone says it. */

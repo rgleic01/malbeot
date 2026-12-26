@@ -27,6 +27,8 @@ export class ForestMap {
   readonly height: number;
   readonly tile: number;
   readonly patches: Patch[];
+  /** Who the old broom really is. */
+  readonly broom: { id: string; level: number };
 
   constructor(text: string = layoutText, data: typeof mapJson = mapJson) {
     this.rows = text.split("\n").filter((r) => r.length > 0);
@@ -34,6 +36,7 @@ export class ForestMap {
     this.height = this.rows.length;
     if (this.rows.some((r) => r.length !== this.width)) throw new Error("layout.txt: every row must be the same length");
     this.tile = data.tile;
+    this.broom = { id: data.broom.id, level: data.broom.level };
     this.patches = data.patches.map((p) => ({ ...p, at: p.at as [number, number], levels: p.levels as [number, number], landmarks: p.landmarks as Patch["landmarks"], tiles: [] }));
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {

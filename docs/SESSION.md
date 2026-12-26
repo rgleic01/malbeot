@@ -3,6 +3,8 @@
 **Now:** plan 02 is built and played through: one silent evening per kitten, from the title to beating 정호 (a
 driver script with real key presses; the dev panel only skipped walks and made the first catch certain), 5–6 minutes
 each without walking, no page errors. Waiting for Rob to play it.
+The old broom (far north-east) now does what the plan says: E reads two lines, it opens its eyes and it's a wild
+fight with 몽당빗자루 (level 7, in map.json → `broom`), once only. I had left it at the two lines.
 One balance question for Rob: see the 정호 note below.
 Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Their lines aren't rendered yet: the Gemini daily limit
 (100) ran out; run `npm run audio` again after it resets (122 lines to make, so it takes two days), then
