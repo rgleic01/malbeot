@@ -1,0 +1,13 @@
+{
+  "$comment": "Six personalities (plan 03): one stat up a tenth, one down a tenth, never health. Everyone has one, wild spirits included; a kitten (and what it grows into) has the one in kittens. The Korean is as plan 03 gives it.",
+  "share": 0.1,
+  "personalities": {
+    "brave": { "ko": "용감하다", "en": "brave", "up": "attack", "down": "defence" },
+    "stubborn": { "ko": "고집이 세다", "en": "stubborn", "up": "attack", "down": "speed" },
+    "calm": { "ko": "차분하다", "en": "calm", "up": "defence", "down": "attack" },
+    "easygoing": { "ko": "느긋하다", "en": "easy-going", "up": "defence", "down": "speed" },
+    "timid": { "ko": "겁이 많다", "en": "timid", "up": "speed", "down": "attack" },
+    "hasty": { "ko": "성격이 급하다", "en": "hasty", "up": "speed", "down": "defence" }
+  },
+  "kittens": { "norangi": "brave", "pulkwaengi": "hasty", "godeungeo": "easygoing" }
+}

@@ -3,6 +3,7 @@ import spiritsJson from "../../content/battle/spirits.json";
 import movesJson from "../../content/battle/moves.json";
 import typesJson from "../../content/battle/types.json";
 import scriptJson from "../../content/battle/script.json";
+import personalitiesJson from "../../content/battle/personalities.json";
 
 export type Line = { ko: string; en: string };
 export type StatKey = "attack" | "defence";
@@ -19,6 +20,8 @@ export type Move = {
   foe?: Steps;
   heal?: number;
   uses?: number;
+  /** A trouble this move causes (plan 03): a trick always, an attack 20% of the time. */
+  trouble?: Trouble;
   ambush?: boolean;
   fx: string;
   text?: string;
@@ -44,6 +47,13 @@ export type Spirit = {
   odd?: Line;
   spellings?: string[];
 };
+
+export type Trouble = "sleepy" | "stomach" | "numb" | "burn";
+export type StatName = "attack" | "defence" | "speed";
+export type Personality = Line & { up: StatName; down: StatName };
+export const personalities = personalitiesJson.personalities as Record<string, Personality>;
+export const personalityShare = personalitiesJson.share;
+export const kittenPersonality = personalitiesJson.kittens as Record<string, string>;
 
 export type TypeInfo = { ko: string; en: string; color: string; strong: string[] };
 

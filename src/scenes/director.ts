@@ -160,7 +160,7 @@ export class Director {
     const views = { player: pv, rival: rv };
     // Burned spirits flicker now and then.
     const flicker = clock.onFrame(() => {
-      for (const side of ["player", "rival"] as const) if (b.fighter(side).burn && b.fighter(side).hp > 0 && Math.random() < 0.06) burnFlicker(this.host.fx, views[side]);
+      for (const side of ["player", "rival"] as const) if (b.fighter(side).trouble === "burn" && b.fighter(side).hp > 0 && Math.random() < 0.06) burnFlicker(this.host.fx, views[side]);
     });
     let winner: Side | undefined;
     while (!winner) {
@@ -315,7 +315,7 @@ export class Director {
       const e = events[i];
       if (e.k === "use") {
         const group: BattleEvent[] = [];
-        while (i + 1 < events.length && !["use", "faint", "burnTick"].includes(events[i + 1].k)) group.push(events[++i]);
+        while (i + 1 < events.length && !["use", "faint", "tick", "lost", "woke"].includes(events[i + 1].k)) group.push(events[++i]);
         const m = moves[e.move];
         const a = views[e.who];
         const d = views[other(e.who)];
@@ -355,18 +355,23 @@ export class Director {
           } else if (g.k === "holdOn") {
             playSfx("spring");
             await this.message(script.messages.holdOn, { ...vars, A: name(g.who) }, 700);
-          } else if (g.k === "burned") {
-            await this.message(script.messages.burned, { ...vars, B: name(g.who) }, 420);
+          } else if (g.k === "trouble") {
+            const line = { burn: script.messages.burned, sleepy: script.messages.gotSleepy, stomach: script.messages.gotStomach, numb: script.messages.gotNumb }[g.trouble];
+            await this.message(line, { ...vars, B: name(g.who) }, 420);
           } else if (g.k === "steps" || g.k === "heal" || g.k === "hide") {
             if (g.k === "steps" && !g.changed) await this.message(script.messages.noChange, vars, 420);
             else if (m.text && m.textEn) await this.message({ ko: m.text, en: m.textEn }, vars, 440);
           }
         }
-      } else if (e.k === "burnTick") {
-        burnFlicker(this.host.fx, views[e.who]);
+      } else if (e.k === "tick") {
+        if (e.trouble === "burn") burnFlicker(this.host.fx, views[e.who]);
         playSfx("burnTick");
         void this.hud.setHp(e.who, e.hp);
-        await this.message(script.messages.burnTick, { B: name(e.who) }, 380);
+        await this.message(e.trouble === "burn" ? script.messages.burnTick : script.messages.stomachTick, { B: name(e.who) }, 380);
+      } else if (e.k === "lost") {
+        await this.message(e.trouble === "sleepy" ? script.messages.dozing : script.messages.numbLost, { A: name(e.who) }, 520);
+      } else if (e.k === "woke") {
+        await this.message(script.messages.woke, { A: name(e.who) }, 420);
       } else if (e.k === "faint") {
         await faint(this.host.fx, views[e.who]);
         await this.message(script.messages.faint, { B: name(e.who) }, 600);

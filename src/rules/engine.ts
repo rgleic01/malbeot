@@ -3,7 +3,7 @@
  * choice comes from the `rng` passed in. tools/duel.mjs plays thousands of duels with this same
  * code, so the hot path (act, round) mutates fighters and only builds events when asked to.
  */
-import { moves, spirits, typeMultiplier, types, type Move, type StatKey, type Steps } from "./content";
+import { moves, personalities, personalityShare, spirits, typeMultiplier, types, type Move, type StatKey, type Steps, type Trouble } from "./content";
 
 export type Rng = () => number;
 export type Side = "player" | "rival";
@@ -16,6 +16,16 @@ export const RULES = {
   step: 1.5,
   range: { attack: [-1, 2], defence: [-2, 1] } as Record<StatKey, [number, number]>,
   burn: 1 / 16,
+  /** Upset stomach: the same bite as a burn, but it stays until soup. */
+  stomach: 1 / 16,
+  /** An attack that can cause a trouble does so this often; a trick always does. */
+  troubleChance: 0.2,
+  /** Sleepy: after each lost turn it wakes this often, and after this many lost turns it always does. */
+  wake: 0.5,
+  maxSleep: 3,
+  /** Numb: half speed, and a turn in four lost. */
+  numbSpeed: 0.5,
+  numbLose: 0.25,
   roll: [0.78, 1] as [number, number],
   ambush: 1.8,
   guard: 0.5,
@@ -36,7 +46,14 @@ export type Fighter = {
   hp: number;
   s: Stats;
   st: Record<StatKey, number>;
-  burn: boolean;
+  /** One trouble at a time (plan 03): sleepy, upset stomach, numb or burned. */
+  trouble: Trouble | null;
+  /** Turns lost to sleep so far. */
+  slept: number;
+  /** One of the six (content/battle/personalities.json), or none. */
+  personality?: string;
+  /** Breath left for each move that needs it (a player's spirit). Undefined: never runs out (opponents). */
+  breath?: Record<string, number>;
   /** Used 숨죽이기: the next attack goes first and hits ×1.8. */
   ambush: boolean;
   /** Used 숨죽이기 this turn: hits on it are halved. */
@@ -51,15 +68,41 @@ export type Fighter = {
   heldOn: boolean;
 };
 
-export function stats(id: string, level: number): Stats {
+export function stats(id: string, level: number, personality?: string): Stats {
   const b = spirits[id].base;
-  const s = (x: number) => Math.floor((2 * x * level) / 100) + 5;
+  const p = personality ? personalities[personality] : undefined;
+  const lean = (k: "attack" | "defence" | "speed") => (p?.up === k ? 1 + personalityShare : p?.down === k ? 1 - personalityShare : 1);
+  const s = (x: number, k: "attack" | "defence" | "speed") => Math.floor((Math.floor((2 * x * level) / 100) + 5) * lean(k));
   return {
     hp: Math.floor(((2 * b.hp * level) / 100 + level + 12) * RULES.hpMul),
-    attack: s(b.attack),
-    defence: s(b.defence),
-    speed: s(b.speed),
+    attack: s(b.attack, "attack"),
+    defence: s(b.defence, "defence"),
+    speed: s(b.speed, "speed"),
   };
+}
+
+/**
+ * Breath (숨, plan 03): how many times a move can be used before the next bowl of soup. Typed moves: 15 under power 60,
+ * 10 from 60 to 79, 5 from 80. Tricks: 10. The plain hit and 낮잠 (once a fight) need none: 0.
+ */
+export function breathMax(m: Move): number {
+  if (m.uses) return 0;
+  if (m.power && !m.type) return 0;
+  if (!m.power) return 10;
+  return m.power < 60 ? 15 : m.power < 80 ? 10 : 5;
+}
+
+/** Full breath for every move a spirit knows that needs it. */
+export function fullBreath(id: string, known: string[] = spirits[id].moves): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const m of known) if (breathMax(moves[m])) out[m] = breathMax(moves[m]);
+  return out;
+}
+
+/** True if the move needs breath and has none left. */
+export function outOfBreath(f: Fighter, id: string): boolean {
+  if (!f.breath || !breathMax(moves[id])) return false;
+  return (f.breath[id] ?? breathMax(moves[id])) <= 0;
 }
 
 export function typeMul(moveType: string | null, defender: string): number {
@@ -69,17 +112,27 @@ export function typeMul(moveType: string | null, defender: string): number {
   return 1;
 }
 
-export function makeFighter(id: string, level: number, side: Side = "player", options: { plain?: boolean; cantLose?: boolean } = {}): Fighter {
-  const s = stats(id, level);
+export type FighterOptions = { plain?: boolean; cantLose?: boolean; personality?: string; breath?: Record<string, number>; trouble?: Trouble | null };
+
+export function makeFighter(id: string, level: number, side: Side = "player", options: FighterOptions = {}): Fighter {
+  const s = stats(id, level, options.personality);
   return {
     side, id, level, type: spirits[id].type, max: s.hp, hp: s.hp, s,
-    st: { attack: 0, defence: 0 }, burn: false, ambush: false, guard: false, read: false, uses: {},
+    st: { attack: 0, defence: 0 }, trouble: options.trouble ?? null, slept: 0, personality: options.personality, breath: options.breath,
+    ambush: false, guard: false, read: false, uses: {},
     plain: options.plain ?? false, cantLose: options.cantLose ?? false, heldOn: false,
   };
 }
 
 export function copyFighter(f: Fighter): Fighter {
-  return { ...f, st: { ...f.st }, uses: { ...f.uses } };
+  return { ...f, st: { ...f.st }, uses: { ...f.uses }, breath: f.breath && { ...f.breath } };
+}
+
+/** The trouble a move can cause and how often: a trick always, an attack 20% (an old `burn` chance still counts). */
+export function troubleOf(m: Move): { trouble: Trouble; chance: number } | undefined {
+  if (m.trouble) return { trouble: m.trouble, chance: m.power ? RULES.troubleChance : 1 };
+  if (m.burn) return { trouble: "burn", chance: m.burn };
+  return undefined;
 }
 
 const stepMul = (n: number) => RULES.step ** n;
@@ -104,11 +157,13 @@ export type BattleEvent =
   | { k: "use"; who: Side; move: string }
   | { k: "hit"; who: Side; target: Side; move: string; damage: number; crit: boolean; eff: number; ambush: boolean; readDef: boolean; readAtk: boolean; hp: number; calc: DamageCalc }
   | { k: "holdOn"; who: Side }
-  | { k: "burned"; who: Side }
+  | { k: "trouble"; who: Side; trouble: Trouble }
+  | { k: "lost"; who: Side; trouble: Trouble }
+  | { k: "woke"; who: Side }
   | { k: "steps"; who: Side; target: Side; move: string; changed: boolean }
   | { k: "heal"; who: Side; amount: number; hp: number }
   | { k: "hide"; who: Side }
-  | { k: "burnTick"; who: Side; amount: number; hp: number }
+  | { k: "tick"; who: Side; trouble: Trouble; amount: number; hp: number }
   | { k: "faint"; who: Side };
 
 export type Sink = ((e: BattleEvent) => void) | undefined;
@@ -148,6 +203,7 @@ function takeDamage(d: Fighter, amount: number, sink: Sink): number {
 export function act(a: Fighter, d: Fighter, id: string, rng: Rng, sink?: Sink): void {
   const m = moves[id];
   a.uses[id] = (a.uses[id] ?? 0) + 1;
+  if (a.breath && breathMax(m)) a.breath[id] = Math.max(0, (a.breath[id] ?? breathMax(m)) - 1);
   sink?.({ k: "use", who: a.side, move: id });
   if (m.power) {
     const crit = rng() < (m.crit ?? RULES.crit);
@@ -165,10 +221,12 @@ export function act(a: Fighter, d: Fighter, id: string, rng: Rng, sink?: Sink): 
     } else {
       takeDamage(d, damage(a, d, m, { crit, scale, roll }), undefined);
     }
-    if (m.burn && !d.burn && d.hp > 0 && rng() < m.burn) {
-      d.burn = true;
-      sink?.({ k: "burned", who: d.side });
-    }
+  }
+  const t = troubleOf(m);
+  if (t && !d.trouble && d.hp > 0 && rng() < t.chance) {
+    d.trouble = t.trouble;
+    d.slept = 0;
+    sink?.({ k: "trouble", who: d.side, trouble: t.trouble });
   }
   if (m.self || m.foe) {
     const selfChanged = applySteps(a, m.self);
@@ -202,28 +260,53 @@ export function round(a: Fighter, b: Fighter, ma: string | null, mb: string, rng
   else {
     const pa = goesFirst(a, ma) ? 1 : 0;
     const pb = goesFirst(b, mb) ? 1 : 0;
-    const first = pa !== pb ? pa > pb : a.s.speed !== b.s.speed ? a.s.speed > b.s.speed : rng() < 0.5;
+    const sa = speedOf(a), sb = speedOf(b);
+    const first = pa !== pb ? pa > pb : sa !== sb ? sa > sb : rng() < 0.5;
     order = first ? [[a, b, ma], [b, a, mb]] : [[b, a, mb], [a, b, ma]];
   }
   for (const [x, y, m] of order) {
     if (x.hp <= 0 || y.hp <= 0) break;
+    if (!canAct(x, rng, sink)) continue;
     act(x, y, m, rng, sink);
     if (y.hp <= 0) sink?.({ k: "faint", who: y.side });
   }
   a.guard = b.guard = a.read = b.read = false;
   for (const x of [a, b]) {
-    if (x.burn && a.hp > 0 && b.hp > 0) {
+    const bite = x.trouble === "burn" ? RULES.burn : x.trouble === "stomach" ? RULES.stomach : 0;
+    if (bite && a.hp > 0 && b.hp > 0) {
       const before = x.hp;
-      takeDamage(x, Math.max(1, Math.round(x.max * RULES.burn)), sink);
-      sink?.({ k: "burnTick", who: x.side, amount: before - x.hp, hp: Math.max(0, x.hp) });
+      takeDamage(x, Math.max(1, Math.round(x.max * bite)), sink);
+      sink?.({ k: "tick", who: x.side, trouble: x.trouble!, amount: before - x.hp, hp: Math.max(0, x.hp) });
       if (x.hp <= 0) sink?.({ k: "faint", who: x.side });
     }
   }
 }
 
+/** Speed for who goes first: numb halves it. */
+export const speedOf = (f: Fighter) => (f.trouble === "numb" ? f.s.speed * RULES.numbSpeed : f.s.speed);
+
+/** Sleepy loses the turn (then wakes half the time, always after three); numb loses one turn in four. */
+function canAct(x: Fighter, rng: Rng, sink: Sink): boolean {
+  if (x.trouble === "sleepy") {
+    x.slept += 1;
+    sink?.({ k: "lost", who: x.side, trouble: "sleepy" });
+    if (x.slept >= RULES.maxSleep || rng() < RULES.wake) {
+      x.trouble = null;
+      x.slept = 0;
+      sink?.({ k: "woke", who: x.side });
+    }
+    return false;
+  }
+  if (x.trouble === "numb" && rng() < RULES.numbLose) {
+    sink?.({ k: "lost", who: x.side, trouble: "numb" });
+    return false;
+  }
+  return true;
+}
+
 /** Moves the spirit can pick now. */
 export function legalMoves(f: Fighter): string[] {
-  return spirits[f.id].moves.filter((m) => !(f.plain && moves[m].type) && (!moves[m].uses || (f.uses[m] ?? 0) < moves[m].uses!));
+  return spirits[f.id].moves.filter((m) => !(f.plain && moves[m].type) && (!moves[m].uses || (f.uses[m] ?? 0) < moves[m].uses!) && !outOfBreath(f, m));
 }
 
 /** True if the move is known but used up for this battle. */
