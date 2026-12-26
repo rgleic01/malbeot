@@ -139,12 +139,12 @@ export function rareChance(chain: number): number {
   return WILD.rare[0] + (WILD.rare[1] - WILD.rare[0]) * chainShare(chain);
 }
 
-/** Every wild spirit there is, by rarity. Adding one to spirits.json adds it here. */
-export function wildSpirits(): Record<Rarity, string[]> {
+/** Every wild spirit about at this time of day, by rarity. Adding one to spirits.json adds it here. */
+export function wildSpirits(time: "evening" | "night" = "evening"): Record<Rarity, string[]> {
   const out: Record<Rarity, string[]> = { often: [], sometimes: [], rarely: [] };
   for (const id of Object.keys(spirits)) {
     const r = rarityOf(id);
-    if (r) out[r].push(id);
+    if (r && (spirits[id].when ?? time) === time) out[r].push(id);
   }
   return out;
 }

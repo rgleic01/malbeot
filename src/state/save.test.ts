@@ -101,6 +101,15 @@ describe("moves in the save (plan 03 step 3)", () => {
     expect(back.team[0].breath.bulmeori).toBe(10);
   });
 
+  it("a placeholder move learned before the content came becomes the real one", () => {
+    const s = newSave("A", "norangi", { x: 0, y: 0 });
+    s.team[0].moves = ["apbal", "bulmeori", "eusdaegi", "p_norangi16"];
+    s.team[0].knew = ["apbal", "bulssi", "eusdaegi", "bulmeori", "p_norangi16"];
+    const back = parseSave(JSON.stringify(s))!;
+    expect(back.team[0].moves).toEqual(["apbal", "bulmeori", "eusdaegi", "tteugeounapbal"]);
+    expect(back.team[0].knew).toContain("tteugeounapbal");
+  });
+
   it("gives an old spirit the moves it had", () => {
     const old = { version: 1, name: "A", kitten: "godeungeo", at: { x: 1, y: 2 }, team: [{ id: "godeungeo", level: 12, xp: 0, hp: 20 }] };
     expect(parseSave(JSON.stringify(old))!.team[0].moves).toEqual(["baechigi", "mulbyeorak", "natjam", "ttansaenggak"]);

@@ -7,7 +7,7 @@
  *   2. add a migration from the previous version to MIGRATIONS,
  *   3. add a test with a real-looking old save to save.test.ts.
  */
-import { kittenPersonality, moves, personalities, spirits, type Trouble } from "../rules/content";
+import { kittenPersonality, moves, personalities, renamedMoves, spirits, type Trouble } from "../rules/content";
 import { fullBreath } from "../rules/engine";
 import type { Dir } from "../world/forest";
 
@@ -128,7 +128,7 @@ function check(raw: Raw): SaveData | null {
   if (typeof r.name !== "string" || typeof r.kitten !== "string" || !r.at || !Array.isArray(r.team) || r.team.length === 0) return null;
   const spirit = (s: Partial<SpiritSave>): SpiritSave => {
     const id = String(s.id);
-    const real = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((m): m is string => typeof m === "string" && !!moves[m]))] : []);
+    const real = (list: unknown) => (Array.isArray(list) ? [...new Set(list.map((m) => renamedMoves[m as string] ?? m).filter((m): m is string => typeof m === "string" && !!moves[m]))] : []);
     let known = real(s.moves).slice(0, 4);
     if (!known.length) known = [...(spirits[id]?.moves ?? [])];
     const knew = [...new Set([...real(s.knew), ...known])];

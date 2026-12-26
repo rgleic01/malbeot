@@ -1,0 +1,141 @@
+{
+  "$comment": "The people on the road (plan 03 step 5). Each id is also their figure in public/assets/walkers and their voice in content/voices.json. Order: call (heard first, before they walk up), meet (the first time only), ask, then you say now or later (later gets laterReply). start opens the fight. youWin then gift the first time; after that again, againYouWin, againYouLose. idle: pick one when you talk to them and they aren't up for a match. shouts: each person's own, used instead of 정호's. The taffy seller's all have two parts, and the second part can change the answer. now and later are your lines and aren't spoken aloud.",
+  "reviewed": false,
+  "people": {
+    "bamjumneun": {
+      "name": { "ko": "밤 줍는 아이", "en": "Child gathering chestnuts" },
+      "when": "evening",
+      "where": "the path west of the inn",
+      "team": [["solbangul", 6], ["kkachi", 6]],
+      "prize": {"riceballs": 3},
+      "call": { "ko": "거기! 잠깐만!", "en": "You there! Wait a second!" },
+      "meet": { "ko": "너도 친구들하고 다녀? 나도야!", "en": "You go around with friends too? So do I!" },
+      "ask": { "ko": "나하고 한판 할래?", "en": "Want to have a match with me?" },
+      "now": { "ko": "좋아, 하자!", "en": "All right, let’s!" },
+      "later": { "ko": "나중에 하자.", "en": "Let’s do it later." },
+      "laterReply": { "ko": "알았어! 나는 여기서 밤 줍고 있을게!", "en": "OK! I’ll be here picking up chestnuts!" },
+      "start": { "ko": "간다! 울기 없기!", "en": "Here I come! No crying!" },
+      "youWin": { "ko": "졌다! 너 진짜 세다!", "en": "I lost! You’re really strong!" },
+      "gift": { "ko": "이거 가져가. 엄마가 싸 준 주먹밥이야. 나는 배불러.", "en": "Take these. They’re rice balls my mum packed for me. I’m full." },
+      "youLose": { "ko": "이겼다! 엄마한테 말해야지!", "en": "I won! I’m going to tell my mum!" },
+      "again": { "ko": "또 왔네? 나 그동안 연습했어!", "en": "You’re back? I’ve been practising!" },
+      "againYouWin": { "ko": "또 졌어… 밤이나 주워야지.", "en": "Lost again… I’ll just go and pick up chestnuts." },
+      "againYouLose": { "ko": "봤지? 연습하면 되는 거야!", "en": "See? Practice is all it takes!" },
+      "idle": [
+        { "ko": "큰 밤에는 벌레가 있대. 그래도 나는 큰 게 좋아.", "en": "They say the big chestnuts have worms in them. I like the big ones anyway." },
+        { "ko": "밤송이는 발로 밟고 까는 거야. 손으로 하면 아파.", "en": "You open a burr by stepping on it. If you use your hands, it hurts." }
+      ],
+      "shouts": [
+        { "stance": "dodge", "ko": "높이 뛰어!", "en": "Jump high!" },
+        { "stance": "block", "ko": "그냥 앞으로 쾅!", "en": "Just go forward and bang!" },
+        { "stance": "counter", "ko": "아직 가지 마! 기다려!", "en": "Don’t go yet! Wait!" },
+        { "stance": "dodge", "ko": "멀리서 밤 던져!", "en": "Throw chestnuts from far away!" }
+      ]
+    },
+    "namukkun": {
+      "name": { "ko": "나무꾼", "en": "Woodcutter" },
+      "when": "evening",
+      "where": "the chestnut grove",
+      "team": [["dukkeobi", 7], ["solbangul", 8]],
+      "prize": {"opens": "clearing"},
+      "call": { "ko": "어이.", "en": "Hey." },
+      "meet": { "ko": "친구가 많구나.", "en": "You’ve got a lot of friends." },
+      "ask": { "ko": "한판 할까?", "en": "Shall we have a match?" },
+      "now": { "ko": "네, 해요!", "en": "Yes, let’s!" },
+      "later": { "ko": "나중에 할게요.", "en": "I’ll do it later." },
+      "laterReply": { "ko": "그래. 나는 여기 있다.", "en": "Fine. I’ll be here." },
+      "start": { "ko": "와라.", "en": "Come on, then." },
+      "youWin": { "ko": "졌다. 잘하네.", "en": "I lost. You’re good." },
+      "gift": { "ko": "저쪽에 나무가 쓰러져서 길이 막혔지? 내가 치워 줄게.", "en": "A tree’s down over there and it’s blocking the path, isn’t it? I’ll move it for you." },
+      "youLose": { "ko": "아직 멀었다. 밥 먹고 다시 와라.", "en": "You’ve got a long way to go. Eat something and come back." },
+      "again": { "ko": "또 왔구나.", "en": "You’re back." },
+      "againYouWin": { "ko": "음. 졌다.", "en": "Hm. I lost." },
+      "againYouLose": { "ko": "음. 이겼다.", "en": "Hm. I won." },
+      "idle": [
+        { "ko": "나무는 말이 없어서 좋다.", "en": "What I like about trees is that they don’t talk." },
+        { "ko": "…바람이 차다.", "en": "…The wind’s cold." }
+      ],
+      "shouts": [
+        { "stance": "block", "ko": "밀어!", "en": "Push!" },
+        { "stance": "dodge", "ko": "위로!", "en": "Up!" },
+        { "stance": "counter", "ko": "기다려.", "en": "Wait." },
+        { "stance": "dodge", "ko": "뒤로 돌아!", "en": "Round the back!" },
+        { "stance": "block", "ko": "똑바로 가!", "en": "Go straight!" }
+      ]
+    },
+    "yakcho": {
+      "name": { "ko": "약초 캐는 아주머니", "en": "Woman digging herbs" },
+      "when": "evening",
+      "where": "the path along the top",
+      "team": [["mikkuraji", 8], ["banditbul", 8], ["kkachi", 8]],
+      "prize": {"rumour": true},
+      "call": { "ko": "저기요, 잠깐만요.", "en": "Excuse me, just a moment." },
+      "meet": { "ko": "어머, 이렇게 깊은 데까지 왔어요?", "en": "My, you’ve come all this way into the forest?" },
+      "ask": { "ko": "괜찮으면 저하고 한판 하실래요?", "en": "If you don’t mind, would you like to have a match with me?" },
+      "now": { "ko": "네, 좋아요!", "en": "Yes, I’d love to!" },
+      "later": { "ko": "나중에 할게요.", "en": "I’ll do it later." },
+      "laterReply": { "ko": "그럼요. 천천히 하세요. 저는 약초를 더 캐고 있을게요.", "en": "Of course. Take your time. I’ll be digging some more herbs." },
+      "start": { "ko": "그럼 잘 부탁해요.", "en": "Then I’m looking forward to it." },
+      "youWin": { "ko": "어머, 졌네요. 정말 잘하시네요.", "en": "Oh my, I lost. You’re really very good." },
+      "gift": { "ko": "재미있는 이야기를 하나 들었는데, 해 줄까요?", "en": "I heard something interesting. Shall I tell you?" },
+      "youLose": { "ko": "제가 이겼네요. 다친 데는 없어요?", "en": "It looks like I won. You’re not hurt anywhere, are you?" },
+      "again": { "ko": "또 만났네요. 오늘도 한판 할까요?", "en": "We meet again. Shall we have a match today, too?" },
+      "againYouWin": { "ko": "오늘도 제가 졌네요. 그럼 이야기를 하나 더 해 줄게요.", "en": "I lost again today. Then I’ll tell you one more story." },
+      "againYouLose": { "ko": "오늘은 제가 운이 좋았네요.", "en": "I was lucky today." },
+      "idle": [
+        { "ko": "이 풀은 아주 쓰지만, 배탈이 났을 때 먹으면 좋아요.", "en": "This herb is very bitter, but it’s good for an upset stomach." },
+        { "ko": "뛰지 말고 천천히 걸으세요. 돌이 미끄러워요.", "en": "Don’t run, walk slowly. The stones are slippery." }
+      ],
+      "shouts": [
+        { "stance": "dodge", "ko": "멀리서 살살 뿌려 주세요!", "en": "Sprinkle it gently from a distance, please!" },
+        { "stance": "block", "ko": "앞으로 쭉 가 보세요!", "en": "Go straight ahead, please!" },
+        { "stance": "counter", "ko": "서두르지 마세요. 천천히 준비하세요.", "en": "Please don’t rush. Take your time getting ready." },
+        { "stance": "dodge", "ko": "위에서 살짝 내려앉으세요!", "en": "Come down lightly from above, please!" },
+        { "stance": "block", "ko": "겁내지 말고 그대로 부딪치세요!", "en": "Don’t be afraid, just run right into it, please!" }
+      ]
+    },
+    "yeotjangsu": {
+      "name": { "ko": "길 잃은 엿장수", "en": "Taffy seller who’s lost" },
+      "when": "night",
+      "where": "by the bridge",
+      "team": [["mongdang", 11], ["mikkuraji", 11], ["banditbul", 12]],
+      "prize": {"taffy": true},
+      "call": { "ko": "거기 누구세요? 사람이에요, 귀신이에요?", "en": "Who’s there? Are you a person or a ghost?" },
+      "meet": { "ko": "아이고, 사람이다! 길을 잃은 지 벌써 사흘이에요. 사흘 동안 부엉이하고만 이야기했어요.", "en": "Oh, thank goodness, a person! It’s been three days since I got lost. I’ve had nobody to talk to but the owl for three days." },
+      "ask": { "ko": "심심해서 그러는데, 한판만 하고 가면 안 돼요?", "en": "I’m so bored. Couldn’t you stay for just one match?" },
+      "now": { "ko": "좋아요, 해요!", "en": "All right, let’s!" },
+      "later": { "ko": "지금은 안 돼요.", "en": "I can’t right now." },
+      "laterReply": { "ko": "그럼 이따가 꼭 오세요! 저는 아무 데도 못 가요. 길을 모르니까요!", "en": "Then be sure to come later! I can’t go anywhere. I don’t know the way!" },
+      "start": { "ko": "자, 자, 엿장수 마음대로 갑니다!", "en": "Step right up! The taffy seller does as he pleases!" },
+      "youWin": { "ko": "아이고, 졌다! 그래도 이렇게 재미있는 밤은 처음이에요.", "en": "Oh dear, I lost! Still, I’ve never had such a fun night." },
+      "gift": { "ko": "자, 엿 받으세요. 한 사람에 하나씩! 이거 먹으면 숨이 안 차요.", "en": "Here, have some taffy. One each! Eat this and you won’t get out of breath." },
+      "youLose": { "ko": "이겼다! 사흘 만에 처음으로 좋은 일이 생겼네요!", "en": "I won! It’s the first good thing that’s happened in three days!" },
+      "again": { "ko": "또 왔어요? 저는 아직도 여기 있어요. 저 나무를 오늘만 열 번 봤어요.", "en": "You’re back? I’m still here. I’ve seen that tree ten times today alone." },
+      "againYouWin": { "ko": "아이고, 길도 잃고 시합도 지고!", "en": "Oh dear, first I lose my way and then I lose the match!" },
+      "againYouLose": { "ko": "오늘은 제가 이겼네요. 이제 길만 찾으면 되는데…", "en": "I won today. Now if I could only find the way…" },
+      "idle": [
+        { "ko": "가위 소리 들었어요? 철컥철컥! 그런데 손님은 안 오고 부엉이만 와요.", "en": "Did you hear my scissors? Snip, snip! But no customers come, only the owl." },
+        { "ko": "다리만 건너면 된다고 했는데, 다리가 몇 개예요? 하나요? 그럴 리가 없어요.", "en": "They told me I only had to cross the bridge. How many bridges are there? One? That can’t be right." }
+      ],
+      "shouts": [
+        { "stance": "dodge", "ko": "앞으로 가는 줄 알았지? 아니야, 위로 뛰어!", "en": "You thought we were going forward, didn’t you? No, jump up!" },
+        { "stance": "block", "ko": "높이 뛰고 싶지? 참아! 그냥 정면으로 들이받아!", "en": "You want to jump high, don’t you? Hold it! Just ram it head-on!" },
+        { "stance": "counter", "ko": "가위 소리가 세 번 나면 가는 거야! 아직, 아직!", "en": "When the scissors snip three times, we go! Not yet, not yet!" },
+        { "stance": "dodge", "ko": "가까이 가면 손해야! 멀리서 던져!", "en": "Get close and we lose out! Throw it from far away!" },
+        { "stance": "block", "ko": "뒤로 돌면 다리만 아프지! 똑바로 밀어붙여!", "en": "Going round the back only makes your legs hurt! Push straight ahead!" },
+        { "stance": "counter", "ko": "급할 거 없어! 하나, 둘, 셋 세고 나서 하자!", "en": "No need to hurry! Let’s count one, two, three first!" },
+        { "stance": "dodge", "ko": "내가 앞에서 노래할 테니까 너는 뒤로 돌아가!", "en": "I’ll sing out in front, so you go round behind!" },
+        { "stance": "block", "ko": "옆도 아니고 뒤도 아니고 앞이야, 앞! 달려!", "en": "Not the side, not the back, it’s the front, the front! Run!" }
+      ]
+    }
+  },
+  "$rumours": "Heard from the woman digging herbs, one by one, never the same one twice in a row. The id is the patch in map.json (clearing is the one the woodcutter opens: skip it until then). Voice: yakcho.",
+  "rumours": {
+    "inn": { "ko": "주막에서 제일 가까운 풀숲 있잖아요. 거기에 귀한 손님이 왔대요.", "en": "You know the patch of grass closest to the inn? They say a rare guest has turned up there." },
+    "bridge": { "ko": "다리를 건너면 바로 풀숲이 나오잖아요. 누가 거기서 처음 보는 애를 만났대요.", "en": "You know the grass just after you cross the bridge? Somebody met one there that they’d never seen before." },
+    "grove": { "ko": "밤나무 숲에 한번 가 보세요. 못 보던 애가 거기 산대요.", "en": "Try going to the chestnut grove. They say somebody new is living there." },
+    "shrine": { "ko": "서낭당 옆 풀숲에서 요즘 이상한 소리가 난대요.", "en": "They say there have been strange sounds lately in the grass by the shrine." },
+    "spring": { "ko": "샘물이 나오는 데 아시지요? 그 옆 풀숲에 누가 숨어 있대요.", "en": "You know where the spring water comes out? They say somebody’s hiding in the grass beside it." },
+    "clearing": { "ko": "나무꾼 아저씨가 나무를 치워 준 데 있지요? 거기가 요즘 재미있대요.", "en": "You know the place where the woodcutter cleared the tree away? They say it’s been interesting there lately." }
+  }
+}
