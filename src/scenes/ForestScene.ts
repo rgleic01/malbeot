@@ -13,7 +13,7 @@ import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
 import { Rustling, type Spot } from "../world/rustle";
-import { addCaught, healAll, maxHp } from "../rules/wild";
+import { addCaught, allOut, healAll, maxHp } from "../rules/wild";
 import { eraseSlot } from "../state/save";
 import { forestDevOn, mountForestDev, type CatchMode } from "../ui/forestDev";
 import { inkCover } from "../ui/inkWipe";
@@ -250,6 +250,8 @@ export class ForestScene extends Phaser.Scene {
       this.say.destroy();
     });
     if (data.fresh) void this.arrive();
+    // Closed in the moment between a lost fight and waking up: wake up now.
+    else if (allOut(this.save.team)) void this.wakeAtInn();
     if (import.meta.env.DEV) (window as unknown as { forest: ForestScene }).forest = this;
   }
 
@@ -555,23 +557,28 @@ export class ForestScene extends Phaser.Scene {
       await this.talk(forestScript.hunt.unlocked);
     }
     if (end === "beat" && !this.save.flags.shortcut) await this.openShortcut();
-    if (end === "out" || end === "lost") {
-      healAll(this.save.team);
-      const p = this.map.find("P")!;
-      this.you.tx = p.x;
-      this.you.ty = p.y + 2;
-      this.you.place();
-      this.you.face("up");
-      const k = this.behind(this.you.tx, this.you.ty, "up");
-      this.kitten.tx = k.x;
-      this.kitten.ty = k.y;
-      this.kitten.place();
-      this.rustling = new Rustling(this.map);
-      this.rview.keep([]);
-      this.store();
-      await clock.wait(400);
-      for (const line of forestScript.aloy.wake as Line[]) await this.talk(line, forestScript.aloy.name as Line, "aloy");
-    }
+    if (end === "out" || end === "lost") await this.wakeAtInn();
+    this.busy = false;
+  }
+
+  /** Everyone worn out: you wake at the inn, healed, with nothing lost. */
+  private async wakeAtInn(): Promise<void> {
+    this.busy = true;
+    healAll(this.save.team);
+    const p = this.map.find("P")!;
+    this.you.tx = p.x;
+    this.you.ty = p.y + 2;
+    this.you.place();
+    this.you.face("up");
+    const k = this.behind(this.you.tx, this.you.ty, "up");
+    this.kitten.tx = k.x;
+    this.kitten.ty = k.y;
+    this.kitten.place();
+    this.rustling = new Rustling(this.map);
+    this.rview.keep([]);
+    this.store();
+    await clock.wait(400);
+    for (const line of forestScript.aloy.wake as Line[]) await this.talk(line, forestScript.aloy.name as Line, "aloy");
     this.busy = false;
   }
 
@@ -686,7 +693,6 @@ export class ForestScene extends Phaser.Scene {
 
   // ── 정호 at the shrine ───────────────────────────────────────────────────
 
-  /** He turns to you. Alone, he sends you off for friends; otherwise it's a match (one more, once you've beaten him). */
   // ── ?dev=forest ──────────────────────────────────────────────────────────
 
   private mountDev(): void {
@@ -770,6 +776,7 @@ export class ForestScene extends Phaser.Scene {
     );
   }
 
+  /** He turns to you. Alone, he sends you off for friends; otherwise it's a match (one more, once you've beaten him). */
   private async meetJeongho(): Promise<void> {
     const j = this.jeongho!;
     const back: Record<Dir, Dir> = { up: "down", down: "up", left: "right", right: "left" };

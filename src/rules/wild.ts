@@ -182,9 +182,9 @@ export function toFront(team: Member[], i: number): void {
   team.unshift(m);
 }
 
-/** Team member i goes to rest in a jar. Refused for the last one: you always bring at least one. */
+/** Team member i goes to rest in a jar. Refused for the last one who can still fight: you always bring at least one. */
 export function toJar(team: Member[], jars: Member[], i: number): "ok" | "last" {
-  if (team.length <= 1) return "last";
+  if (team.length <= 1 || team.every((m, k) => k === i || m.hp <= 0)) return "last";
   jars.push(...team.splice(i, 1));
   return "ok";
 }

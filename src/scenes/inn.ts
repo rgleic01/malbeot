@@ -148,6 +148,7 @@ export class InnYard {
     await this.theoRuns();
     playSfx("heal");
     healAll(save.team);
+    healAll(save.jars);
     await this.say(pickOne(A.serve as Line[]));
     if (save.charms < WILD.charms) {
       save.charms = WILD.charms;

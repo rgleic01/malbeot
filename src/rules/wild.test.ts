@@ -167,4 +167,14 @@ describe("arranging the team", () => {
     expect(fromJar(team, jars, 0)).toBe("ok");
     expect(team.length).toBe(6);
   });
+
+  it("never leaves only worn-out spirits on the team", async () => {
+    const { toJar } = await import("./wild");
+    const tired = { ...member("norangi", 6), hp: 0 };
+    const team = [tired, member("solbangul", 5)];
+    const jars: Member[] = [];
+    expect(toJar(team, jars, 1)).toBe("last");
+    expect(toJar(team, jars, 0)).toBe("ok");
+    expect(team.map((m) => m.id)).toEqual(["solbangul"]);
+  });
 });
