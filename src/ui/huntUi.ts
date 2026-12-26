@@ -7,6 +7,7 @@ import type { Line } from "../rules/content";
 import type { Hunt } from "../world/hunt";
 import { forestScript } from "../world/forestContent";
 import { bi } from "./lang";
+import { wordsDelay } from "./settings";
 
 const H = forestScript.hunt as unknown as Record<string, Line>;
 
@@ -24,7 +25,7 @@ export class ClueBox {
       `<div class="clue-title">${bi(H.name)}</div>` +
       `<div class="clue-text"><span class="veiled">· · ·</span></div>` +
       (bell ? `<div class="clue-bell">${bi(H.bell)}</div>` : "") +
-      `<div class="clue-keys"><b>R</b> hear again, twice: ${bi(H.slower)} · <b>F</b> ${bi(H.stop)}</div>`;
+      `<div class="clue-keys"><b>R</b> hear again, twice: ${bi(H.slower)}${wordsDelay() === undefined ? " · <b>H</b> show the words" : ""} · <b>F</b> ${bi(H.stop)}</div>`;
     parent.append(this.root);
     void this.play(1);
   }
@@ -34,15 +35,23 @@ export class ClueBox {
     const token = ++this.token;
     const text = this.root.querySelector(".clue-text")!;
     const show = () => {
-      if (token === this.token || text.querySelector(".veiled")) text.innerHTML = this.lines.map((l) => `<div>${bi(l)}</div>`).join("");
+      if (token === this.token || text.querySelector(".veiled")) this.reveal();
     };
     if (sound.isMuted()) return show();
-    void clock.wait(1000).then(show);
+    // The words follow when the settings say: at once, a second later, or only when asked (H).
+    const delay = wordsDelay();
+    if (delay !== undefined) void clock.wait(delay).then(show);
     for (let i = 0; i < this.lines.length; i++) {
       if (token !== this.token) return;
       await speak(this.lines[i].ko, { voice: "clue", rate: 0.95 * rate }).catch(() => undefined);
       if (i < this.lines.length - 1) await clock.wait(350);
     }
+  }
+
+  /** The clue's words on screen (H, or when the settings say). */
+  reveal(): void {
+    const text = this.root.querySelector(".clue-text");
+    if (text) text.innerHTML = this.lines.map((l) => `<div>${bi(l)}</div>`).join("");
   }
 
   /** R: again; R twice in a row: slower. */

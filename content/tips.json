@@ -1,0 +1,23 @@
+{
+  "$comment": "One line for each rule, the first time it matters (plan 03). trigger = the moment the game fires it (src/ui/tips.ts lists them). topic = where it sits in Esc → Help. Tips always show their English, even with T off. Never two at once. Korean: the content session writes it; until then TODO shows the English.",
+  "tips": [
+    { "id": "walk", "trigger": "forest", "topic": "keys", "line": { "ko": "TODO", "en": "Arrows or WASD walk, Shift runs, E talks and looks. Esc has help and settings." } },
+    { "id": "english", "trigger": "talk", "topic": "english", "line": { "ko": "TODO", "en": "T shows the English under every line. It’s always free." } },
+    { "id": "rustle", "trigger": "rustle", "topic": "grass", "line": { "ko": "TODO", "en": "Something rustles. Its sound word says who it is. Step on the spot to meet it; if nothing rustles, nothing’s there." } },
+    { "id": "wild", "trigger": "wild", "topic": "catching", "line": { "ko": "TODO", "en": "A wild spirit: 1 fight, 2 lay a charm to catch it, 3 swap, 4 run." } },
+    { "id": "types", "trigger": "moves", "topic": "types", "line": { "ko": "TODO", "en": "Each type hits two others hard. Once you’ve met a spirit, a mark by each move says strong, even or weak. Esc → Help has all eight." } },
+    { "id": "charm", "trigger": "charm", "topic": "catching", "line": { "ko": "TODO", "en": "Listen to its name and pick the spelling. Right helps, wrong costs nothing. A tired spirit is easier to catch." } },
+    { "id": "charms", "trigger": "charmsLow", "topic": "charms", "line": { "ko": "TODO", "en": "Charms are running low. A bowl of soup at the inn fills them up to ten." } },
+    { "id": "book", "trigger": "caught", "topic": "catching", "line": { "ko": "TODO", "en": "It has a page in your book now. B opens the book; R reads a page aloud." } },
+    { "id": "team", "trigger": "team2", "topic": "team", "line": { "ko": "TODO", "en": "C shows your team: Enter opens a friend’s page. In a fight, 3 swaps (it costs your turn)." } },
+    { "id": "tired", "trigger": "fainted", "topic": "team", "line": { "ko": "TODO", "en": "Worn out: send the next one. If everyone is, you wake up at the inn with nothing lost." } },
+    { "id": "jars", "trigger": "jar", "topic": "team", "line": { "ko": "TODO", "en": "The team is full, so the new friend rests in a jar in the inn yard. E on the jars swaps friends." } },
+    { "id": "inn", "trigger": "aloyMenu", "topic": "inn", "line": { "ko": "TODO", "en": "A bowl of soup heals everyone, fills your charms up to ten and saves. It goes on your tab." } },
+    { "id": "hunt", "trigger": "huntUnlocked", "topic": "hunt", "line": { "ko": "TODO", "en": "Sound hunt: press F by tall grass. Listen to the clue and step on the spot it describes. R hears it again, twice for slower." } },
+    { "id": "chain", "trigger": "chain2", "topic": "chain", "line": { "ko": "TODO", "en": "Right picks in a row make a chain: more XP and rarer spirits. A wrong pick drops it by one, never to zero." } },
+    { "id": "bell", "trigger": "bell", "topic": "bell", "line": { "ko": "TODO", "en": "A bell: one of the spots holds a 별난 spirit, in rare colours. Going to it never costs your chain." } },
+    { "id": "shout", "trigger": "shout", "topic": "shouts", "line": { "ko": "TODO", "en": "A shout says his next move. Q block, W dodge, E strike first, then your move. Read it right and you take half and hit harder." } },
+    { "id": "breath", "trigger": "breath", "topic": "breath", "line": { "ko": "TODO", "en": "숨 (breath): typed moves run out until your next bowl of soup. The plain hit never does." } },
+    { "id": "saving", "trigger": "saved", "topic": "saving", "line": { "ko": "TODO", "en": "The game saves after every fight, catch and bowl of soup, and when you go back to the title." } }
+  ]
+}

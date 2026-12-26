@@ -186,6 +186,19 @@
     "toTitle": { "ko": "처음 화면으로", "en": "Back to the title screen" },
     "saved": { "ko": "저장했다.", "en": "Saved." },
     "sound": { "ko": "소리", "en": "Sound" },
-    "words": { "ko": "글자 보기", "en": "Show the words" }
+    "words": { "ko": "글자 보기", "en": "Show the words" },
+    "help": { "ko": "도움말", "en": "Help" },
+    "settings": { "ko": "TODO", "en": "Settings" },
+    "talkSpeed": { "ko": "TODO", "en": "How fast people talk" },
+    "wordsWhen": { "ko": "TODO", "en": "When the words appear" },
+    "wordsNow": { "ko": "TODO", "en": "At once" },
+    "wordsSecond": { "ko": "TODO", "en": "After a second" },
+    "wordsAsk": { "ko": "TODO", "en": "When I ask (H)" },
+    "helpKeys": { "ko": "TODO", "en": "Keys" },
+    "helpTypes": { "ko": "TODO", "en": "Types" },
+    "helpTips": { "ko": "TODO", "en": "What you’ve learned so far" },
+    "helpNoTips": { "ko": "TODO", "en": "Nothing yet. Tips appear the first time something matters." },
+    "strongVs": { "ko": "TODO", "en": "strong against" },
+    "weakVs": { "ko": "TODO", "en": "hit hard by" }
   }
 }

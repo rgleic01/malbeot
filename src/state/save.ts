@@ -33,6 +33,10 @@ export type SaveData = {
   flags: { shortcut: boolean; broom: boolean; jeongho: boolean; hunt: boolean; aloy: boolean; met: boolean; eggs: boolean; hunted: boolean };
   /** Spirits caught the last time 에일로이 saw you, so she notices a new one. */
   innFriends: number;
+  /** Tips already shown (content/tips.json ids). */
+  tipsSeen: string[];
+  /** The Esc menu's two settings: how fast people talk, and when a spoken line's words appear. */
+  settings: { speed: number; words: "now" | "second" | "ask" };
   savedAt: number;
 };
 
@@ -45,6 +49,8 @@ export function newSave(name: string, kitten: string, at: { x: number; y: number
     charms: 10, chain: 0, tab: 0,
     flags: { shortcut: false, broom: false, jeongho: false, hunt: false, aloy: false, met: false, eggs: false, hunted: false },
     innFriends: 1,
+    tipsSeen: [],
+    settings: { speed: 1, words: "second" },
     savedAt: Date.now(),
   };
 }
@@ -92,6 +98,11 @@ function check(raw: Raw): SaveData | null {
     tab: num(r.tab, 0),
     flags: { shortcut: !!r.flags?.shortcut, broom: !!r.flags?.broom, jeongho: !!r.flags?.jeongho, hunt: !!r.flags?.hunt, aloy: !!r.flags?.aloy, met: !!r.flags?.met, eggs: !!r.flags?.eggs, hunted: !!r.flags?.hunted || num(r.chain, 0) > 0 },
     innFriends: num(r.innFriends, 1),
+    tipsSeen: Array.isArray(r.tipsSeen) ? r.tipsSeen.filter((t): t is string => typeof t === "string") : [],
+    settings: {
+      speed: [0.75, 0.85, 1].includes(r.settings?.speed as number) ? r.settings!.speed : 1,
+      words: (["now", "second", "ask"] as const).includes(r.settings?.words as "now") ? r.settings!.words : "second",
+    },
     savedAt: num(r.savedAt, 0),
   };
 }

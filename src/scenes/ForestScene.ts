@@ -26,6 +26,9 @@ import { chainAfter, planHunt, type Clues, type Hunt, type HuntSpot } from "../w
 import { wakingPatch } from "../world/rustle";
 import { ChainBadge, ClueBox } from "../ui/huntUi";
 import { GoalLine } from "../ui/goalUi";
+import { HelpPanel, SettingsPanel } from "../ui/help";
+import { bindSettings } from "../ui/settings";
+import { tip } from "../ui/tips";
 import { currentGoal } from "../rules/goals";
 import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
@@ -206,6 +209,7 @@ export class ForestScene extends Phaser.Scene {
     this.save = saved;
     capHp(this.save.team);
     capHp(this.save.jars);
+    bindSettings(this.save.settings);
     this.held = [];
     this.items = [];
     this.tall = [];
@@ -272,9 +276,10 @@ export class ForestScene extends Phaser.Scene {
       window.removeEventListener("blur", this.releaseAll);
       this.say.destroy();
     });
-    if (data.fresh) void this.arrive();
+    if (data.fresh) void this.arrive().then(() => tip(this.save, "forest"));
     // Closed in the moment between a lost fight and waking up: wake up now.
     else if (allOut(this.save.team)) void this.wakeAtInn();
+    else void clock.wait(1200).then(() => tip(this.save, "forest"));
     if (import.meta.env.DEV) (window as unknown as { forest: ForestScene }).forest = this;
   }
 
@@ -396,6 +401,9 @@ export class ForestScene extends Phaser.Scene {
         return;
       case "KeyR":
         this.hunt?.box.again();
+        return;
+      case "KeyH":
+        this.hunt?.box.reveal();
         return;
       case "KeyC":
         if (!this.busy && !this.you.moving) {
@@ -538,6 +546,7 @@ export class ForestScene extends Phaser.Scene {
     this.rview.keep(this.rustling.spots);
     if (fresh.length) {
       this.rview.add(fresh);
+      tip(this.save, "rustle");
       // Ears up: a little hop toward the sound.
       const s = fresh[0];
       this.kitten.face(toward(this.kitten.tx, this.kitten.ty, s.x, s.y));
@@ -569,6 +578,7 @@ export class ForestScene extends Phaser.Scene {
     this.lastClue = { who: plan.clue.who?.ko, where: plan.clue.where.ko };
     playSfx("whistle");
     this.hunt = { plan, shown, box: new ClueBox(this.ui, plan) };
+    if (plan.spots.some((s) => s.who.rare)) tip(this.save, "bell");
     // The kitten's ears go up.
     this.tweens.add({ targets: this.kitten.sprite, y: this.kitten.sprite.y - 2, duration: 70, yoyo: true });
   }
@@ -586,6 +596,7 @@ export class ForestScene extends Phaser.Scene {
     const before = this.save.chain;
     this.save.chain = chainAfter(before, spot);
     this.save.flags.hunted = true;
+    if (this.save.chain >= 2) tip(this.save, "chain2");
     this.endHunt();
     const H = forestScript.hunt as unknown as Record<string, Line>;
     if (spot.target) {
@@ -636,9 +647,12 @@ export class ForestScene extends Phaser.Scene {
       await clock.wait(400);
       playSfx("learn");
       await this.talk(forestScript.hunt.unlocked);
+      tip(this.save, "huntUnlocked");
     }
     if (end === "beat" && !this.save.flags.shortcut) await this.openShortcut();
     if (end === "out" || end === "lost") await this.wakeAtInn();
+    tip(this.save, "saved");
+    if (this.save.team.length >= 2) tip(this.save, "team2");
     this.busy = false;
   }
 
@@ -767,6 +781,7 @@ export class ForestScene extends Phaser.Scene {
     this.busy = true;
     this.held = [];
     const shown = this.say.show(line, who, vars);
+    if (who) tip(this.save, "talk");
     if (voice && !sound.isMuted()) void speak(line.ko, { voice }).catch(() => undefined);
     await shown;
     stopSpeaking();
@@ -947,8 +962,20 @@ export class ForestScene extends Phaser.Scene {
     this.held = [];
     const m = forestScript.menu;
     this.ui.classList.add("panel-open");
-    const pick = await choose(this.ui, null, [{ id: "resume", line: m.resume }, { id: "title", line: m.toTitle }]);
+    const pick = await choose(this.ui, null, [
+      { id: "resume", line: m.resume }, { id: "help", line: m.help }, { id: "settings", line: m.settings }, { id: "title", line: m.toTitle },
+    ]);
     this.ui.classList.remove("panel-open");
+    if (pick === "help" || pick === "settings") {
+      playSfx("pick");
+      const done = () => {
+        this.overlay = undefined;
+        this.store();
+        void this.pauseMenu();
+      };
+      this.overlay = pick === "help" ? new HelpPanel(this.ui, this.save, done) : new SettingsPanel(this.ui, done);
+      return;
+    }
     this.busy = false;
     if (pick === "title") {
       this.store();

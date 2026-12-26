@@ -12,6 +12,7 @@ import type { FighterView } from "./fighterView";
 import type { Fx } from "./fx";
 import { burnFlicker, faint, playMove, springOut, type Hit } from "./moveAnims";
 import type { Stage } from "./stage";
+import { changeSettings, settings, wordsDelay } from "../ui/settings";
 
 export type Key = { key: string; code: string };
 
@@ -37,8 +38,10 @@ export class Director {
   private cursor = 0;
   /** The last line said aloud, for R. */
   private lastSpoken?: { text: string; voice?: string; pitch?: number };
-  /** H: shouts keep their words hidden until asked. */
-  hardMode = localStorage.getItem("malbeot-hard") === "1";
+  /** Shouts keep their words hidden until asked: the "when I ask" setting (H switches it). */
+  get hardMode(): boolean {
+    return settings().words === "ask";
+  }
   private revealShout?: () => void;
   private voiceOk?: boolean;
 
@@ -91,8 +94,7 @@ export class Director {
       this.revealShout();
       return undefined;
     }
-    this.hardMode = !this.hardMode;
-    localStorage.setItem("malbeot-hard", this.hardMode ? "1" : "0");
+    changeSettings({ words: this.hardMode ? "second" : "ask" });
     return this.hardMode;
   }
 
@@ -205,8 +207,8 @@ export class Director {
       this.hud.onBubbleTool = (tool) => (tool === "show" ? this.revealShout?.() : this.hearAgain());
       return;
     }
-    // The words follow a second after the voice starts.
-    void clock.wait(1000).then(() => {
+    // The words follow the voice: at once or a second later, as the settings say.
+    void clock.wait(wordsDelay() ?? 1000).then(() => {
       if (!this.chosen) showWords();
     });
   }

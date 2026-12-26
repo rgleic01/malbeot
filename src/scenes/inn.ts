@@ -11,6 +11,7 @@ import { choose } from "../ui/forestUi";
 import { bi, escapeHtml } from "../ui/lang";
 import { noticeHtml } from "../ui/screens";
 import { TeamList } from "../ui/team";
+import { tip } from "../ui/tips";
 import { STEP, type Dir } from "../world/forest";
 import { forestScript, pickOne } from "../world/forestContent";
 
@@ -126,6 +127,7 @@ export class InnYard {
       save.innFriends = caught;
     }
     await this.say(A.ask as Line);
+    tip(save, "aloyMenu");
     this.h.setBusy(true);
     const pick = await choose(this.h.ui, null, [{ id: "soup", line: Y.soup }, { id: "theo", line: Y.theo }, { id: "bye", line: Y.bye }]);
     if (pick === "soup") await this.soup();

@@ -24,6 +24,7 @@ import { FighterView, loadSpirit } from "./fighterView";
 import { Fx } from "./fx";
 import { art, loadBackdrop, Stage } from "./stage";
 import { makeTextures } from "./textures";
+import { tip } from "../ui/tips";
 
 /** `jeongho`: a match at the shrine instead of a wild spirit (`who` is then his first spirit). */
 export type WildStart = { slot: number; save: SaveData; who: Rustler; jeongho?: { team: Foe[]; again: boolean } };
@@ -170,7 +171,9 @@ export class WildScene extends Phaser.Scene {
         begun = true;
         shout = start.shout !== undefined ? script.shouts[start.shout] : undefined;
         if (shout) await this.director.shoutIntro(shout);
+        if (shout) tip(save, "shout");
       }
+      if (!jeongho) tip(save, "wild");
       const action = await this.chooseAction();
       let events: BattleEvent[];
       let readRight = false;
@@ -180,6 +183,7 @@ export class WildScene extends Phaser.Scene {
         await this.fx.tween(this.pv.sprite, { x: -art(70) }, 380, "Quad.In");
         return this.leave("ran");
       } else if (action === "fight") {
+        tip(save, "moves");
         this.phase = "move";
         const choice = await this.director.choose(b, !!shout, true);
         this.phase = "busy";
@@ -192,6 +196,8 @@ export class WildScene extends Phaser.Scene {
           continue;
         }
         save.charms -= 1;
+        tip(save, "charm");
+        if (save.charms <= 3) tip(save, "charmsLow");
         const share = b.rival.hp / b.rival.max;
         const caught = await playCatch({
           scene: this, stage: this.stage, fx: this.fx, hud: this.hud, director: this.director, ui: this.ui,
@@ -234,6 +240,7 @@ export class WildScene extends Phaser.Scene {
       }
       if (b.rival.hp <= 0) return this.won(b, fought, active);
       if (b.player.hp <= 0) {
+        tip(save, "fainted");
         const next = firstAble(this.team);
         if (next < 0) return jeongho ? this.lostToJeongho() : this.allOut();
         // Worn out: you choose who goes next.
@@ -364,7 +371,11 @@ export class WildScene extends Phaser.Scene {
     const first = entry.caught === 0;
     entry.caught += 1;
     if (who.rare) entry.rare = true;
-    if (where === "jar") await this.message(forestScript.team.toJars, { B: spirits[who.id].ko }, 900);
+    if (where === "jar") {
+      tip(save, "jar");
+      await this.message(forestScript.team.toJars, { B: spirits[who.id].ko }, 900);
+    }
+    tip(save, "caught");
     if (first) {
       playSfx("learn");
       await this.message(forestScript.catch.newPage as Line, undefined, 400);
