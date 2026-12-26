@@ -69,6 +69,23 @@ const groups = [
     id: "godeungeo", title: `${spirits.godeungeo.ko} (Godeungeo)`, note: "sleepy, thinking about lunch", voices: ["Algieba", "Umbriel"],
     lines: [{ id: "first", line: spirits.godeungeo.firstWord, style: "A sleepy, round cat who is thinking about lunch: slow, drowsy, soft and polite, a little mumbled, with a small yawn in the voice." }],
   },
+  // Plan 03: the four people on the road (try lists in content/voices.json), and the book.
+  ...Object.entries(forest("people.json").people).map(([id, p]) => ({
+    id, title: `${p.name.ko} (${p.name.en})`, note: voices[id].style.split(":")[0], voices: voices[id].try,
+    lines: [
+      { id: "call", line: p.call, style: voices[id].style },
+      { id: "ask", line: p.ask, style: voices[id].style },
+      { id: "shout", line: p.shouts[0], style: `${voices[id].style} ${voices[id].styles?.shout ?? ""}`.trim() },
+    ],
+  })),
+  {
+    id: "book", title: "The book (책)", note: "reads each spirit's page: the game's own voice, shared with nobody",
+    voices: ["Aoede", "Erinome", "Schedar", "Iapetus"],
+    lines: ["bamsongi", "bueongi", "solbangul"].map((k) => ({
+      id: k, line: { ko: `${spirits[k].ko}. ${spirits[k].page.ko}`, en: `${spirits[k].en}. ${spirits[k].page.en}` },
+      style: "Reading one page of an old, much-loved picture book aloud to a child at bedtime: warm, calm, unhurried and a little wondering, every syllable clear. The name first, a small pause, then the page.",
+    })),
+  },
 ];
 
 const jobs = groups.flatMap((g) => g.lines.flatMap((l) => g.voices.map((voice) => ({

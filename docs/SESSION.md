@@ -1,6 +1,11 @@
 # Session log
 
-**Now:** plan 03 steps 1–4 are on main (Rob played step 1: "plays well", 26 Dec 2026; steps 2–3 merged after).
+**Now (26 Dec 2026, late):** PR #5 (art: five spirits, four people) and PR #6 (all of plan 03's Korean) merged. Burn
+and upset stomach are 1/20 a turn (Rob's call; an opening one wins 72–73%). The help page's type table fits the paper.
+Auditions and recording run on their own from 09:10 on 27 Dec (see Voices below). **Waiting for Rob to look at growing
+up (step 4). When he says go: step 5, the people on the road** (content is ready in `content/forest/people.json`,
+`longShouts`, and seven tips under `later` in `content/tips.json`).
+
 **Step 4, growing up, is built: the plan says stop and show Rob.** Try it: `?dev=forest`, the panel's "Learn / grow
 on next win" puts your front spirit one XP short (press it until it says 16 for a kitten), then win a fight.
 It follows docs/reference/clip-evolution.mp4: "어? 노랑이가 이상하다…", the world dims, the rival leaves, the spirit
@@ -43,14 +48,15 @@ Earlier today (plan 02 polish, while Rob was out): the old broom became a once-o
 a closed browser between a lost fight and waking up now wakes you at the inn; the jars never leave only worn-out
 spirits on the team; soup heals the jars too; hunt decoys are always a different spirit from the target; team and
 jars rows keep long names on one line. PR #4 (roadmap, plans 03–05) merged.
-Voices: 에일로이 = Leda, clue = Achernar (Rob, Dec 2026). Render, 26 Dec 2026: 139 of 171 lines are recorded; the
-Gemini daily limit (100) stopped the rest. The 7 book pages wait for Rob to pick the `book` voice.
-`npm run audio:check` on the new clips: 9 "probably fine" (one model heard them right), 18 heard differently by both.
-Most of those are the transcribers, not the voice (이 애 → 얘, 쓱쓱 → 슥슥, 네 → 내). **Re-roll these 13 next time
-(delete each mp3, then `npm run audio`, then `npm run audio:check`)**, because a misheard word changes the meaning:
-aloy 또 데려왔어 (heard 내려왔어), 여섯까지만 (여섯 가지만), 정호를 이겼어 (정우/종호), 티오! 여기 국밥 (이모);
-clue 까치 (같이), 깍깍, 낙엽만 보면, 다리 옆에 있어요, 물가에 있어요 (불가했어요), 반딧불이 (단디뿌리),
-소나무에서 떨어진 애예요; jeongho 둘만 오면 (하면), 우아, 졌다 (좋다). Then about 45 requests in all: one day.
+**Voices.** 에일로이 Leda, clue Achernar (Rob). A background job (`scratchpad/record.sh`, log `record.log`) waits for
+the Gemini reset at 09:10 CET each day, then: (1) the auditions, 50 clips in `audio-audition/` (git-ignored; open
+`audio-audition/index.html`): the four people, three voices each from their `try` lists, and the book in Aoede,
+Erinome, Schedar and Iapetus (none of them used anywhere else, so the book's voice stays its own); (2) deletes the 13
+clips to re-roll (aloy 또 데려왔어, 여섯까지만, 정호를 이겼어, 티오! 여기 국밥; clue 까치, 깍깍, 낙엽만 보면, 다리 옆에
+있어요, 물가에 있어요, 반딧불이, 소나무에서 떨어진 애예요; jeongho 둘만 오면, 우아, 졌다); (3) the clue voice first
+(new clues, names, sound words: 23); (4) everything else cast (about 75, mostly move names). About 150 requests in
+all: two days. Then `audio:check` writes `check4.log`. **When it's done: commit `public/audio`, read check4.log.**
+The people's lines are recorded once Rob casts them (step 5 collects them).
 
 **Answered (Dec 2026):** the soup-run balance row stays as the plan has it; revisit only if the forest feels too easy.
 
@@ -62,28 +68,16 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 20% heal being of what was lost, or the run being the walk out through all patches)?
 
 ## Missing or doubtful Korean
-- **Plan 03 step 1 lines, all `"ko": "TODO"` with English (the game shows the English in italics and says nothing):**
-  `content/forest/goals.json` (8 goals), `content/tips.json` (18 tips), `content/forest/script.json` → `menu`
-  (settings, talkSpeed, wordsWhen, wordsNow, wordsSecond, wordsAsk, helpKeys, helpTypes, helpTips, helpNoTips,
-  strongVs, weakVs) and → `team` (xp, moves, isFirst). `menu.help` is 도움말, as the plan names it.
-- **Plan 03 step 2 (on the branch):** `content/battle/script.json` → `messages` gotSleepy, gotStomach, gotNumb,
-  stomachTick, dozing, numbLost, woke (TODO); outOfBreath is 숨이 차다 from the plan. `content/forest/script.json` →
-  `battle` xpGap, xpChain (TODO). `content/battle/personalities.json` has the six names as the plan gives them.
-- **Plan 03 step 4:** `content/forest/script.json` → `grow`: stayed, call, answered (TODO). odd and grew are copied
-  from the reference clip, stay ("그대로 있어!") from the plan: please check. **Grown forms need `spellings`** (three
-  each: gaehoju, salkwaengi, mulbeom, and the stage-3 forms) for the name pick after growing up.
-- **Plan 03 step 3:** `content/forest/script.json` → `learn` (8 lines) and `you.moves`; `content/tips.json`
-  → learnFull; the 15 `p_` placeholder moves in `content/battle/moves.json` need names (and may be replaced outright).
-- `content/forest/clues.json`: each line can now take `"key": [...]`, the words that decide it (plan 03). Until then a
-  where line lights its place's name and a who line lights nothing.
-- The inn's tall white cat is now 티오 (was 태오), Rob's call, Dec 2026. Every particle is unchanged (both end in a
-  vowel). The content session may want to glance at the 10 lines that name him in `content/forest/script.json`.
-- `content/forest/clues.json` still says `"reviewed": false`.
-- `content/forest/script.json` → `menu.gameTitle`: added by me as 말벗 / Malbeot (the game's own name, for the title
-  screen; nothing else in the content named it). Please confirm or replace.
+- PR #6 filled every TODO up to plan 03 step 4, named the 15 placeholder moves (`renamed` in moves.json carries old
+  saves over) and wrote spellings for every grown form. Its doubts, for Rob: the taffy seller's "엿 받으세요" (harmless,
+  and his lines never say "엿 먹어"); the woodcutter speaks plain 해라 to a fourteen-year-old (right for him, but blunt).
+- Lines I copied rather than wrote: `grow.odd` and `grow.grew` from the reference clip, `grow.stayHint` (그대로 있어!)
+  from the plan. PR #6 kept them.
+- `content/forest/script.json` → `menu.gameTitle`: 말벗 / Malbeot, added by me. Please confirm or replace.
 
 ## Questions for Rob
-- An opening upset stomach or burn wins 95% against an equal (plan: 65–85%). Lower both to 1/20 a turn, or leave it?
+- The book voice: pick from the audition (Aoede, Erinome, Schedar, Iapetus), or name another.
+- The four people's voices: one each from their auditions.
 
 ## Notes
 (newest first)
