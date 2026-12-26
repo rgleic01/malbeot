@@ -488,6 +488,8 @@ def build(out_dir):
         who[k] = kitten_frames(rows, pal)
     who["aloy"] = {"idle": [grid(ALOY_ROWS[0], ALOY)], "talk": [grid(ALOY_ROWS[1], ALOY)]}
     who["theo"] = {"idle": [grid(THEO_ROWS, THEO)], "peek": [grid(THEO_PEEK, THEO)]}
+    from road_people import PEOPLE  # imported here because it uses the grids above
+    who.update(PEOPLE)
     meta = {}
     for name, poses in who.items():
         flat = [f for fs in poses.values() for f in fs]

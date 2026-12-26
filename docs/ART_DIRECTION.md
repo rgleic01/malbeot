@@ -26,9 +26,9 @@ Drawn from photos of two real cats, so keep them recognisable at every size, the
 - Anything that resembles a creature, item or screen from an existing game.
 
 ## How it's made
-`scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py` and `forest_spirits.py` draw the
+`scripts/art/sprite_kit.py` turns smooth shapes into pixel art. `starters.py`, `forest_spirits.py` and `forest_more.py` draw the
 creatures, `inn_cats.py` the innkeepers, `forest_dusk.py` the backdrop, and `export.py` writes the strips.
 The forest map (plan 02): `map_kit.py` paints the ground from an ASCII layout (light + ramp, dithered, blue dusk shadows),
 `map_props.py` draws what stands on it with `sprite_kit` in the backdrop's colours, `walkers.py` holds the hand-drawn
-pixel grids for you and the kittens, and `forest_map.py` puts it together. They need numpy, scipy, Pillow, opencv and
+pixel grids for you and the kittens (`road_people.py` those for the people on the road), and `forest_map.py` puts it together. They need numpy, scipy, Pillow, opencv and
 cairocffi: `python3 -m venv ~/artvenv && ~/artvenv/bin/pip install numpy scipy pillow opencv-python-headless cairocffi`.

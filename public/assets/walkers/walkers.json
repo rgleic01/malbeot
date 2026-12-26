@@ -166,6 +166,106 @@
      1
     ]
    }
+  },
+  "bamjumneun": {
+   "frameWidth": 18,
+   "frameHeight": 20,
+   "feet": {
+    "x": 9,
+    "y": 19
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  "namukkun": {
+   "frameWidth": 18,
+   "frameHeight": 29,
+   "feet": {
+    "x": 9,
+    "y": 28
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  "yakcho": {
+   "frameWidth": 18,
+   "frameHeight": 29,
+   "feet": {
+    "x": 9,
+    "y": 28
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ]
+   }
+  },
+  "yeotjangsu": {
+   "frameWidth": 18,
+   "frameHeight": 29,
+   "feet": {
+    "x": 9,
+    "y": 28
+   },
+   "poses": {
+    "down": [
+     0,
+     1,
+     2
+    ],
+    "up": [
+     3,
+     4,
+     5
+    ],
+    "side": [
+     6,
+     7,
+     8
+    ]
+   }
   }
  }
 }

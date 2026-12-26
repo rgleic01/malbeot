@@ -318,6 +318,111 @@
     7
    ],
    "idleMs": 280
+  },
+  "bamsongi": {
+   "frameWidth": 93,
+   "frameHeight": 89,
+   "feet": {
+    "x": 45,
+    "y": 89
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "goseumdochi": {
+   "frameWidth": 155,
+   "frameHeight": 102,
+   "feet": {
+    "x": 81,
+    "y": 102
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "jangseung": {
+   "frameWidth": 129,
+   "frameHeight": 161,
+   "feet": {
+    "x": 63,
+    "y": 161
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "bueongi": {
+   "frameWidth": 122,
+   "frameHeight": 112,
+   "feet": {
+    "x": 75,
+    "y": 112
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
+  },
+  "jipsin": {
+   "frameWidth": 121,
+   "frameHeight": 105,
+   "feet": {
+    "x": 66,
+    "y": 105
+   },
+   "idle": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "blink": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "idleMs": 280
   }
  }
 }
