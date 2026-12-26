@@ -11,7 +11,10 @@ const script = JSON.parse(readFileSync(join(root, "content", "battle", "script.j
 
 describe("collectLines", () => {
   it("finds 정호's lines and shouts, every move name and each first word, once each", () => {
-    expect(lines.filter((l) => l.kind === "shout")).toHaveLength(script.shouts.length);
+    expect(lines.filter((l) => l.kind === "shout" && l.voice === "jeongho")).toHaveLength(script.shouts.length + script.longShouts.length);
+    // The people on the road shout in their own voices, and never say your answers.
+    expect(lines.filter((l) => l.kind === "shout" && l.voice === "bamjumneun").length).toBeGreaterThan(0);
+    expect(lines.some((l) => l.source.endsWith(".now") || l.source.endsWith(".later"))).toBe(false);
     expect(lines.some((l) => l.voice === "jeongho" && l.text === script.rival.start.ko)).toBe(true);
     expect(lines.some((l) => l.text === script.rival.name.ko)).toBe(false);
     for (const [id, s] of Object.entries(spirits)) {

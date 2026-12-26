@@ -1,4 +1,4 @@
-// The forest map as rules: which tiles you can walk on, ledges, the shortcut, the grass patches and their landmarks.
+// The forest map as rules: which tiles you can walk on, ledges, the shortcut, the trunk, the grass patches and their landmarks.
 // Plain TypeScript, no Phaser: content/forest/layout.txt and map.json are the source.
 import layoutText from "../../content/forest/layout.txt?raw";
 import mapJson from "../../content/forest/map.json";
@@ -16,10 +16,12 @@ export type Patch = {
   /** Grass tiles of this patch, as "x,y". */
   tiles: string[];
 };
-export type Flags = { shortcut: boolean };
+export type Flags = { shortcut: boolean; clearing?: boolean };
 
 const WALK = new Set([".", ",", "g", "=", "s", "y", "@", "j", "v"]);
 const BRANCHES = "x";
+/** The fallen trunk on the way up to the clearing (plan 03): gone once the woodcutter has moved it. */
+const TRUNK = "k";
 
 export class ForestMap {
   readonly rows: string[];
@@ -29,6 +31,8 @@ export class ForestMap {
   readonly patches: Patch[];
   /** Who the old broom really is. */
   readonly broom: { id: string; level: number };
+  /** Where each person on the road stands, and which way they look (plan 03). */
+  readonly people: Record<string, { at: [number, number]; dir: Dir }>;
 
   constructor(text: string = layoutText, data: typeof mapJson = mapJson) {
     this.rows = text.split("\n").filter((r) => r.length > 0);
@@ -37,6 +41,7 @@ export class ForestMap {
     if (this.rows.some((r) => r.length !== this.width)) throw new Error("layout.txt: every row must be the same length");
     this.tile = data.tile;
     this.broom = { id: data.broom.id, level: data.broom.level };
+    this.people = ((data as { people?: unknown }).people ?? {}) as ForestMap["people"];
     this.patches = data.patches.map((p) => ({ ...p, at: p.at as [number, number], levels: p.levels as [number, number], landmarks: p.landmarks as Patch["landmarks"], tiles: [] }));
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
@@ -85,6 +90,7 @@ export class ForestMap {
 
   walkable(c: string, flags: Flags): boolean {
     if (c === BRANCHES) return flags.shortcut;
+    if (c === TRUNK) return !!flags.clearing;
     return WALK.has(c);
   }
 

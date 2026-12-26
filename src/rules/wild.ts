@@ -154,9 +154,13 @@ export type Rustler = { id: string; level: number; rare: boolean; personality?: 
 const PERSONALITIES = Object.keys(personalities);
 export const randomPersonality = (rng: Rng) => PERSONALITIES[Math.floor(rng() * PERSONALITIES.length)];
 
-/** Who is in a rustling spot: a rarity by the odds (skipping any with nobody in it), a spirit, a level, maybe 별난. */
-export function pickRustler(levels: [number, number], chain: number, rng: Rng, pool = wildSpirits()): Rustler {
+/**
+ * Who is in a rustling spot: a rarity by the odds (skipping any with nobody in it), a spirit, a level, maybe 별난.
+ * `rareMul`: a rumour about this patch (plan 03) makes the rarely-seen twice as likely.
+ */
+export function pickRustler(levels: [number, number], chain: number, rng: Rng, pool = wildSpirits(), rareMul = 1): Rustler {
   const odds = rustleOdds(chain);
+  odds.rarely *= rareMul;
   const open = RARITIES.filter((r) => pool[r].length);
   const total = open.reduce((s, r) => s + odds[r], 0);
   let roll = rng() * total;

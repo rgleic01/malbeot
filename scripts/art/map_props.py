@@ -355,6 +355,20 @@ def shrine(seed=1, w=92, h=74):
     return s.out()
 
 
+def trunk(seed=6, w=40, h=18):
+    """A fallen tree lying across the way up to the clearing (the woodcutter moves it, plan 03)."""
+    R = random.Random(seed)
+    s = Spr(w, h)
+    s.add('log', BARK, T([(4, h - 6), (w / 2, h - 7), (w - 6, h - 6)], [5.5, 5.2, 4.6]), r=2)
+    s.add('end', Ramp('4a2a2a', 'a07a58', 'c49c70', 'dcbc8c'), E(w - 5, h - 6, 3.2, 4.6), flat=1)
+    s.add('ring', Ramp('4a2a2a', 'a07a58', 'c49c70', 'dcbc8c'), E(w - 5, h - 6, 1.6, 2.4), flat=2, line=False)
+    for x in (10, 19, 27):
+        s.add('b', TWIG, T([(x, h - 10), (x + R.uniform(-3, 3), h - 15)], [1.6, 0.8]), r=1)
+    for _ in range(5):
+        s.add('l', DRY_LEAF, E(R.uniform(6, w - 10), h - 10 + R.uniform(-1, 2), 2.4, 1.3, R.uniform(-40, 40)), r=1)
+    return s.out()
+
+
 def broom(w=18, h=30):
     """An old broom leaning against a tree trunk. It is not a broom."""
     s = Spr(w, h)

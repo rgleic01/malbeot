@@ -31,6 +31,9 @@ export const forestScript = scriptJson as unknown as {
   team: Record<string, Line>;
   book: Record<string, Line>;
   menu: Record<string, Line>;
+  /** Plan 03 step 5: the fallen trunk, and the bag (rice balls, taffy). */
+  clearing: { trunk: Line; opened: Line };
+  bag: Record<"riceballs" | "give" | "gave" | "notHungry" | "none" | "got" | "full" | "taffy", Line>;
 };
 
 /** A line from a list marked $pickOne: any one of them. */

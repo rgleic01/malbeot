@@ -79,6 +79,8 @@ export type Script = {
   };
   stances: Record<Stance, Line & { hint: string }>;
   shouts: Shout[];
+  /** 정호's two-part shouts, from level 10 up (plan 03). */
+  longShouts: Shout[];
   messages: Record<string, Line>;
   ui: Record<string, Line>;
   particleTests: [string, string, string][];

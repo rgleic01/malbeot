@@ -10,6 +10,7 @@
 import { kittenPersonality, moves, personalities, renamedMoves, spirits, type Trouble } from "../rules/content";
 import { fullBreath } from "../rules/engine";
 import type { Dir } from "../world/forest";
+import type { PersonState } from "../rules/people";
 
 export const SAVE_VERSION = 2;
 export const SLOTS = 2;
@@ -42,7 +43,7 @@ export type SaveData = {
   /** Bowls of soup on your tab at the inn. */
   tab: number;
   /** aloy: met her. jeongho: beaten him at the shrine. met: heard his lines there. eggs: 에일로이 heard you beat him. */
-  flags: { shortcut: boolean; broom: boolean; jeongho: boolean; hunt: boolean; aloy: boolean; met: boolean; eggs: boolean; hunted: boolean };
+  flags: { shortcut: boolean; broom: boolean; jeongho: boolean; hunt: boolean; aloy: boolean; met: boolean; eggs: boolean; hunted: boolean; clearing: boolean };
   /** Spirits caught the last time 에일로이 saw you, so she notices a new one. */
   innFriends: number;
   /** Tips already shown (content/tips.json ids). */
@@ -55,6 +56,10 @@ export type SaveData = {
   bag: { riceBalls: number };
   /** Evening or night (plan 03 step 6). */
   time: "evening" | "night";
+  /** The people on the road (plan 03): wins, matches, and whether they're up for one (again after soup). */
+  people: Record<string, PersonState>;
+  /** The herb woman's rumour: the patch where the rarely-seen turn up twice as often, until you sleep; and the last told. */
+  rumour: { patch?: string; last?: string };
   savedAt: number;
 };
 
@@ -65,13 +70,15 @@ export function newSave(name: string, kitten: string, at: { x: number; y: number
     team: [{ id: kitten, level, xp: 0, hp, rare: false, personality: personalityOf(kitten), breath: fullBreath(kitten), trouble: null, moves: [...spirits[kitten].moves], knew: [...spirits[kitten].moves] }], jars: [],
     book: { [kitten]: { seen: 1, caught: 1 } },
     charms: 10, chain: 0, tab: 0,
-    flags: { shortcut: false, broom: false, jeongho: false, hunt: false, aloy: false, met: false, eggs: false, hunted: false },
+    flags: { shortcut: false, broom: false, jeongho: false, hunt: false, aloy: false, met: false, eggs: false, hunted: false, clearing: false },
     innFriends: 1,
     tipsSeen: [],
     settings: { speed: 1, words: "second" },
     answers: {},
     bag: { riceBalls: 0 },
     time: "evening",
+    people: {},
+    rumour: {},
     savedAt: Date.now(),
   };
 }
@@ -155,7 +162,7 @@ function check(raw: Raw): SaveData | null {
     charms: num(r.charms, 10),
     chain: num(r.chain, 0),
     tab: num(r.tab, 0),
-    flags: { shortcut: !!r.flags?.shortcut, broom: !!r.flags?.broom, jeongho: !!r.flags?.jeongho, hunt: !!r.flags?.hunt, aloy: !!r.flags?.aloy, met: !!r.flags?.met, eggs: !!r.flags?.eggs, hunted: !!r.flags?.hunted || num(r.chain, 0) > 0 },
+    flags: { shortcut: !!r.flags?.shortcut, broom: !!r.flags?.broom, jeongho: !!r.flags?.jeongho, hunt: !!r.flags?.hunt, aloy: !!r.flags?.aloy, met: !!r.flags?.met, eggs: !!r.flags?.eggs, hunted: !!r.flags?.hunted || num(r.chain, 0) > 0, clearing: !!r.flags?.clearing },
     innFriends: num(r.innFriends, 1),
     tipsSeen: Array.isArray(r.tipsSeen) ? r.tipsSeen.filter((t): t is string => typeof t === "string") : [],
     settings: {
@@ -165,6 +172,11 @@ function check(raw: Raw): SaveData | null {
     answers: r.answers && typeof r.answers === "object" ? r.answers : {},
     bag: { riceBalls: Math.max(0, Math.min(5, num(r.bag?.riceBalls, 0))) },
     time: r.time === "night" ? "night" : "evening",
+    people: Object.fromEntries(Object.entries(r.people && typeof r.people === "object" ? r.people : {}).map(([k, v]) => {
+      const p = (v ?? {}) as Partial<PersonState>;
+      return [k, { wins: num(p.wins, 0), fights: num(p.fights, 0), ready: p.ready !== false, met: !!p.met || num(p.fights, 0) > 0 }];
+    })),
+    rumour: { patch: typeof r.rumour?.patch === "string" ? r.rumour.patch : undefined, last: typeof r.rumour?.last === "string" ? r.rumour.last : undefined },
     savedAt: num(r.savedAt, 0),
   };
 }

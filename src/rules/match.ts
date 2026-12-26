@@ -2,7 +2,7 @@
  * One battle's state and the run of battles around it: the first fight, the learning moment,
  * rematches with shouts, and "all grown up". Plain TypeScript, random source passed in.
  */
-import { counterpick, finalForm, moves, script, spirits, type Stance } from "./content";
+import { counterpick, finalForm, moves, script, spirits, type Shout, type Stance } from "./content";
 import {
   isShoutTurn, makeFighter, pickShout, rivalMove, round, shoutMove,
   type BattleEvent, type Brain, type Fighter, type Rng, type Side,
@@ -89,6 +89,8 @@ export class Battle {
   rival: Fighter;
   turn = 0;
   lastShout = -1;
+  /** What the other side shouts: 정호's by default; a person on the road brings their own (plan 03). */
+  shouts: Shout[] = script.shouts;
   private planned?: TurnStart;
 
   /** `given`: fighters already built (a wild spirit at 70% health, a team member as hurt as it is). */
@@ -126,7 +128,7 @@ export class Battle {
     if (this.setup.shouts && isShoutTurn(this.turn)) {
       pick = shoutMove(this.rival);
       if (pick) {
-        shout = pickShout(script.shouts.length, this.lastShout, rng);
+        shout = pickShout(this.shouts.length, this.lastShout, rng);
         this.lastShout = shout;
       }
     }
@@ -140,7 +142,7 @@ export class Battle {
     if (!this.planned) throw new Error("resolve() before begin()");
     const { shout, rivalMove: rm } = this.planned;
     this.planned = undefined;
-    const readRight = shout !== undefined && stance === script.shouts[shout].stance;
+    const readRight = shout !== undefined && stance === this.shouts[shout].stance;
     this.player.read = readRight;
     const events: BattleEvent[] = [];
     round(this.player, this.rival, playerMove, rm, rng, (e) => events.push(e));

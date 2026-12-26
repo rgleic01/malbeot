@@ -35,6 +35,7 @@ import { currentGoal, GOALS } from "../rules/goals";
 import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
+import { Road } from "./road";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
 type WalkerSheet = { frameWidth: number; frameHeight: number; feet: { x: number; y: number }; poses: Record<string, number[]> };
@@ -52,7 +53,7 @@ const LOOK: Record<string, Landmark> = { R: "rock", B: "tree", U: "stump", O: "s
 export type ForestStart = { slot: number; fresh?: boolean };
 
 /** Someone who walks the grid: a sprite, the tile it stands on, the way it faces, and a step in progress. */
-class Walker {
+export class Walker {
   readonly sprite: Phaser.GameObjects.Sprite;
   readonly sheet: WalkerSheet;
   dir: Dir = "down";
@@ -175,6 +176,7 @@ export class ForestScene extends Phaser.Scene {
     this.ui?.classList.toggle("panel-open", !!o);
   }
   private inn?: InnYard;
+  private road!: Road;
   private talkEnded = 0;
   private hunt?: { plan: Hunt; shown: HuntSpot[]; box: ClueBox };
   private lastClue: { who?: string; where?: string } = {};
@@ -235,6 +237,7 @@ export class ForestScene extends Phaser.Scene {
     for (const it of SCENE.items) {
       if (it.tag === "branches" && this.save.flags.shortcut) continue;
       if (it.tag === "broom" && this.save.flags.broom) continue;
+      if (it.tag === "trunk" && this.save.flags.clearing) continue;
       const img = this.add.image(it.x, it.y, "forest", `${it.s}/0`);
       const fr = img.frame;
       img.setOrigin(Math.round(fr.width / 2) / fr.width, 1).setDepth(it.y);
@@ -258,6 +261,24 @@ export class ForestScene extends Phaser.Scene {
     const j = this.map.find("j")!;
     this.jeongho = new Walker(this, "jeongho", j.x, j.y);
     this.jeongho.face("down");
+    this.road = new Road({
+      ui: this.ui,
+      save: this.save,
+      map: this.map,
+      walkMs: WALK_MS,
+      walker: (name, x, y) => new Walker(this, name, x, y),
+      you: () => this.you,
+      talk: (line, who, voice, vars) => this.talk(line, who, voice, vars),
+      setBusy: (on) => {
+        this.busy = on;
+        this.held = [];
+        this.buffered = undefined;
+      },
+      store: () => this.store(),
+      fight: (start) => this.intoMatch(start),
+      clearTrunk: () => this.clearTrunk(),
+      setRumour: (patch) => (this.rustling.rumour = patch),
+    });
 
     const cam = this.cameras.main;
     cam.setZoom(ZOOM).setBounds(0, 0, SCENE.width, SCENE.height).setRoundPixels(true);
@@ -431,6 +452,7 @@ export class ForestScene extends Phaser.Scene {
     const done = this.you.update(delta);
     this.kitten.update(delta);
     this.jeongho?.update(delta);
+    this.road.update(delta);
     this.devLabels();
     if (done) this.arrived();
     if (!this.you.moving && !this.busy && !this.say.open) this.tryStep();
@@ -466,8 +488,9 @@ export class ForestScene extends Phaser.Scene {
     this.buffered = undefined;
     if (!dir) return;
     let next = this.map.step(this.you.tx, this.you.ty, dir, this.save.flags);
-    // 정호 stands his ground.
+    // 정호 stands his ground, and so do the people on the road.
     if (next && this.jeongho && next.x === this.jeongho.tx && next.y === this.jeongho.ty) next = null;
+    if (next && this.road.blocks(next.x, next.y)) next = null;
     if (!next) {
       if (this.you.dir !== dir) this.you.face(dir);
       return;
@@ -521,7 +544,7 @@ export class ForestScene extends Phaser.Scene {
     this.catLed = true;
     const to = this.map.point(currentGoal(this.save)?.at);
     if (!to) return;
-    const him = this.jeongho ? [{ x: this.jeongho.tx, y: this.jeongho.ty }] : [];
+    const him = [...(this.jeongho ? [{ x: this.jeongho.tx, y: this.jeongho.ty }] : []), ...this.road.blocked];
     // Your way there; the kitten goes to the tile two steps along it, around you.
     const yours = this.map.path({ x: this.you.tx, y: this.you.ty }, to, this.save.flags, him);
     // Nowhere to go, or you're practically there already.
@@ -544,6 +567,8 @@ export class ForestScene extends Phaser.Scene {
     }
     const spot = this.rustling.at(this.you.tx, this.you.ty);
     if (spot) return void this.intoFight(spot);
+    const caller = this.hunt ? undefined : this.road.spotted();
+    if (caller) return void this.road.callOut(caller);
     const fresh = this.rustling.step(this.you.tx, this.you.ty, this.save.chain, Math.random);
     this.rview.keep(this.rustling.spots);
     if (fresh.length) {
@@ -675,7 +700,8 @@ export class ForestScene extends Phaser.Scene {
       await this.talk(forestScript.hunt.unlocked);
       tip(this.save, "huntUnlocked");
     }
-    if (end === "beat" && !this.save.flags.shortcut) await this.openShortcut();
+    if (this.road.pending) await this.road.after(end === "beat");
+    else if (end === "beat" && !this.save.flags.shortcut) await this.openShortcut();
     if (end === "out" || end === "lost") await this.wakeAtInn();
     tip(this.save, "saved");
     if (this.save.team.length >= 2) tip(this.save, "team2");
@@ -698,6 +724,8 @@ export class ForestScene extends Phaser.Scene {
     this.catQueue = [];
     this.catTrail = [];
     this.rustling = new Rustling(this.map);
+    this.rustling.rumour = this.save.rumour.patch;
+    this.road.home();
     this.rview.keep([]);
     this.store();
     await clock.wait(400);
@@ -764,6 +792,8 @@ export class ForestScene extends Phaser.Scene {
     const x = this.you.tx + dx, y = this.you.ty + dy;
     const c = this.map.at(x, y);
     if (this.jeongho && this.jeongho.tx === x && this.jeongho.ty === y) return this.meetJeongho();
+    if (await this.road.look(x, y)) return;
+    if (c === "k") return this.talk(forestScript.clearing.trunk);
     if (LOOK[c]) return this.talk(places[LOOK[c]].look);
     if (c === "S") {
       await this.talk(forestScript.map.shrineLocked);
@@ -910,6 +940,11 @@ export class ForestScene extends Phaser.Scene {
         this.store();
         notice(this.ui, `${m.id}: lv ${m.level}, one XP short of ${target}`, 1400);
       },
+      resetPeople: () => {
+        this.road.reset();
+        this.store();
+        notice(this.ui, "people reset", 900);
+      },
       allTips: () => {
         this.save.tipsSeen = TIPS.map((t) => t.id);
         this.store();
@@ -988,6 +1023,30 @@ export class ForestScene extends Phaser.Scene {
     await clock.wait(500);
     playSfx("learn");
     await this.talk(forestScript.map.shortcutOpen);
+  }
+
+  /** A person on the road starts a match: the same ink wipe as 정호's. */
+  private async intoMatch(start: Omit<WildStart, "slot" | "save">): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    this.buffered = undefined;
+    playSfx("whistle");
+    await clock.wait(200);
+    playSfx("brush");
+    await inkCover(260);
+    this.unpart();
+    const data: WildStart = { slot: this.slot, save: this.save, ...start };
+    this.scene.launch("wild", data);
+    this.scene.sleep();
+  }
+
+  /** The woodcutter moves the fallen trunk: the way up to the clearing is open. */
+  private clearTrunk(): void {
+    for (const e of this.items.filter((e) => e.it.tag === "trunk")) {
+      this.tweens.add({ targets: e.img, alpha: 0, x: e.img.x + 10, duration: 600, onComplete: () => e.img.destroy() });
+    }
+    this.items = this.items.filter((e) => e.it.tag !== "trunk");
+    this.store();
   }
 
   // ── arriving ─────────────────────────────────────────────────────────────

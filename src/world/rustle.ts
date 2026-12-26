@@ -40,7 +40,7 @@ export function wakingPatch(map: ForestMap, x: number, y: number): Patch | undef
 }
 
 /** One or two spots in the patch: on its grass, on your screen, never right next to you or each other. */
-export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rng: Rng): Spot[] {
+export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rng: Rng, rareMul = 1): Spot[] {
   const free = patch.tiles
     .map((k) => k.split(",").map(Number) as [number, number])
     .filter(([gx, gy]) => cheb(gx, gy, x, y) >= RUSTLE.minGap && Math.abs(gx - x) <= RUSTLE.screen.x && Math.abs(gy - y) <= RUSTLE.screen.y);
@@ -50,7 +50,7 @@ export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rn
     const options = free.filter(([gx, gy]) => spots.every((s) => cheb(gx, gy, s.x, s.y) >= RUSTLE.minGap + 1));
     if (!options.length) break;
     const [sx, sy] = options[Math.floor(rng() * options.length)];
-    spots.push({ x: sx, y: sy, who: pickRustler(patch.levels, chain, rng), patch: patch.id });
+    spots.push({ x: sx, y: sy, who: pickRustler(patch.levels, chain, rng, undefined, rareMul), patch: patch.id });
   }
   return spots;
 }
@@ -58,6 +58,8 @@ export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rn
 /** Rustling spots in the forest: which are waiting, when a patch may wake again. */
 export class Rustling {
   spots: Spot[] = [];
+  /** The patch the herb woman's rumour is about (plan 03): the rarely-seen turn up twice as often there. */
+  rumour?: string;
   /** Dev: the next spot to rustle (or the next hunt's target) is this one. Used once. */
   force?: Rustler;
   private resting = new Map<string, number>();
@@ -70,7 +72,7 @@ export class Rustling {
     this.spots = this.spots.filter((s) => cheb(s.x, s.y, x, y) <= RUSTLE.forget);
     const patch = wakingPatch(this.map, x, y);
     if (!patch || this.resting.has(patch.id) || this.spots.some((s) => s.patch === patch.id)) return [];
-    const fresh = spawnSpots(patch, x, y, chain, rng);
+    const fresh = spawnSpots(patch, x, y, chain, rng, patch.id === this.rumour ? 2 : 1);
     if (this.force && fresh.length) {
       fresh[0].who = this.force;
       this.force = undefined;

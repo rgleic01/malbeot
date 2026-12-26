@@ -52,7 +52,7 @@ STILL_KITTEN = (7, 9)
 def paint(rows, prop_list, rng, grove_rect=None, water_frames=0):
     L = Layout(rows)
     H, W, yy, xx = L.H, L.W, L.yy, L.xx
-    trees, water_c, path_c, tall_c = L.cells("T"), L.cells("w=s"), L.cells(",=sxv"), L.cells("g")
+    trees, water_c, path_c, tall_c = L.cells("T"), L.cells("w=s"), L.cells(",=sxvk"), L.cells("g")
     yard_c = L.cells("HyPJCat")
     shrine_c = L.cells("S")
     grove = np.zeros_like(trees)
@@ -200,7 +200,7 @@ def paint(rows, prop_list, rng, grove_rect=None, water_frames=0):
                            ("fern", lambda: props.fern(1), 0), ("bigtree", lambda: props.bigtree(2), 34),
                            ("stones", lambda: props.cairn(3), 9), ("branches", lambda: props.branches(4), 12), ("inn", lambda: props.inn(), 0),
                            ("platform", lambda: props.platform(), 18), ("jars", lambda: props.jars(5), 0), ("ricechest", lambda: props.ricechest(), 8),
-                           ("shrine", lambda: props.shrine(), 0), ("broom", lambda: props.broom(), 6)):
+                           ("shrine", lambda: props.shrine(), 0), ("broom", lambda: props.broom(), 6), ("trunk", lambda: props.trunk(), 14)):
         sprite(name, make)
         sizes[name] = rx
     for i in range(6):
@@ -349,6 +349,8 @@ def layout_props(L):
     for group in (xs[:2], xs[2:]):
         if group:
             out.append(("branches", sum(p[0] for p in group) / len(group) + 0.5, group[0][1]))
+    for cx, cy in L.where("k"):
+        out.append(("trunk", cx + 0.5, cy))
     return out
 
 
@@ -408,7 +410,7 @@ def build(preview_path=None):
             it["f"] = len(frames[n])
         if n.startswith("grass"):
             it["tile"] = [int(x // T), int((y - 1) // T)]
-        if n in ("branches", "broom"):
+        if n in ("branches", "broom", "trunk"):
             it["tag"] = n
         scene_items.append(it)
     scene = {"width": L.W, "height": L.H, "tile": T, "water": {"x": wx0, "y": wy0, "w": wx1 - wx0, "h": wh, "frames": len(water_sheet)},

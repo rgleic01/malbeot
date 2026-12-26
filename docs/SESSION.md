@@ -1,10 +1,24 @@
 # Session log
 
-**Now (26 Dec 2026, late):** PR #5 (art: five spirits, four people) and PR #6 (all of plan 03's Korean) merged. Burn
-and upset stomach are 1/20 a turn (Rob's call; an opening one wins 72–73%). The help page's type table fits the paper.
-Auditions and recording run on their own from 09:10 on 27 Dec (see Voices below). **Waiting for Rob to look at growing
-up (step 4). When he says go: step 5, the people on the road** (content is ready in `content/forest/people.json`,
-`longShouts`, and seven tips under `later` in `content/tips.json`).
+**Now (26 Dec 2026, night): plan 03 step 5, the people on the road, is built.** Next: step 6, the forest at night.
+The recording job still runs on its own from 09:10 on 27 Dec (see Voices below).
+
+**Step 5, the people on the road.** Four people stand looking along the path (their places in `content/forest/map.json`
+→ `people`): the child west of the inn, the woodcutter below the clearing, the herb woman on the top path (all evening),
+the taffy seller by the bridge (night only; the dev panel's time switch brings him out). Step within four tiles in
+front of one of them and they call out, walk up, say hello the first time, and ask: "좋아, 하자!" or "나중에 하자.".
+Later is always fine: they walk back and don't call again until you've gone a dozen tiles away; E on them asks again.
+The match is 정호's (shouts in their own voice and words, no charms, no running, 1.5× XP). Afterwards they want a rest
+until your next soup, then play again at one level below your best if that's higher. When they aren't up for a match,
+E gets one of their idle lines. First wins: the child gives three rice balls (the bag holds five), the woodcutter moves
+a fallen trunk and opens a sixth patch, the clearing (levels 6–7, north of the chestnut grove; you jump down a ledge to
+leave it), the taffy seller's taffy fills everyone's breath once. **The herb woman tells a rumour after every win,
+not only the first** (never the same patch twice in a row), because her lines say she tells them one by one. In that
+patch the rarely-seen are twice as likely; the rumour ends when you sleep (beds come with step 6). The "people" and
+"rumour" tips fire. 정호's spirits at level 10 and up use his two-part `longShouts`. Dev panel: "Reset the people".
+All four played silently: calls, now and later, matches, prizes, the trunk going and the walk up into the clearing.
+The people's lines and shouts and the rumours are in the recording list under their own voices, and are recorded once
+Rob casts them. 정호's 16 `longShouts` are cast (Puck), so the running job will record them too.
 
 **Step 4, growing up, is built: the plan says stop and show Rob.** Try it: `?dev=forest`, the panel's "Learn / grow
 on next win" puts your front spirit one XP short (press it until it says 16 for a kitten), then win a fight.
@@ -76,6 +90,13 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 - `content/forest/script.json` → `menu.gameTitle`: 말벗 / Malbeot, added by me. Please confirm or replace.
 
 ## Questions for Rob
+- **The people's balance** (`npm run balance`, last rows). With the plan's simple player (strongest attack, spirits in
+  order, no swaps), the herb woman lands on the plan (노랑이 3% → 76% against 5% → 77%; the others 100%). Two rows
+  don't: **the child** against 고등어 first: 3% ignoring the shouts → 73% reading two in three (plan 50–100% → 90–100%;
+  노랑이 99 → 100, 풀쾡이 39 → 96), because her 솔방울 is strong against water; **the taffy seller**: 노랑이 0 → 23%,
+  풀쾡이 81 → 99%, 고등어 0 → 0% (plan 1–36% → 70–98%). A player who swaps by type wins 93–100% of all of them.
+  I haven't changed any team. Weaken the child's spirits, or the taffy seller's, or leave it to swapping?
+- The herb woman tells a rumour after every win (not only the first, as the plan's table says). Fine?
 - The book voice: pick from the audition (Aoede, Erinome, Schedar, Iapetus), or name another.
 - The four people's voices: one each from their auditions.
 

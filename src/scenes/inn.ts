@@ -6,6 +6,7 @@ import { playSfx } from "../audio/sfx";
 import { clock } from "../clock";
 import { spirits, type Line } from "../rules/content";
 import { fromJar, healAll, toFront, toJar, WILD } from "../rules/wild";
+import { restAll } from "../rules/people";
 import type { SaveData } from "../state/save";
 import { choose } from "../ui/forestUi";
 import { bi, escapeHtml } from "../ui/lang";
@@ -159,6 +160,8 @@ export class InnYard {
     playSfx("heal");
     healAll(save.team);
     healAll(save.jars);
+    // The people on the road are up for another match after your soup (plan 03).
+    restAll(save.people);
     await this.say(pickOne(A.serve as Line[]));
     if (save.charms < WILD.charms) {
       save.charms = WILD.charms;

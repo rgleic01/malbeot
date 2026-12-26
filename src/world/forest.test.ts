@@ -11,7 +11,7 @@ describe("the forest layout", () => {
   });
 
   it("gives every patch three different landmarks on its screen, never the water and the bridge together", () => {
-    expect(map.patches).toHaveLength(5);
+    expect(map.patches).toHaveLength(6);
     for (const p of map.patches) {
       const names = Object.keys(p.landmarks) as Landmark[];
       expect(names, p.id).toHaveLength(3);
@@ -44,6 +44,32 @@ describe("the forest layout", () => {
     expect(home).toBeLessThan(out);
     // After beating 정호 the shortcut makes it much shorter again.
     expect(distance(shrine, start, { shortcut: true })).toBeLessThan(home * 0.75);
+  });
+
+  it("keeps the clearing behind the fallen trunk until it's moved, and lets you jump down out of it", () => {
+    const [kx, ky] = [10, 4];
+    expect(map.at(kx, ky)).toBe("k");
+    expect(map.step(kx, ky + 1, "up", { shortcut: true })).toBeNull();
+    expect(map.step(kx, ky + 1, "up", { shortcut: true, clearing: true })).toEqual({ x: kx, y: ky, jump: false });
+    expect(map.step(8, 3, "down", { shortcut: false })).toEqual({ x: 8, y: 5, jump: true });
+    expect(Object.keys(map.people)).toHaveLength(4);
+    for (const { at } of Object.values(map.people)) expect(map.walkable(map.at(at[0], at[1]), { shortcut: false })).toBe(true);
+  });
+
+  it("puts the people where they can see down the path, and never in anybody's way", () => {
+    const people = Object.values(map.people).map((p) => ({ x: p.at[0], y: p.at[1] }));
+    const ahead = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
+    for (const [id, p] of Object.entries(map.people)) {
+      const [dx, dy] = ahead[p.dir];
+      for (let i = 1; i <= 2; i++) expect(map.walkable(map.at(p.at[0] + dx * i, p.at[1] + dy * i), closed), id).toBe(true);
+    }
+    const from = map.find("@")!;
+    expect(map.path(from, map.find("j")!, closed, people)).toBeDefined();
+    for (const patch of map.patches) {
+      if (patch.id === "clearing") continue;
+      expect(map.path(from, map.point(`patch:${patch.id}`)!, closed, people, 0), patch.id).toBeDefined();
+    }
+    expect(map.path(from, map.point("patch:clearing")!, { shortcut: false, clearing: true }, people, 0)).toBeDefined();
   });
 
   it("keeps the branches shut until the shortcut opens", () => {

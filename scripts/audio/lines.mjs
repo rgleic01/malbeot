@@ -36,6 +36,7 @@ export function collectLines(contentDir) {
     else if (value && typeof value === "object") for (const [k, line] of Object.entries(value)) add("jeongho", "line", line, `script.rival.${key}.${k}`);
   }
   (script.shouts ?? []).forEach((line, i) => add("jeongho", "shout", line, `script.shouts[${i}]`));
+  (script.longShouts ?? []).forEach((line, i) => add("jeongho", "shout", line, `script.longShouts[${i}]`));
 
   // Move names, called out when a move is used.
   for (const [id, move] of Object.entries(moves.moves ?? moves)) if (!id.startsWith("$")) add("move", "move", move, `moves.${id}`);
@@ -64,6 +65,16 @@ export function collectLines(contentDir) {
     add("clue", "name", { ko: spirit.ko, en: spirit.en }, `spirits.${id}.ko`);
     add("clue", "sound", spirit.sound, `spirits.${id}.sound`);
   }
+  // The people on the road (plan 03), each in their own voice: everything but their name and your two answers.
+  const people = readJson(forestDir, "people.json");
+  for (const [id, person] of Object.entries(people.people ?? {})) {
+    for (const [key, value] of Object.entries(person)) {
+      if (["name", "now", "later", "shouts"].includes(key)) continue;
+      each(id, "line", value, `people.${id}.${key}`);
+    }
+    (person.shouts ?? []).forEach((line, i) => add(id, "shout", line, `people.${id}.shouts[${i}]`));
+  }
+  for (const [patch, line] of Object.entries(people.rumours ?? {})) add("yakcho", "line", line, `people.rumours.${patch}`);
   // A book page is read aloud as "name. page".
   for (const [id, spirit] of Object.entries(spirits)) {
     if (spirit.page) add("book", "page", { ko: `${spirit.ko}. ${spirit.page.ko}`, en: spirit.page.en }, `spirits.${id}.page`);

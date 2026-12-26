@@ -30,10 +30,14 @@ import { tip } from "../ui/tips";
 import { logAnswer, nameKey, shoutKey } from "../rules/answers";
 import { grow, growsInto, stay, learn, learnsBetween, movesAt, plainHit, randomPersonality, settle, swapMove, xpParts } from "../rules/wild";
 import { makeRoom } from "../ui/learnPanel";
-import { kittenPersonality, moves } from "../rules/content";
+import { kittenPersonality, moves, type Shout } from "../rules/content";
+import { PEOPLE } from "../rules/people";
 
-/** `jeongho`: a match at the shrine instead of a wild spirit (`who` is then his first spirit). */
-export type WildStart = { slot: number; save: SaveData; who: Rustler; jeongho?: { team: Foe[]; again: boolean } };
+/**
+ * `jeongho`: a match instead of a wild spirit (`who` is then the first spirit): 정호 at the shrine, or with `person`
+ * one of the people on the road (plan 03), with their own lines, voice and shouts.
+ */
+export type WildStart = { slot: number; save: SaveData; who: Rustler; jeongho?: { team: Foe[]; again: boolean; person?: string } };
 /** How a fight ended, for the forest. "beat": you beat 정호; "lost": he beat you. */
 export type WildEnd = "won" | "ran" | "caught" | "out" | "beat" | "lost";
 const J = forestScript.jeongho as unknown as Record<string, Line | Line[]>;
@@ -138,6 +142,9 @@ export class WildScene extends Phaser.Scene {
       ? { stage: "rematch", player: { id: me.id, level: me.level }, rival: jeongho.team[0], brain: "proper", shouts: true }
       : { stage: "rematch", player: { id: me.id, level: me.level }, rival: { id: who.id, level: who.level }, brain: "random", shouts: false };
     const b = new Battle(setup, { player: memberFighter(me), rival: jeongho ? this.hisFighter(jeongho.team[0]) : wildFighter(who) });
+    const person = jeongho?.person ? PEOPLE[jeongho.person] : undefined;
+    this.director.speaker = person ? { name: person.name, voice: jeongho!.person! } : { name: script.rival.name, voice: "jeongho" };
+    if (jeongho) b.shouts = this.shoutsFor(jeongho.team[0]);
     let fought = new Set([active]);
     let foe = 0;
     this.battle = b;
@@ -178,7 +185,7 @@ export class WildScene extends Phaser.Scene {
       if (!begun) {
         const start = b.begin(Math.random);
         begun = true;
-        shout = start.shout !== undefined ? script.shouts[start.shout] : undefined;
+        shout = start.shout !== undefined ? b.shouts[start.shout] : undefined;
         if (shout) await this.director.shoutIntro(shout);
         if (shout) tip(save, "shout");
       }
@@ -515,9 +522,17 @@ export class WildScene extends Phaser.Scene {
   }
 
   /** His next spirit drops in. */
+  /** The person's own shouts; 정호's two-part ones once his spirit is level 10 or more. */
+  private shoutsFor(f: Foe): Shout[] {
+    const person = this.start.jeongho?.person;
+    if (person) return PEOPLE[person].shouts;
+    return f.level >= 10 && script.longShouts?.length ? script.longShouts : script.shouts;
+  }
+
   private async sendOutHis(b: Battle, f: Foe): Promise<void> {
     this.rv.destroy();
     b.swapRival(this.hisFighter(f));
+    b.shouts = this.shoutsFor(f);
     const entry = (this.start.save.book[f.id] ??= { seen: 0, caught: 0 });
     this.director.showMarks = entry.seen > 0;
     entry.seen += 1;
@@ -535,14 +550,20 @@ export class WildScene extends Phaser.Scene {
     const { save, jeongho } = this.start;
     playSfx("win");
     await clock.wait(400);
-    for (const line of lines(jeongho!.again ? J.againYouWin : J.youWin)) await this.director.jeongho(line);
-    save.flags.jeongho = true;
+    const person = jeongho!.person ? PEOPLE[jeongho!.person] : undefined;
+    if (person) await this.director.jeongho(jeongho!.again ? person.againYouWin : person.youWin);
+    else {
+      for (const line of lines(jeongho!.again ? J.againYouWin : J.youWin)) await this.director.jeongho(line);
+      save.flags.jeongho = true;
+    }
     return this.leave("beat");
   }
 
   private async lostToJeongho(): Promise<void> {
     await this.message(B.allTired, undefined, 900);
-    for (const line of lines(this.start.jeongho!.again ? J.againYouLose : J.youLose)) await this.director.jeongho(line);
+    const id = this.start.jeongho!.person;
+    if (id) await this.director.jeongho(this.start.jeongho!.again ? PEOPLE[id].againYouLose : PEOPLE[id].youLose);
+    else for (const line of lines(this.start.jeongho!.again ? J.againYouLose : J.youLose)) await this.director.jeongho(line);
     return this.leave("lost");
   }
 

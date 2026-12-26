@@ -117,11 +117,14 @@ export class Director {
     });
   }
 
-  /** 정호 says a line: bubble with his name, voice, wait for Enter. */
+  /** Who talks and shouts on the other side: 정호 unless a person on the road has the match (plan 03). */
+  speaker: { name: Line; voice: string } = { name: script.rival.name, voice: "jeongho" };
+
+  /** 정호 (or whoever has the match) says a line: bubble with the name, voice, wait for Enter. */
   async jeongho(line: Line, vars?: Vars, { wait = true }: { wait?: boolean } = {}): Promise<void> {
-    this.hud.bubble(bi(line, vars) + (wait ? `<span class="more">▼</span>` : ""), { who: script.rival.name });
+    this.hud.bubble(bi(line, vars) + (wait ? `<span class="more">▼</span>` : ""), { who: this.speaker.name });
     playSfx("blip");
-    void this.say(koText(line, vars), "jeongho", 0.85);
+    void this.say(koText(line, vars), this.speaker.voice, 0.85);
     if (wait) {
       await clock.wait(250);
       await this.advance();
@@ -187,14 +190,14 @@ export class Director {
   async shoutIntro(shout: Line): Promise<void> {
     this.hud.log(null);
     playSfx("whistle");
-    const voice = await this.canSay(shout.ko, "jeongho");
+    const voice = await this.canSay(shout.ko, this.speaker.voice);
     const veiled = `<span class="veiled">· · ·</span>`;
     const words = bi(shout);
-    const showWords = () => this.hud.bubble(words, { who: script.rival.name, tools: false });
+    const showWords = () => this.hud.bubble(words, { who: this.speaker.name, tools: false });
     const hidden = voice && this.hardMode;
-    this.hud.bubble(veiled, { who: script.rival.name, tools: hidden });
+    this.hud.bubble(veiled, { who: this.speaker.name, tools: hidden });
     this.hud.showStances(true);
-    void this.say(shout.ko, "jeongho", 0.85);
+    void this.say(shout.ko, this.speaker.voice, 0.85);
     if (!voice) {
       showWords();
       return;
