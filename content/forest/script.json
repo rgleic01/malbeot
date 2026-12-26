@@ -76,6 +76,7 @@
   "you": {
     "soup": { "ko": "국밥 한 그릇 주세요.", "en": "A bowl of soup, please." },
     "theo": { "ko": "티오는 잘 있어요?", "en": "How’s Theo?" },
+    "moves": { "ko": "TODO", "en": "Can my friends practise their old moves?" },
     "bye": { "ko": "다음에 올게요.", "en": "I’ll come back later." }
   },
   "theo": [
@@ -150,6 +151,16 @@
     ],
     "shortcutClosed": { "ko": "나뭇가지가 길을 막고 있다.", "en": "Branches are blocking the way." },
     "shortcutOpen": { "ko": "지름길이 열렸다!", "en": "The shortcut is open!" }
+  },
+  "learn": {
+    "wants": { "ko": "TODO", "en": "{A} wants to learn {M}. Which move makes room?" },
+    "notNow": { "ko": "TODO", "en": "Not now" },
+    "keep": { "ko": "TODO", "en": "always kept" },
+    "forgot": { "ko": "TODO", "en": "{A} forgot {B} and learned {M}!" },
+    "later": { "ko": "TODO", "en": "{A} didn't learn {M} this time. At the inn it can, any time." },
+    "swapTitle": { "ko": "TODO", "en": "Which move comes in?" },
+    "swapped": { "ko": "TODO", "en": "{A} will use {M} now." },
+    "next": { "ko": "TODO", "en": "Learns {M} at level {N}" }
   },
   "team": {
     "title": { "ko": "함께 가는 친구들", "en": "Friends travelling with you" },

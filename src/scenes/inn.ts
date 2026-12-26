@@ -130,8 +130,15 @@ export class InnYard {
     await this.say(A.ask as Line);
     tip(save, "aloyMenu");
     this.h.setBusy(true);
-    const pick = await choose(this.h.ui, null, [{ id: "soup", line: Y.soup }, { id: "theo", line: Y.theo }, { id: "bye", line: Y.bye }]);
+    const pick = await choose(this.h.ui, null, [{ id: "soup", line: Y.soup }, { id: "moves", line: Y.moves }, { id: "theo", line: Y.theo }, { id: "bye", line: Y.bye }]);
     if (pick === "soup") await this.soup();
+    else if (pick === "moves") {
+      await this.you(Y.moves);
+      this.h.store();
+      this.h.setBusy(false);
+      // The team list, where a friend's page can swap its moves; the list closes back to the forest.
+      return this.openTeam(true);
+    }
     else if (pick === "theo") {
       await this.you(Y.theo);
       await this.say(pickOne(A.theo as Line[]));
@@ -212,14 +219,14 @@ export class InnYard {
   }
 
   /** C anywhere: the team, and who goes out first. */
-  openTeam(): void {
+  openTeam(swap = false): void {
     const { save } = this.h;
     const TM = forestScript.team;
     this.h.setBusy(true);
     const list = new TeamList(this.h.ui, {
       title: TM.title, team: save.team, active: 0,
       note: `${bi(forestScript.catch.count as Line, { N: save.charms }, { N: save.charms })} · ${bi(forestScript.tab, { N: save.tab }, { N: save.tab })}`,
-      foot: `<b>↑ ↓</b> choose · <b>Enter</b> open its page · <b>C</b> close`,
+      foot: `<b>↑ ↓</b> choose · <b>Enter</b> open its page${swap ? " (M changes moves)" : ""} · <b>C</b> close`,
     });
     // Enter: the friend's page, where it can be put at the front.
     list.onPick = ({ i }) => {
@@ -229,7 +236,7 @@ export class InnYard {
         list.root.hidden = false;
         list.render(false);
         this.h.setOverlay(list);
-      }, (k) => toFront(save.team, k));
+      }, (k) => toFront(save.team, k), swap ? () => this.h.store() : undefined);
       this.h.setOverlay(page);
     };
     list.onBack = () => this.close(list);

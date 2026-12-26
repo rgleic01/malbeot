@@ -26,8 +26,9 @@ import { art, loadBackdrop, Stage } from "./stage";
 import { makeTextures } from "./textures";
 import { tip } from "../ui/tips";
 import { logAnswer, nameKey, shoutKey } from "../rules/answers";
-import { randomPersonality, settle, xpParts } from "../rules/wild";
-import { kittenPersonality } from "../rules/content";
+import { learn, learnsBetween, movesAt, plainHit, randomPersonality, settle, swapMove, xpParts } from "../rules/wild";
+import { makeRoom } from "../ui/learnPanel";
+import { kittenPersonality, moves } from "../rules/content";
 
 /** `jeongho`: a match at the shrine instead of a wild spirit (`who` is then his first spirit). */
 export type WildStart = { slot: number; save: SaveData; who: Rustler; jeongho?: { team: Foe[]; again: boolean } };
@@ -399,7 +400,7 @@ export class WildScene extends Phaser.Scene {
     return this.leave("caught");
   }
 
-  /** XP for everyone (and levels), 20% health back for those who fought, the kitten struts if it was out. */
+  /** XP for everyone (and levels, and new moves), 10% health back for those who fought, the kitten struts if it was out. */
   private async reward(fought: Set<number>, active: number, strut = true, level = this.start.who.level): Promise<void> {
     const { save } = this.start;
     const before = this.team.map((m) => m.level);
@@ -422,6 +423,7 @@ export class WildScene extends Phaser.Scene {
         this.hud.setFighter("player", this.team[active].id, this.team[active].level, this.team[active].hp, maxHp(this.team[active]));
       }
     }
+    await this.learnNew(before);
     this.hud.setXp(this.team[active].xp / xpToNext(this.team[active].level));
     healAfterWin(this.team, fought);
     void this.hud.setHp("player", this.team[active].hp, 500);
@@ -433,9 +435,33 @@ export class WildScene extends Phaser.Scene {
     }
   }
 
-  /** One of 정호's spirits: his kitten has its own personality, the rest a random one. */
+  /** Moves learned on the levels just gained: into a free slot, or the player chooses what makes room (or not now). */
+  private async learnNew(before: number[]): Promise<void> {
+    const L = forestScript.learn;
+    for (let i = 0; i < this.team.length; i++) {
+      const m = this.team[i];
+      for (const move of learnsBetween(m.id, before[i] ?? m.level, m.level)) {
+        const vars = { A: spirits[m.id].ko, M: moves[move].ko };
+        const got = learn(m, move);
+        if (got === "added") {
+          playSfx("learn");
+          await this.message(script.messages.learn, vars, 800);
+        } else if (got === "full") {
+          playSfx("pick");
+          tip(this.start.save, "learnFull");
+          const out = await makeRoom(this.ui, spirits[m.id].ko, spirits[m.id].en, m.moves!, plainHit(m.id), move, (h) => (this.keyHandler = h ? (k) => h(k) : undefined));
+          if (out && swapMove(m, out, move)) {
+            playSfx("learn");
+            await this.message(L.forgot, { ...vars, B: moves[out].ko }, 900);
+          } else await this.message(L.later, vars, 900);
+        }
+      }
+    }
+  }
+
+  /** One of 정호's spirits: his kitten has its own personality, the rest a random one; the moves for its level. */
   private hisFighter(f: Foe): Fighter {
-    return makeFighter(f.id, f.level, "rival", { personality: kittenPersonality[f.id] ?? randomPersonality(Math.random) });
+    return makeFighter(f.id, f.level, "rival", { personality: kittenPersonality[f.id] ?? randomPersonality(Math.random), moves: movesAt(f.id, f.level) });
   }
 
   /** His next spirit drops in. */
@@ -494,7 +520,7 @@ export class WildScene extends Phaser.Scene {
 /** XP gained, from the level and XP before and after (levels may have been crossed). */
 function gainedXp(level: number, xp: number, m: Member): number {
   let total = m.xp - xp;
-  for (let l = level; l < m.level; l++) total += 12 * l;
+  for (let l = level; l < m.level; l++) total += xpToNext(l);
   return total;
 }
 
