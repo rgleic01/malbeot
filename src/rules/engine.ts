@@ -72,7 +72,8 @@ export function stats(id: string, level: number, personality?: string): Stats {
   const b = spirits[id].base;
   const p = personality ? personalities[personality] : undefined;
   const lean = (k: "attack" | "defence" | "speed") => (p?.up === k ? 1 + personalityShare : p?.down === k ? 1 - personalityShare : 1);
-  const s = (x: number, k: "attack" | "defence" | "speed") => Math.floor((Math.floor((2 * x * level) / 100) + 5) * lean(k));
+  // The tenth isn't rounded: at low levels rounding would eat most of it.
+  const s = (x: number, k: "attack" | "defence" | "speed") => (Math.floor((2 * x * level) / 100) + 5) * lean(k);
   return {
     hp: Math.floor(((2 * b.hp * level) / 100 + level + 12) * RULES.hpMul),
     attack: s(b.attack, "attack"),

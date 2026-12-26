@@ -4,7 +4,7 @@ import { sound } from "../audio/sound";
 import { hasKoreanVoice, recordingFor, speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { moves, script, spirits, type Line, type Stance } from "../rules/content";
-import { typeMul, usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
+import { breathMax, outOfBreath, typeMul, usedUp, type BattleEvent, type DamageCalc, type Rng, type Side } from "../rules/engine";
 import { Battle, type BattleSetup } from "../rules/match";
 import type { Hud, MoveSlot } from "../ui/hud";
 import { bi, enText, escapeHtml, koText, type Vars } from "../ui/lang";
@@ -236,8 +236,9 @@ export class Director {
     const p = b.player;
     const ids = spirits[p.id].moves;
     const slots = (): MoveSlot[] => ids.map((id) => ({
-      id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) ? "off" : "ok",
+      id, line: moves[id], hint: moves[id].hint, state: p.plain && moves[id].type ? "empty" : usedUp(p, id) || outOfBreath(p, id) ? "off" : "ok",
       mark: this.showMarks && moves[id].power ? markFor(moves[id].type, spirits[b.rival.id].type) : undefined,
+      breath: p.breath && breathMax(moves[id]) ? [p.breath[id] ?? breathMax(moves[id]), breathMax(moves[id])] : undefined,
     }));
     if (slots()[this.cursor].state === "empty") this.cursor = 0;
     let stance: Stance | undefined;
@@ -253,7 +254,7 @@ export class Director {
         if (s.state === "off") {
           busy = true;
           playSfx("back");
-          await this.message(script.messages.noMoreUses, undefined, 700);
+          await this.message(outOfBreath(p, ids[i]) ? script.messages.outOfBreath : script.messages.noMoreUses, undefined, 700);
           this.hud.showMoves(slots(), this.cursor);
           busy = false;
           return;

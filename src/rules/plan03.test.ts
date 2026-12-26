@@ -27,8 +27,8 @@ describe("personalities", () => {
     const plain = stats("solbangul", 20);
     const brave = stats("solbangul", 20, "brave");
     expect(brave.hp).toBe(plain.hp);
-    expect(brave.attack).toBe(Math.floor(plain.attack * 1.1));
-    expect(brave.defence).toBe(Math.floor(plain.defence * 0.9));
+    expect(brave.attack).toBeCloseTo(plain.attack * 1.1);
+    expect(brave.defence).toBeCloseTo(plain.defence * 0.9);
     expect(brave.speed).toBe(plain.speed);
     expect(Object.keys(personalities)).toHaveLength(6);
   });

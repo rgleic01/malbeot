@@ -117,7 +117,9 @@
     "alreadyOut": { "ko": "{A:은/는} 벌써 나와 있다.", "en": "{A} is already out." },
     "allTired": { "ko": "모두 지쳤다…", "en": "Everyone is worn out…" },
     "xp": { "ko": "{A:은/는} 경험치 {N:을/를} 얻었다.", "en": "{A} gained {N} experience." },
-    "breath": { "ko": "모두 잠깐 숨을 돌렸다.", "en": "Everyone caught their breath for a moment." }
+    "breath": { "ko": "모두 잠깐 숨을 돌렸다.", "en": "Everyone caught their breath for a moment." },
+    "xpGap": { "ko": "TODO", "en": "A stronger opponent: more XP." },
+    "xpChain": { "ko": "TODO", "en": "The chain of {N} adds to it." }
   },
   "kitten": {
     "strut": { "ko": "{A:은/는} 아주 신이 났다.", "en": "{A} is over the moon." },
