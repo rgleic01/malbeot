@@ -5,7 +5,8 @@ import { playSfx } from "../audio/sfx";
 import { FORCED_MUTE, sound } from "../audio/sound";
 import { speak, stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
-import { script, type Line } from "../rules/content";
+import { moves, script, type Line, type Trouble } from "../rules/content";
+import { breathMax, fullBreath } from "../rules/engine";
 import { loadSlot, writeSlot, type SaveData } from "../state/save";
 import { choose, SayBox, vignette } from "../ui/forestUi";
 import { showEnglish } from "../ui/lang";
@@ -25,11 +26,12 @@ import cluesJson from "../../content/forest/clues.json";
 import { chainAfter, planHunt, type Clues, type Hunt, type HuntSpot } from "../world/hunt";
 import { wakingPatch } from "../world/rustle";
 import { ChainBadge, ClueBox, ClueRecap } from "../ui/huntUi";
+import { clueKey, logAnswer } from "../rules/answers";
 import { GoalLine } from "../ui/goalUi";
 import { HelpPanel, SettingsPanel } from "../ui/help";
 import { bindSettings } from "../ui/settings";
-import { tip } from "../ui/tips";
-import { currentGoal } from "../rules/goals";
+import { tip, TIPS } from "../ui/tips";
+import { currentGoal, GOALS } from "../rules/goals";
 import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
@@ -600,6 +602,9 @@ export class ForestScene extends Phaser.Scene {
     const before = this.save.chain;
     this.save.chain = chainAfter(before, spot);
     this.save.flags.hunted = true;
+    // The answer log: each clue line, right or wrong, and whether English was showing.
+    const en = document.body.classList.contains("show-en");
+    for (const l of [plan.clue.who, plan.clue.where]) if (l) logAnswer(this.save.answers, clueKey(l.ko === "TODO" ? l.en : l.ko), spot.target ? "right" : spot.who.rare ? "heard" : "wrong", en);
     if (this.save.chain >= 2) tip(this.save, "chain2");
     this.endHunt();
     const H = forestScript.hunt as unknown as Record<string, Line>;
@@ -846,7 +851,7 @@ export class ForestScene extends Phaser.Scene {
         this.store();
       },
       addSpirit: (id, level) => {
-        const m = { id, level, xp: 0, hp: 0, rare: false };
+        const m = { id, level, xp: 0, hp: 0, rare: false, personality: "calm", breath: fullBreath(id), trouble: null };
         m.hp = maxHp(m);
         const where = addCaught(this.save.team, this.save.jars, m);
         this.save.book[id] = { seen: Math.max(1, this.save.book[id]?.seen ?? 0), caught: Math.max(1, this.save.book[id]?.caught ?? 0) };
@@ -863,7 +868,41 @@ export class ForestScene extends Phaser.Scene {
         eraseSlot(this.slot);
         this.scene.start("title");
       },
-      state: () => ({ chain: this.save.chain, charms: this.save.charms, level: this.save.team[0]?.level ?? 6, catchMode: d.catchMode, overlay: !!d.overlay }),
+      time: (t) => {
+        this.save.time = t;
+        this.store();
+        notice(this.ui, t, 900);
+      },
+      front: (what, value) => {
+        const m = this.save.team[0];
+        if (!m) return;
+        if (what === "breath") for (const k of Object.keys(m.breath)) m.breath[k] = Math.min(Number(value), breathMax(moves[k]));
+        else if (what === "trouble") m.trouble = value === "none" ? null : (value as Trouble);
+        else m.personality = value;
+        this.store();
+        notice(this.ui, `${m.id}: ${what} ${value}`, 1000);
+      },
+      goal: (id) => {
+        const g = GOALS.find((q) => q.id === id);
+        const p = this.map.point(g?.at);
+        if (!p) return;
+        this.endHunt();
+        this.you.tx = p.x;
+        this.you.ty = p.y + 1;
+        this.you.place();
+        this.catQueue = [];
+        this.catTrail = [];
+        this.kitten.tx = p.x;
+        this.kitten.ty = p.y + 2;
+        this.kitten.place();
+        this.store();
+      },
+      allTips: () => {
+        this.save.tipsSeen = TIPS.map((t) => t.id);
+        this.store();
+        notice(this.ui, "all tips seen: Esc → Help", 1200);
+      },
+      state: () => ({ chain: this.save.chain, charms: this.save.charms, level: this.save.team[0]?.level ?? 6, catchMode: d.catchMode, overlay: !!d.overlay, time: this.save.time, personality: this.save.team[0]?.personality ?? "brave" }),
     }, d.open);
   }
 
