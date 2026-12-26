@@ -3,7 +3,8 @@
  * There are no invisible encounters: if nothing rustles, nothing happens. Plain TypeScript, random source passed in.
  */
 import type { Rng } from "../rules/engine";
-import { pickRustler, type Rustler } from "../rules/wild";
+import { NIGHT, patchLevels, type Time } from "../rules/night";
+import { pickRustler, wildSpirits, type Rustler } from "../rules/wild";
 import type { ForestMap, Patch } from "./forest";
 
 export type Spot = { x: number; y: number; who: Rustler; patch: string };
@@ -26,21 +27,21 @@ export const RUSTLE = {
 const cheb = (ax: number, ay: number, bx: number, by: number) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 
 /** The patch whose grass is within reach of you, if any. */
-export function wakingPatch(map: ForestMap, x: number, y: number): Patch | undefined {
+export function wakingPatch(map: ForestMap, x: number, y: number, near = RUSTLE.near): Patch | undefined {
   let best: Patch | undefined;
   let bestD = Infinity;
   for (const p of map.patches) {
     for (const key of p.tiles) {
       const [gx, gy] = key.split(",").map(Number);
       const d = cheb(gx, gy, x, y);
-      if (d <= RUSTLE.near && d < bestD) [best, bestD] = [p, d];
+      if (d <= near && d < bestD) [best, bestD] = [p, d];
     }
   }
   return best;
 }
 
 /** One or two spots in the patch: on its grass, on your screen, never right next to you or each other. */
-export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rng: Rng, rareMul = 1): Spot[] {
+export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rng: Rng, rareMul = 1, time: Time = "evening"): Spot[] {
   const free = patch.tiles
     .map((k) => k.split(",").map(Number) as [number, number])
     .filter(([gx, gy]) => cheb(gx, gy, x, y) >= RUSTLE.minGap && Math.abs(gx - x) <= RUSTLE.screen.x && Math.abs(gy - y) <= RUSTLE.screen.y);
@@ -50,7 +51,7 @@ export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rn
     const options = free.filter(([gx, gy]) => spots.every((s) => cheb(gx, gy, s.x, s.y) >= RUSTLE.minGap + 1));
     if (!options.length) break;
     const [sx, sy] = options[Math.floor(rng() * options.length)];
-    spots.push({ x: sx, y: sy, who: pickRustler(patch.levels, chain, rng, undefined, rareMul), patch: patch.id });
+    spots.push({ x: sx, y: sy, who: pickRustler(patchLevels(patch.levels, time), chain, rng, wildSpirits(time), rareMul), patch: patch.id });
   }
   return spots;
 }
@@ -60,6 +61,8 @@ export class Rustling {
   spots: Spot[] = [];
   /** The patch the herb woman's rumour is about (plan 03): the rarely-seen turn up twice as often there. */
   rumour?: string;
+  /** Evening or night (plan 03): at night patches wake from further off, four levels up, with the night crowd. */
+  time: Time = "evening";
   /** Dev: the next spot to rustle (or the next hunt's target) is this one. Used once. */
   force?: Rustler;
   private resting = new Map<string, number>();
@@ -70,9 +73,9 @@ export class Rustling {
   step(x: number, y: number, chain: number, rng: Rng): Spot[] {
     for (const [id, n] of this.resting) n <= 1 ? this.resting.delete(id) : this.resting.set(id, n - 1);
     this.spots = this.spots.filter((s) => cheb(s.x, s.y, x, y) <= RUSTLE.forget);
-    const patch = wakingPatch(this.map, x, y);
+    const patch = wakingPatch(this.map, x, y, this.time === "night" ? NIGHT.hear : RUSTLE.near);
     if (!patch || this.resting.has(patch.id) || this.spots.some((s) => s.patch === patch.id)) return [];
-    const fresh = spawnSpots(patch, x, y, chain, rng, patch.id === this.rumour ? 2 : 1);
+    const fresh = spawnSpots(patch, x, y, chain, rng, patch.id === this.rumour ? 2 : 1, this.time);
     if (this.force && fresh.length) {
       fresh[0].who = this.force;
       this.force = undefined;

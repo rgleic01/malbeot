@@ -86,3 +86,19 @@ The same turns, damage and shouts, plus the rules in `src/rules/wild.ts`, `src/w
   plays properly and shouts every third turn (counted afresh for each of his spirits). No charms and no running. Each of
   his spirits pays XP like a wild one, without the chain. The first win opens the shortcut. After that he's always up for
   one more, with both spirits at your best level (team and jars).
+
+## The road and the night (plan 03)
+The rules in `src/rules/people.ts` and `src/rules/night.ts`.
+
+- **People on the road** look along the path and call you when you step within four tiles straight in front of them.
+  "Later" is always fine. Their matches work like 정호's (shouts, no charms, no running), with their own shouts, and pay
+  1.5× XP. After a match they rest until your next bowl of soup or bed, then play at their listed levels or one below
+  your best, whichever is higher. First wins: three rice balls (you carry five), the clearing (a sixth patch, 6–7),
+  taffy (full breath for everyone, once). The herb woman tells a rumour after every win: in that patch the rarely-seen
+  are twice as likely until you sleep, and never the same patch twice in a row.
+- **정호's shouts** have two parts once his spirit is level 10 or more; the second part can change the answer.
+- **Night:** every patch four levels up (8–9, 9–10, 10–11, the clearing 10–11). Who's about follows `when` in
+  spirits.json; `nightMore: 2` puts a spirit in its rarity's list twice, so it's twice as likely. Patches wake from ten
+  tiles away instead of four, and you see well for about six.
+- **A bed** at the inn (once you've beaten 정호) sleeps you until evening or night and does what soup does: everyone
+  healed with full breath and no troubles, charms back to ten, the people rested, the rumour over, one more on the tab.

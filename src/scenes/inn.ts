@@ -7,6 +7,7 @@ import { clock } from "../clock";
 import { spirits, type Line } from "../rules/content";
 import { fromJar, healAll, toFront, toJar, WILD } from "../rules/wild";
 import { restAll } from "../rules/people";
+import type { Time } from "../rules/night";
 import type { SaveData } from "../state/save";
 import { choose } from "../ui/forestUi";
 import { bi, escapeHtml } from "../ui/lang";
@@ -31,6 +32,8 @@ export type InnHost = {
   setBusy(on: boolean): void;
   /** Something that takes the keys while it's open (the team list, the jars). */
   setOverlay(o: { key(code: string): void } | undefined): void;
+  /** A bed (plan 03): fade out, sleep until evening or night, wake at the inn. */
+  sleep(until: Time): Promise<void>;
 };
 
 export class InnYard {
@@ -128,11 +131,30 @@ export class InnYard {
       if (save.jars.length && save.team.length >= WILD.teamSize) await this.say(A.tableFull as Line);
       save.innFriends = caught;
     }
+    // Once you've beaten 정호 she offers you a bed, until you've slept in it once.
+    if (save.flags.jeongho && !save.flags.slept) {
+      await this.say(A.bed as Line);
+      this.h.setBusy(true);
+      const yes = await choose(this.h.ui, null, [{ id: "night", line: Y.untilNight }, { id: "no", line: Y.noBed }]);
+      if (yes === "night") return this.goToBed("night", Y.untilNight);
+      await this.you(Y.noBed);
+      await this.say(A.bedNo as Line);
+    }
     await this.say(A.ask as Line);
     tip(save, "aloyMenu");
     this.h.setBusy(true);
-    const pick = await choose(this.h.ui, null, [{ id: "soup", line: Y.soup }, { id: "moves", line: Y.moves }, { id: "theo", line: Y.theo }, { id: "bye", line: Y.bye }]);
+    const menu = [{ id: "soup", line: Y.soup }, ...(save.flags.jeongho ? [{ id: "bed", line: Y.bed }] : []), { id: "moves", line: Y.moves }, { id: "theo", line: Y.theo }, { id: "bye", line: Y.bye }];
+    const pick = await choose(this.h.ui, null, menu);
     if (pick === "soup") await this.soup();
+    else if (pick === "bed") {
+      await this.you(Y.bed);
+      this.h.setBusy(true);
+      const times = save.time === "evening" ? ["night", "evening"] : ["evening", "night"];
+      const lineFor = (t: string) => (t === "night" ? Y.untilNight : Y.untilEvening);
+      const when = await choose(this.h.ui, null, [...times.map((t) => ({ id: t, line: lineFor(t) })), { id: "no", line: Y.noBed }]);
+      if (when === "night" || when === "evening") return this.goToBed(when, lineFor(when));
+      await this.you(Y.noBed);
+    }
     else if (pick === "moves") {
       await this.you(Y.moves);
       this.h.store();
@@ -149,6 +171,14 @@ export class InnYard {
     }
     this.h.store();
     this.h.setBusy(false);
+  }
+
+  /** "Sleep until night", and she sends you off to the room. */
+  private async goToBed(until: Time, line: Line): Promise<void> {
+    await this.you(line);
+    await this.say(A.goodNight as Line);
+    this.h.store();
+    await this.h.sleep(until);
   }
 
   /** One bowl of soup: everyone back to full, charms up to ten, saved. On the tab, of course. */

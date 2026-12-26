@@ -39,6 +39,14 @@ export class Stage {
     }
   }
 
+  /** Night (plan 03): the backdrop goes moonlit blue, far layers darker; the fighters keep their own colours. */
+  setNight(): void {
+    const tint: Partial<Record<LayerName, number>> = { back: 0x5c6aa4, middle: 0x6878b0, ground: 0x7a88bc, front: 0x6070a8 };
+    for (const name of BACKDROPS) {
+      for (const o of this.layers[name].list) (o as Phaser.GameObjects.Image).setTint(tint[name]!);
+    }
+  }
+
   /** A shake of `amp` screen pixels that dies away over `ms`. Stronger shakes override weaker ones. */
   shake(amp: number, ms: number, vertical = 0.6): void {
     if (amp < this.shakeAmp) return;

@@ -1,6 +1,6 @@
 /*
  * The goal line (plan 03): always one goal on screen, the first in content/forest/goals.json that isn't done.
- * A goal whose check the game doesn't have yet (sleeping, the night, growing up) is skipped until it does.
+ * A goal whose check the game doesn't have yet is skipped until it does.
  * Plain TypeScript, no Phaser or DOM.
  */
 import goalsJson from "../../content/forest/goals.json";
@@ -22,6 +22,10 @@ export const GOAL_CHECKS: Record<string, Check> = {
   caught: (s) => Object.entries(s.book).some(([id, b]) => id !== s.kitten && b.caught > 0),
   hunted: (s) => s.flags.hunted,
   jeongho: (s) => s.flags.jeongho,
+  slept: (s) => s.flags.slept,
+  night: (s) => s.flags.night,
+  /** Somebody on the team or in the jars is a grown form (something grows into it). */
+  grown: (s) => [...s.team, ...s.jars].some((m) => Object.values(spirits).some((sp) => sp.evolvesTo === m.id)),
   book: (s) => bookPages(s).every((id) => (s.book[id]?.caught ?? 0) > 0),
 };
 

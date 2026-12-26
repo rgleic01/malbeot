@@ -83,6 +83,7 @@ export class WildScene extends Phaser.Scene {
     this.ui = document.getElementById("ui")!;
     this.ui.replaceChildren();
     this.stage = new Stage(this, "forest-dusk");
+    if (this.start.save.time === "night") this.stage.setNight();
     this.fx = new Fx(this, this.stage.layers.fx);
     this.hud = new Hud(this.ui);
     this.director = new Director({ scene: this, stage: this.stage, fx: this.fx, hud: this.hud, rng: Math.random, setKeys: (h) => (this.keyHandler = h) });

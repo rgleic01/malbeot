@@ -9,7 +9,8 @@
  */
 import type { Line } from "../rules/content";
 import type { Rng } from "../rules/engine";
-import { pickRustler, rareChance, type Rustler } from "../rules/wild";
+import { patchLevels, type Time } from "../rules/night";
+import { pickRustler, rareChance, wildSpirits, type Rustler } from "../rules/wild";
 import type { Landmark, Patch } from "./forest";
 
 /** key: the words that decide the line, as written in ko (plan 03); lit when the clue is shown again after a pick. */
@@ -38,11 +39,12 @@ function nearLandmark(patch: Patch, at: [number, number], you: [number, number],
 }
 
 /** Plans a hunt in this patch. `last` holds the clue lines used last time, so they aren't repeated straight away. */
-export function planHunt(patch: Patch, you: [number, number], chain: number, clues: Clues, rng: Rng, last: { who?: string; where?: string } = {}): Hunt | undefined {
+export function planHunt(patch: Patch, you: [number, number], chain: number, clues: Clues, rng: Rng, last: { who?: string; where?: string } = {}, time: Time = "evening"): Hunt | undefined {
   const marks = Object.entries(patch.landmarks) as [Landmark, [number, number]][];
   if (marks.length < 3) return undefined;
-  const levels = patch.levels;
-  const roll = () => ({ ...pickRustler(levels, chain, rng), rare: false });
+  const levels = patchLevels(patch.levels, time);
+  const pool = wildSpirits(time);
+  const roll = () => ({ ...pickRustler(levels, chain, rng, pool), rare: false });
   // Who the clue is about.
   const targetWho = roll();
   // Shuffle the landmarks; the target sits by the first.

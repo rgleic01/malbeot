@@ -94,7 +94,23 @@ row("  (at 14, each fights until worn out)", bowl(14, 0), "");
   }
   row("level 6 to level 8 (foes at 5–6)", `${avg(out).toFixed(0)} fights`, "8");
 }
-row("night grass from level 9 to 14", "later (step 6)", "28, or 14 with a chain of about five");
+{
+  // Night grass (plan 03 step 6): every patch four levels up. One spirit from 9 to 14 on foes at 9–11 (the bridge and the top).
+  const run = (chain) => {
+    const out = [];
+    for (let i = 0; i < 400; i++) {
+      const m = member("norangi", 9);
+      let n = 0;
+      while (m.level < 14) {
+        addXp(m, xpFor(9 + (n % 3), m.level, chain));
+        n++;
+      }
+      out.push(n);
+    }
+    return avg(out).toFixed(0);
+  };
+  row("night grass from level 9 to 14 (foes at 9–11)", `${run(0)} fights, ${run(5)} with a chain of five`, "28, or 14 with a chain of about five");
+}
 
 {
   // An opening trick that causes each trouble, then both use their strongest attack: twins at level 10.

@@ -36,6 +36,8 @@ import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
 import { Road } from "./road";
+import { NightLight } from "./nightFx";
+import { sleep, type Time } from "../rules/night";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
 type WalkerSheet = { frameWidth: number; frameHeight: number; feet: { x: number; y: number }; poses: Record<string, number[]> };
@@ -155,6 +157,8 @@ export class ForestScene extends Phaser.Scene {
   private parted: Phaser.GameObjects.Image[] = [];
   private water!: Phaser.GameObjects.Sprite;
   private glow?: Phaser.GameObjects.Image;
+  private lampAt?: { x: number; y: number };
+  private night!: NightLight;
   private held: Dir[] = [];
   private buffered?: Dir;
   private run = false;
@@ -222,7 +226,7 @@ export class ForestScene extends Phaser.Scene {
     this.ui = document.getElementById("ui")!;
     this.ui.replaceChildren();
     vignette(this.ui);
-    this.rustling = new Rustling(this.map);
+    this.rustling = this.freshRustling();
     this.rview = new RustleView(this, (x, y) => this.grass.get(`${x},${y}`) ?? [], () => this.you.feet, ZOOM);
     this.rview.mount(this.ui);
     this.chainBadge = new ChainBadge(this.ui);
@@ -251,6 +255,16 @@ export class ForestScene extends Phaser.Scene {
       if (it.s === "inn") this.innLamp(it);
     }
     this.innCats();
+    this.night = new NightLight(this, {
+      water: this.water,
+      lamp: this.lampAt,
+      inn: this.items.find((e) => e.it.s === "inn")?.img,
+      spots: this.map.patches.flatMap((p) => p.tiles.map((k) => {
+        const [x, y] = k.split(",").map(Number);
+        return { x, y };
+      })),
+    });
+    this.setTime();
 
     const { x, y, dir } = this.save.at;
     this.you = new Walker(this, "you", x, y);
@@ -332,6 +346,7 @@ export class ForestScene extends Phaser.Scene {
     }
     this.add.image(lx, ly, "lamp").setOrigin(0.5, 0).setDepth(inn.y + 1);
     this.glow = this.add.image(lx, ly + 5, "lamp-glow").setBlendMode(Phaser.BlendModes.ADD).setDepth(5000);
+    this.lampAt = { x: lx, y: ly + 5 };
   }
 
   /** 에일로이 on her platform, 티오 behind the rice chest, the jars. */
@@ -350,6 +365,7 @@ export class ForestScene extends Phaser.Scene {
         this.held = [];
       },
       setOverlay: (o) => (this.overlay = o),
+      sleep: (until) => this.sleepAtInn(until),
     }, plat, chest);
   }
 
@@ -453,6 +469,7 @@ export class ForestScene extends Phaser.Scene {
     this.kitten.update(delta);
     this.jeongho?.update(delta);
     this.road.update(delta);
+    this.night.update(delta, this.you.feet);
     this.devLabels();
     if (done) this.arrived();
     if (!this.you.moving && !this.busy && !this.say.open) this.tryStep();
@@ -571,6 +588,12 @@ export class ForestScene extends Phaser.Scene {
     if (caller) return void this.road.callOut(caller);
     const fresh = this.rustling.step(this.you.tx, this.you.ty, this.save.chain, Math.random);
     this.rview.keep(this.rustling.spots);
+    if (fresh.length && this.save.time === "night" && !this.save.flags.night) {
+      // Your first rustle at night: the night goal is done, and you notice who isn't about.
+      this.save.flags.night = true;
+      this.store();
+      void clock.wait(300).then(() => this.talk(forestScript.night.asleep));
+    }
     if (fresh.length) {
       this.rview.add(fresh);
       tip(this.save, "rustle");
@@ -592,7 +615,7 @@ export class ForestScene extends Phaser.Scene {
     if (!this.save.flags.hunt) return;
     const patch = wakingPatch(this.map, this.you.tx, this.you.ty);
     if (!patch) return void playSfx("back");
-    const plan = planHunt(patch, [this.you.tx, this.you.ty], this.save.chain, cluesJson as unknown as Clues, Math.random, this.lastClue);
+    const plan = planHunt(patch, [this.you.tx, this.you.ty], this.save.chain, cluesJson as unknown as Clues, Math.random, this.lastClue, this.save.time);
     if (!plan) return void playSfx("back");
     if (this.rustling.force) {
       plan.target.who = this.rustling.force;
@@ -712,6 +735,32 @@ export class ForestScene extends Phaser.Scene {
   private async wakeAtInn(): Promise<void> {
     this.busy = true;
     healAll(this.save.team);
+    this.standAtInn();
+    this.rustling = this.freshRustling();
+    this.road.home();
+    this.rview.keep([]);
+    this.store();
+    await clock.wait(400);
+    for (const line of forestScript.aloy.wake as Line[]) await this.talk(line, forestScript.aloy.name as Line, "aloy");
+    this.busy = false;
+  }
+
+  /** Evening or night: the light and who's about follow `save.time`. */
+  private setTime(): void {
+    this.night.set(this.save.time === "night");
+    this.rustling.time = this.save.time;
+  }
+
+  /** Nothing rustling yet; knows the time of day and the rumour. */
+  private freshRustling(): Rustling {
+    const r = new Rustling(this.map);
+    r.time = this.save.time;
+    r.rumour = this.save.rumour.patch;
+    return r;
+  }
+
+  /** Standing in front of 에일로이's platform, your cat behind you. */
+  private standAtInn(): void {
     const p = this.map.find("P")!;
     this.you.tx = p.x;
     this.you.ty = p.y + 2;
@@ -723,13 +772,32 @@ export class ForestScene extends Phaser.Scene {
     this.kitten.place();
     this.catQueue = [];
     this.catTrail = [];
-    this.rustling = new Rustling(this.map);
-    this.rustling.rumour = this.save.rumour.patch;
-    this.road.home();
+  }
+
+  /** A bed at the inn: the screen goes dark, you sleep until evening or night, and wake in front of 에일로이. */
+  private async sleepAtInn(until: Time): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    const cam = this.cameras.main;
+    cam.fadeOut(900, 0, 0, 0);
+    await clock.wait(1000);
+    sleep(this.save, until);
+    this.standAtInn();
+    this.rustling = this.freshRustling();
     this.rview.keep([]);
+    this.road.home();
+    this.setTime();
     this.store();
-    await clock.wait(400);
-    for (const line of forestScript.aloy.wake as Line[]) await this.talk(line, forestScript.aloy.name as Line, "aloy");
+    this.goalLine.set(currentGoal(this.save));
+    await clock.wait(600);
+    cam.fadeIn(1200, 0, 0, 0);
+    await clock.wait(1000);
+    const aloy = forestScript.aloy.name as Line;
+    if (until === "night") {
+      await this.talk(forestScript.aloy.wakeNight as Line, aloy, "aloy");
+      await this.talk(forestScript.night.falls);
+      tip(this.save, "night");
+    } else await this.talk(forestScript.night.evening);
     this.busy = false;
   }
 
@@ -900,6 +968,8 @@ export class ForestScene extends Phaser.Scene {
       },
       time: (t) => {
         this.save.time = t;
+        this.rustling.time = t;
+        this.setTime();
         this.store();
         notice(this.ui, t, 900);
       },

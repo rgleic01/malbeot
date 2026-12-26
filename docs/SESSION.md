@@ -1,10 +1,24 @@
 # Session log
 
-**Now (26 Dec 2026, night): plan 03 step 5, the people on the road, is built.** Next: step 6, the forest at night.
+**Now (26 Dec 2026, night): plan 03 step 6, the forest at night, is built.** Next: step 7 (티오 in the grass, rice
+balls from a spirit's page), then step 8 (play it through with all three kittens, evening and night).
+
+**Step 6, the night.** Once you've beaten 정호, 에일로이 offers a bed (once on her own; after that "자고 갈래요" is on her
+menu): sleep until night or until evening. A bed does what soup does, ends the rumour and goes on the tab. Waking at
+night: "일어나. 밤이야…", "밤이 되었다…", the night tip; at evening, "저녁이 되었다…". The goal line goes 정호 → a bed →
+out at night (your first rustle at night, with "까치와 솔방울은 밤에 자는 모양이다") → growing up → the book.
+The look is all drawn in code (`src/scenes/nightFx.ts`), no new art files: an ink-blue wash multiplied over the map with
+a soft circle of cool moonlight about six tiles round you, the inn's paper windows and lamp warm on top, moonlight on
+the stream, 46 fireflies blinking over the grass. One still first, then two rounds on its weakest parts (the circle
+was a warm torch beam → cool moonlight with a slower edge; cold white windows → warm paper light, the stream less
+saturated). Fights at night tint the backdrop moonlit blue; the fighters keep their colours. Patches wake from ten
+tiles (you hear further than you see; the written sound words show out in the dark), four levels up, with the night
+crowd (`when`, `nightMore`); sound hunts too. Balance: night grass 9 → 14 in 29 fights, 15 with a chain of five
+(plan 28 / 14). BATTLE_RULES.md has the road and the night. The dev panel's time switch relights at once.
 The recording job (now `scratchpad/record2.sh`, no auditions) runs on its own from 09:10 on 27 Dec: 193 lines,
 clue voice first, about three days. When it's done: commit `public/audio`, read `check4.log`.
 
-**Step 5, the people on the road.** Four people stand looking along the path (their places in `content/forest/map.json`
+**Step 5 (done), the people on the road.** Four people stand looking along the path (their places in `content/forest/map.json`
 → `people`): the child west of the inn, the woodcutter below the clearing, the herb woman on the top path (all evening),
 the taffy seller by the bridge (night only; the dev panel's time switch brings him out). Step within four tiles in
 front of one of them and they call out, walk up, say hello the first time, and ask: "좋아, 하자!" or "나중에 하자.".
