@@ -229,6 +229,7 @@ body.show-en .spot-word .en { font-size: 0.6em; font-weight: 700; }
 .page-odd { font-size: 18px; color: #8a6a10; }
 .page-blank { font-size: 24px; color: #9a8468; font-weight: 700; }
 .book-keys { margin-top: 12px; font-size: 14px; color: #7a6450; text-align: right; }
+.sp-note { margin-top: 10px; font-size: 16px; font-weight: 600; color: #3a2a1e; text-align: right; }
 body.show-en .book [class^="page-"] .en, body.show-en .book .page-name .en { display: block; font-size: 0.6em; font-weight: 500; color: #7a6450; }
 
 /* ── The team ── */

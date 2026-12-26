@@ -43,7 +43,7 @@ export class RustleView {
     spots.forEach((spot, i) => {
       const label = document.createElement("div");
       label.className = "spot-word";
-      label.innerHTML = bi(spirits[spot.who.id].sound ?? { ko: "…", en: "…" });
+      label.innerHTML = bi(spirits[spot.who.id]?.sound ?? { ko: "…", en: "…" });
       this.layer.append(label);
       // Spots that rustle alike start together; ordinary ones a little apart.
       this.live.push({ spot, label, next: this.now + (spot.alike ? 300 : 250 + i * 700), heard: false });
@@ -105,7 +105,7 @@ export class RustleView {
     if (l.spot.alike && !l.spot.showWord) return;
     if (!l.heard) {
       l.heard = true;
-      const word = spirits[spot.who.id].sound?.ko;
+      const word = spirits[spot.who.id]?.sound?.ko;
       if (word && !sound.isMuted() && tiles < 10) {
         void speak(word, { voice: "clue", rate: 0.9 }).catch(() => undefined);
         void clock.wait(1000).then(() => l.label.classList.add("shown"));

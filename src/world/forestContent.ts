@@ -34,6 +34,7 @@ export const forestScript = scriptJson as unknown as {
   /** Plan 03 step 5: the fallen trunk, and the bag (rice balls, taffy). */
   clearing: { trunk: Line; opened: Line };
   night: Record<"falls" | "evening" | "asleep", Line>;
+  theoGrass: Line[];
   bag: Record<"riceballs" | "give" | "gave" | "notHungry" | "none" | "got" | "full" | "taffy", Line>;
 };
 

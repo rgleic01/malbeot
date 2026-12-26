@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seeded } from "../rules/engine";
 import { ForestMap } from "./forest";
-import { RUSTLE, Rustling, spawnSpots, wakingPatch } from "./rustle";
+import { RUSTLE, Rustling, spawnSpots, THEO, wakingPatch } from "./rustle";
 
 const map = new ForestMap();
 const inn = map.patches.find((p) => p.id === "inn")!;
@@ -30,11 +30,28 @@ describe("rustling spots", () => {
       for (const s of spots) {
         expect(map.isGrass(s.x, s.y)).toBe(true);
         expect(Math.max(Math.abs(s.x - px), Math.abs(s.y - py))).toBeGreaterThanOrEqual(RUSTLE.minGap);
+        if (s.who.id === THEO) continue;
         expect(s.who.level).toBeGreaterThanOrEqual(4);
         expect(s.who.level).toBeLessThanOrEqual(5);
       }
     }
     expect(twos).toBeGreaterThan(60);
+  });
+
+  it("is only 티오 about one time in forty, and never twice at once; at night it's the night crowd, four levels up", () => {
+    const rng = seeded(8);
+    const [px, py] = grass[Math.floor(grass.length / 2)];
+    let theo = 0, n = 0;
+    for (let i = 0; i < 8000; i++) {
+      const spots = spawnSpots(inn, px, py, 0, rng, 1, "night");
+      n++;
+      expect(spots.filter((s) => s.who.id === THEO).length).toBeLessThanOrEqual(1);
+      if (spots.some((s) => s.who.id === THEO)) theo++;
+      for (const s of spots) if (s.who.id !== THEO) expect([8, 9]).toContain(s.who.level);
+      for (const s of spots) expect(["kkachi", "solbangul"]).not.toContain(s.who.id);
+    }
+    expect(theo / n).toBeGreaterThan(0.018);
+    expect(theo / n).toBeLessThan(0.033);
   });
 
   it("keeps spots waiting, and rests the patch after a fight", () => {

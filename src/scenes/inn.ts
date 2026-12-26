@@ -258,7 +258,7 @@ export class InnYard {
     this.h.setBusy(true);
     const list = new TeamList(this.h.ui, {
       title: TM.title, team: save.team, active: 0,
-      note: `${bi(forestScript.catch.count as Line, { N: save.charms }, { N: save.charms })} · ${bi(forestScript.tab, { N: save.tab }, { N: save.tab })}`,
+      note: `${bi(forestScript.catch.count as Line, { N: save.charms }, { N: save.charms })} · ${bi(forestScript.bag.riceballs, { N: save.bag.riceBalls }, { N: save.bag.riceBalls })} · ${bi(forestScript.tab, { N: save.tab }, { N: save.tab })}`,
       foot: `<b>↑ ↓</b> choose · <b>Enter</b> open its page${swap ? " (M changes moves)" : ""} · <b>C</b> close`,
     });
     // Enter: the friend's page, where it can be put at the front.
@@ -270,6 +270,8 @@ export class InnYard {
         list.render(false);
         this.h.setOverlay(list);
       }, (k) => toFront(save.team, k), swap ? () => this.h.store() : undefined);
+      page.bag = save.bag;
+      page.onFed = () => this.h.store();
       this.h.setOverlay(page);
     };
     list.onBack = () => this.close(list);

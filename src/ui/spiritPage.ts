@@ -6,12 +6,14 @@ import { moves, personalities, script, spirits, types, type Line } from "../rule
 import { breathMax } from "../rules/engine";
 import { maxHp, plainHit, swapMove, xpToNext, type Member } from "../rules/wild";
 import { forestScript } from "../world/forestContent";
+import { feed } from "../rules/bag";
 import { picture } from "./book";
 import { bi, escapeHtml } from "./lang";
 import { choose } from "./learnPanel";
 
 const TM = forestScript.team as Record<string, Line>;
 const LN = forestScript.learn;
+const B = forestScript.bag;
 const STAT_EN = { attack: "attack", defence: "defence", speed: "speed" } as const;
 
 /** The next move it learns, and when. */
@@ -59,6 +61,12 @@ export class SpiritPage {
   /** While a list is open on the page (the inn's swap), keys go to it. */
   private sub?: (k: { code: string }) => void;
 
+  /** A line under the page after F (gave one, isn't hungry, none left). */
+  private note = "";
+  /** Outside fights: the bag, so F gives the friend on the page a rice ball (plan 03). */
+  bag?: { riceBalls: number };
+  onFed?: () => void;
+
   constructor(parent: HTMLElement, private team: Member[], private i: number, private onBack: () => void, private onFront: (i: number) => void, private onSwap?: () => void) {
     this.root.className = "book spirit-page open";
     parent.append(this.root);
@@ -70,7 +78,8 @@ export class SpiritPage {
     const front = this.i === 0;
     this.root.innerHTML =
       spiritPageHtml(m, front) +
-      `<div class="book-keys"><b>↑ ↓</b> next friend · ${front ? "" : `<b>Enter</b> ${bi(TM.first)} · `}${this.onSwap && this.canSwap(m) ? "<b>M</b> change moves · " : ""}<b>Esc</b> back</div>`;
+      (this.note ? `<div class="sp-note">${this.note}</div>` : "") +
+      `<div class="book-keys"><b>↑ ↓</b> next friend · ${front ? "" : `<b>Enter</b> ${bi(TM.first)} · `}${this.onSwap && this.canSwap(m) ? "<b>M</b> change moves · " : ""}${this.bag ? `<b>F</b> ${bi(B.give)} (${this.bag.riceBalls}) · ` : ""}<b>Esc</b> back</div>`;
     const pic = picture(m.id, m.rare, 3, false);
     this.root.querySelector(".sp-pic")!.append(pic);
   }
@@ -99,6 +108,15 @@ export class SpiritPage {
 
   key(code: string): void {
     if (this.sub) return this.sub({ code });
+    if (code === "KeyF" && this.bag) {
+      const m = this.team[this.i];
+      const fed = feed(m, this.bag);
+      playSfx(fed === "gave" ? "heal" : "back");
+      if (fed === "gave") this.onFed?.();
+      this.note = bi(B[fed], { A: spirits[m.id].ko }, { A: spirits[m.id].en });
+      this.show();
+      return;
+    }
     if (code === "KeyM" && this.onSwap && this.canSwap(this.team[this.i])) {
       playSfx("pick");
       void this.swap();
@@ -107,6 +125,7 @@ export class SpiritPage {
     if (code === "ArrowUp" || code === "KeyW" || code === "ArrowDown" || code === "KeyS") {
       const step = code === "ArrowUp" || code === "KeyW" ? -1 : 1;
       this.i = (this.i + step + this.team.length) % this.team.length;
+      this.note = "";
       playSfx("move");
       this.show();
     } else if ((code === "Enter" || code === "NumpadEnter" || code === "KeyE" || code === "Space") && this.i > 0) {

@@ -13,7 +13,7 @@ import { showEnglish } from "../ui/lang";
 import { notice } from "../ui/screens";
 import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
 import { forestScript, places } from "../world/forestContent";
-import { Rustling, type Spot } from "../world/rustle";
+import { Rustling, THEO, type Spot } from "../world/rustle";
 import { addCaught, allOut, capHp, healAll, knewAt, maxHp, movesAt, xpToNext } from "../rules/wild";
 import { eraseSlot } from "../state/save";
 import { forestDevOn, mountForestDev, type CatchMode } from "../ui/forestDev";
@@ -36,6 +36,7 @@ import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
 import { Road } from "./road";
+import { addRiceBalls } from "../rules/people";
 import { NightLight } from "./nightFx";
 import { sleep, type Time } from "../rules/night";
 
@@ -583,6 +584,7 @@ export class ForestScene extends Phaser.Scene {
       if (this.hunt.shown.every((s) => Math.max(Math.abs(s.x - this.you.tx), Math.abs(s.y - this.you.ty)) > 16)) this.endHunt();
     }
     const spot = this.rustling.at(this.you.tx, this.you.ty);
+    if (spot && spot.who.id === THEO) return void this.theoInGrass(spot);
     if (spot) return void this.intoFight(spot);
     const caller = this.hunt ? undefined : this.road.spotted();
     if (caller) return void this.road.callOut(caller);
@@ -1093,6 +1095,36 @@ export class ForestScene extends Phaser.Scene {
     await clock.wait(500);
     playSfx("learn");
     await this.talk(forestScript.map.shortcutOpen);
+  }
+
+  /** Only 티오, on his way somewhere: he freezes, drops a rice ball and runs. No fight. */
+  private async theoInGrass(spot: Spot): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    this.buffered = undefined;
+    this.rustling.fought(spot);
+    this.rview.burst(spot);
+    this.rview.keep(this.rustling.spots);
+    const sheet = WALKERS.theo;
+    // He pops up just ahead of you, where you were about to step.
+    const { dx, dy } = STEP[this.you.dir];
+    const x = (spot.x + dx) * T + T / 2, y = (spot.y + dy) * T + T - 2;
+    const theo = this.add.sprite(x, y, "w-theo", sheet.poses.idle[0]).setOrigin(0.5, 1).setDepth(y + 1);
+    this.tweens.add({ targets: theo, y: y - 5, duration: 90, yoyo: true });
+    playSfx("whistle");
+    const [huh, froze, ran] = forestScript.theoGrass;
+    await this.talk(huh);
+    await this.talk(froze);
+    playSfx("drop");
+    theo.setFlipX(dx < 0);
+    this.tweens.add({ targets: theo, x: x + (dx || 1) * 90, y: y + dy * 90, alpha: 0, duration: 650, ease: "Quad.In", onComplete: () => theo.destroy() });
+    await this.talk(ran);
+    const got = addRiceBalls(this.save.bag, 1);
+    playSfx(got ? "learn" : "back");
+    await this.talk(got ? forestScript.bag.got : forestScript.bag.full, undefined, undefined, { N: got });
+    if (got) tip(this.save, "riceball");
+    this.store();
+    this.busy = false;
   }
 
   /** A person on the road starts a match: the same ink wipe as 정호's. */

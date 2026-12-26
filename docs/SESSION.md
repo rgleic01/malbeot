@@ -1,9 +1,16 @@
 # Session log
 
-**Now (26 Dec 2026, night): plan 03 step 6, the forest at night, is built.** Next: step 7 (티오 in the grass, rice
-balls from a spirit's page), then step 8 (play it through with all three kittens, evening and night).
+**Now (26 Dec 2026, night): plan 03 steps 6 and 7 are built.** Next: step 8, play it through with all three kittens,
+silently, evening and night; then commit the recordings when the job finishes.
 
-**Step 6, the night.** Once you've beaten 정호, 에일로이 offers a bed (once on her own; after that "자고 갈래요" is on her
+**Step 7, two small treats.** One rustle in forty is only 티오 (never two at once, never in a hunt): step on it and he
+pops up ahead of you, freezes, drops a rice ball and runs ("어? 티오다!" and the two lines after). Rice balls
+(`src/rules/bag.ts`, tested): on a friend's page outside fights (C → Enter), F gives one: half its health back, five
+breath for every move, and it settles an upset stomach; "isn't hungry" when it would do nothing. The team list shows
+how many you carry (five at most). Every tip now fires (trouble, personality, grow after the first growing-up, rice
+balls), so `later` in tips.json is empty. Shout lines in the fight log now carry the speaker's name.
+
+**Step 6 (done), the night.** Once you've beaten 정호, 에일로이 offers a bed (once on her own; after that "자고 갈래요" is on her
 menu): sleep until night or until evening. A bed does what soup does, ends the rumour and goes on the tab. Waking at
 night: "일어나. 밤이야…", "밤이 되었다…", the night tip; at evening, "저녁이 되었다…". The goal line goes 정호 → a bed →
 out at night (your first rustle at night, with "까치와 솔방울은 밤에 자는 모양이다") → growing up → the book.

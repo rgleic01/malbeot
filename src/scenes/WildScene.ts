@@ -248,7 +248,8 @@ export class WildScene extends Phaser.Scene {
       this.director.endShout();
       if (readRight) await this.director.readRight(this.pv);
       await this.director.play(events, b, { player: this.pv, rival: this.rv }, false);
-      if (shout) this.hud.log(`${script.rival.name.en}: “${shout.en}”`);
+      if (events.some((e) => e.k === "trouble")) tip(save, "trouble");
+      if (shout) this.hud.log(`${this.director.speaker.name.en}: “${shout.en}”`);
       settle(this.team[active], b.player);
 
       if (b.rival.hp <= 0 && jeongho) {
@@ -403,6 +404,7 @@ export class WildScene extends Phaser.Scene {
       playSfx("learn");
       await this.message(forestScript.catch.newPage as Line, undefined, 400);
       await showPage(this.ui, save, who.id, (h) => (this.keyHandler = h));
+      tip(save, "personality");
     }
     if (save.team.some((t) => t.id === save.kitten && t.hp > 0)) {
       await this.message(forestScript.kitten.sniff, { A: spirits[save.kitten].ko, B: spirits[who.id].ko }, 900);
@@ -469,6 +471,8 @@ export class WildScene extends Phaser.Scene {
         this.tweens.add({ targets: this.rv.sprite, alpha: 0, duration: 500 });
       };
       const nv = await playGrow({ scene: this, stage: this.stage, fx: this.fx, director: this.director, ui: this.ui, pv: this.pv, feet: PLAYER_FEET, rare: m.rare, quiet, setKeys }, to);
+      // Tips are hidden while it happens; this one says Esc keeps it as it is, next time.
+      tip(save, "grow");
       if (!nv) {
         stay(m);
         continue;

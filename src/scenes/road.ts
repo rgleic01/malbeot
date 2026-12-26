@@ -191,6 +191,7 @@ export class Road {
       const got = addRiceBalls(save.bag, prize.riceballs);
       playSfx("learn");
       if (got) await this.line(forestScript.bag.got, { N: got });
+      if (got) tip(save, "riceball");
       if (got < prize.riceballs) await this.line(forestScript.bag.full);
     }
     if (first && prize.opens === "clearing" && !save.flags.clearing) {

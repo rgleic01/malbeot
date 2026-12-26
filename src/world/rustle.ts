@@ -22,7 +22,12 @@ export const RUSTLE = {
   rest: 8,
   /** Spots fade once you are this far away. */
   forget: 16,
+  /** One rustle in forty is only 티오, on his way somewhere (plan 03). */
+  theo: 1 / 40,
 };
+
+/** 티오 in the grass: not a spirit, no fight. */
+export const THEO = "theo";
 
 const cheb = (ax: number, ay: number, bx: number, by: number) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
 
@@ -51,7 +56,8 @@ export function spawnSpots(patch: Patch, x: number, y: number, chain: number, rn
     const options = free.filter(([gx, gy]) => spots.every((s) => cheb(gx, gy, s.x, s.y) >= RUSTLE.minGap + 1));
     if (!options.length) break;
     const [sx, sy] = options[Math.floor(rng() * options.length)];
-    spots.push({ x: sx, y: sy, who: pickRustler(patchLevels(patch.levels, time), chain, rng, wildSpirits(time), rareMul), patch: patch.id });
+    const who = i === 0 && rng() < RUSTLE.theo ? { id: THEO, level: 0, rare: false } : pickRustler(patchLevels(patch.levels, time), chain, rng, wildSpirits(time), rareMul);
+    spots.push({ x: sx, y: sy, who, patch: patch.id });
   }
   return spots;
 }

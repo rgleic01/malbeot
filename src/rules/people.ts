@@ -6,6 +6,7 @@ import peopleJson from "../../content/forest/people.json";
 import type { Line } from "./content";
 import type { Rng } from "./engine";
 import type { Foe } from "./shrine";
+import { BAG } from "./bag";
 
 export type Shout = Line & { stance: "block" | "dodge" | "counter" };
 export type Prize = { riceballs?: number; opens?: string; rumour?: boolean; taffy?: boolean };
@@ -25,7 +26,7 @@ export const ROAD = {
   /** How far in front of them they see you, in tiles, and how far to either side of their line. */
   sight: 4,
   side: 0,
-  bag: 5,
+  bag: BAG.carry,
 };
 
 export type Dir = "up" | "down" | "left" | "right";
