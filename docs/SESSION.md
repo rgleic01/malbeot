@@ -1,8 +1,16 @@
 # Session log
 
-**Now (27 Dec 2026): plan 04, step 1 done (the scene player).** Next: step 2 (the book voice: Rob delegated casting,
-so it stays Erinome unless he wants the audition), then step 3, a still picture of the village at dusk, which needs
-`docs/DESIGN.md` (not on this machine: ask Rob). Plan 03 is built and played through. Recordings: day 1 rendered 84
+**Now (27 Dec 2026): plan 04, step 3: waiting for Rob** on the village still (`docs/stills/village-dusk.png`) before
+building the village (step 4). Step 2: the book voice stays Erinome, as Rob delegated casting (he can still ask for
+the audition). Steps 4 on need `docs/DESIGN.md` ("The first 45 minutes"), which isn't on this machine: ask Rob.
+
+**Step 3, the village at dusk (one still).** Drawn from the plan's description alone: the school (long, wooden, tiled
+roof, glass windows, a bell post), two thatched houses (one with lit paper doors, strings of 곶감 under the eaves, chimney
+smoke for the evening rice), a stone-walled yard with the jars and peppers on a mat, a twig fence, the well where the
+road from the forest comes down, persimmon trees, a haystack, a cabbage field and harvested paddies with sheaves drying
+and puddles holding the sky. The light is the game's dusk wash (the same numbers as `nightFx.ts`). Two rounds of
+fixes: (1) less bare earth, the paddies brought on screen, side walls that run on, smoke from the real chimneys;
+(2) puddles that hold the sky instead of dark stains, softer stubble, a straw cap on the side walls, denser smoke. Plan 03 is built and played through. Recordings: day 1 rendered 84
 lines (223 of 332, committed); 108 left, two more days, then `audio:check` writes `scratchpad/check4.log`.
 
 **Plan 04 step 1, the scene player.** A scene is a JSON list of steps (`content/story/s*.json`, neutral ids): say, ask

@@ -49,7 +49,9 @@ STILL_PLAYER = (8, 9)
 STILL_KITTEN = (7, 9)
 
 
-def paint(rows, prop_list, rng, grove_rect=None, water_frames=0):
+def paint(rows, prop_list, rng, grove_rect=None, water_frames=0, extra=None, ground_hook=None):
+    """`extra`: more sprites, name -> (make, shadow radius). `ground_hook(L, g, masks)`: paints more ground (the
+    village's fields) just before the ground is turned into colour."""
     L = Layout(rows)
     H, W, yy, xx = L.H, L.W, L.yy, L.xx
     trees, water_c, path_c, tall_c = L.cells("T"), L.cells("w=s"), L.cells(",=sxvk"), L.cells("g")
@@ -158,6 +160,8 @@ def paint(rows, prop_list, rng, grove_rect=None, water_frames=0):
             for dx, dy, v in ((0, 0, 0.95), (1, 0, 0.75), (0, 1, 0.3)):
                 g.dot(x + dx, y + dy, v, "aster" if v > 0.5 else "meadow")
 
+    if ground_hook:
+        ground_hook(L, g, {"path": path, "water": water_f > 0.4, "small": small, "mid": mid})
     img = g.rgb()
     wet_mask = wet & ~L.up(L.cells("=s")).astype(bool)
     water_sheet = []
@@ -201,6 +205,9 @@ def paint(rows, prop_list, rng, grove_rect=None, water_frames=0):
                            ("stones", lambda: props.cairn(3), 9), ("branches", lambda: props.branches(4), 12), ("inn", lambda: props.inn(), 0),
                            ("platform", lambda: props.platform(), 18), ("jars", lambda: props.jars(5), 0), ("ricechest", lambda: props.ricechest(), 8),
                            ("shrine", lambda: props.shrine(), 0), ("broom", lambda: props.broom(), 6), ("trunk", lambda: props.trunk(), 14)):
+        sprite(name, make)
+        sizes[name] = rx
+    for name, (make, rx) in (extra or {}).items():
         sprite(name, make)
         sizes[name] = rx
     for i in range(6):

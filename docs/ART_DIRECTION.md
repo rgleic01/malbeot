@@ -30,5 +30,8 @@ Drawn from photos of two real cats, so keep them recognisable at every size, the
 creatures, `inn_cats.py` the innkeepers, `forest_dusk.py` the backdrop, and `export.py` writes the strips.
 The forest map (plan 02): `map_kit.py` paints the ground from an ASCII layout (light + ramp, dithered, blue dusk shadows),
 `map_props.py` draws what stands on it with `sprite_kit` in the backdrop's colours, `walkers.py` holds the hand-drawn
-pixel grids for you and the kittens (`road_people.py` those for the people on the road), and `forest_map.py` puts it together. They need numpy, scipy, Pillow, opencv and
+pixel grids for you and the kittens (`road_people.py` those for the people on the road), and `forest_map.py` puts it together.
+The village (plan 04): `village_props.py` (thatched houses with lit paper doors, the school, the well, stone walls, twig
+fences, haystacks, sheaves, cabbages, peppers, chimney smoke) and `village_map.py`, which paints with the forest's `paint()`
+plus fields. `village_map.py --still out.png` draws one screen at dusk (`docs/stills/village-dusk.png`). They need numpy, scipy, Pillow, opencv and
 cairocffi: `python3 -m venv ~/artvenv && ~/artvenv/bin/pip install numpy scipy pillow opencv-python-headless cairocffi`.
