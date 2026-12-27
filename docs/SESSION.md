@@ -56,8 +56,8 @@ saturated). Fights at night tint the backdrop moonlit blue; the fighters keep th
 tiles (you hear further than you see; the written sound words show out in the dark), four levels up, with the night
 crowd (`when`, `nightMore`); sound hunts too. Balance: night grass 9 → 14 in 29 fights, 15 with a chain of five
 (plan 28 / 14). BATTLE_RULES.md has the road and the night. The dev panel's time switch relights at once.
-The recording job (now `scratchpad/record2.sh`, no auditions) runs on its own from 09:10 on 27 Dec: 193 lines,
-clue voice first, about three days. When it's done: commit `public/audio`, read `check4.log`.
+The recording job (now `scratchpad/record3.sh`, no auditions) runs on its own each day at 09:10: day 1 (27 Dec) is done
+and committed; the session was interrupted that afternoon and the job restarted from a new scratchpad (re-rolls already done). When it's done: commit `public/audio`, read `check4.log`.
 
 **Step 5 (done), the people on the road.** Four people stand looking along the path (their places in `content/forest/map.json`
 → `people`): the child west of the inn, the woodcutter below the clearing, the herb woman on the top path (all evening),
