@@ -1,9 +1,21 @@
 # Session log
 
-**Now (26 Dec 2026, night): plan 03 steps 6 and 7 are built.** Next: step 8, play it through with all three kittens,
-silently, evening and night; then commit the recordings when the job finishes.
+**Now (27 Dec 2026): plan 03 is built and played through (step 8).** Next: Rob and his wife play it ("What the
+players will judge" in the plan); then plan 04. Recordings: day 1 rendered 84 lines (223 of 332 now, committed);
+108 left, two more days, then `audio:check` writes `scratchpad/check4.log`.
 
-**Step 7, two small treats.** One rustle in forty is only 티오 (never two at once, never in a hunt): step on it and he
+**Step 8, the playthrough.** One silent run per kitten from a new game (`scratchpad/playthrough.mjs`; dev hooks only skip
+walks, make the first two catches certain and force 티오 once): first fight, catches, three hunts, soup, 정호, the bed
+offer declined, the child, the woodcutter and up into the clearing for a fight, the herb woman (a rumour), a bed until
+night, six night fights, the taffy seller, 티오, a rice ball from a page. **All three: no page errors, everyone won
+first time** (정호 at 8/7/6; the people at about 9–10; the taffy seller at 12/12/11). The goal line went 정호 → a bed →
+out at night → growing up every time. Night crowds as planned (밤송이, 짚신, 몽당빗자루; no 까치 or 솔방울 at night).
+Each run took 15–17 minutes. 21–22 of 26 tips fired; the rest need a low charm count, a seventh friend, a chain bell
+or a growing-up, none of which the run reached. No TODO lines left in content. Plan 03's "Done when": check passes,
+balance agrees with the table (the people's rows Rob accepted), the goal line leads to night, every help topic has a
+tip, BATTLE_RULES.md is current.
+
+**Step 7 (done), two small treats.** One rustle in forty is only 티오 (never two at once, never in a hunt): step on it and he
 pops up ahead of you, freezes, drops a rice ball and runs ("어? 티오다!" and the two lines after). Rice balls
 (`src/rules/bag.ts`, tested): on a friend's page outside fights (C → Enter), F gives one: half its health back, five
 breath for every move, and it settles an upset stomach; "isn't hungry" when it would do nothing. The team list shows
