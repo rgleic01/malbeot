@@ -1,0 +1,35 @@
+{
+  "id": "s00",
+  "$comment": "A test scene for the scene player (plan 04 step 1), on the forest map by the inn: talking, answering, walking, a change of light. Not part of the story; the dev panel plays it. Korean: TODO, for the content session.",
+  "place": "forest",
+  "steps": [
+    { "map": "forest", "at": [36, 49], "dir": "left" },
+    { "light": "afternoon" },
+    { "show": "jeongho", "at": [26, 49], "dir": "right" },
+    { "walk": "jeongho", "to": [34, 49] },
+    { "face": "cat", "dir": "jeongho" },
+    { "sound": "whistle" },
+    { "say": "jeongho", "line": { "ko": "TODO", "en": "There you are! I've been looking all over for you." } },
+    { "face": "you", "dir": "jeongho" },
+    { "ask": null, "options": [
+      { "line": { "ko": "TODO", "en": "Sorry, I was in the grass." }, "flag": "s00.sorry",
+        "then": [{ "say": "jeongho", "line": { "ko": "TODO", "en": "Of course you were." } }] },
+      { "line": { "ko": "TODO", "en": "You found me." },
+        "then": [{ "say": "jeongho", "line": { "ko": "TODO", "en": "I always do." } }] }
+    ] },
+    { "say": "jeongho", "line": { "ko": "TODO", "en": "Look, the sun's going down." } },
+    { "light": "dusk" },
+    { "wait": 800 },
+    { "say": "cat", "line": { "ko": "TODO", "en": "(Your cat yawns.)" } },
+    { "light": "dark" },
+    { "shake": 3 },
+    { "if": "s00.sorry",
+      "then": [{ "say": "jeongho", "line": { "ko": "TODO", "en": "Next time, don't make me wait." } }],
+      "else": [{ "say": "jeongho", "line": { "ko": "TODO", "en": "Race you to the bridge!" } }] },
+    { "walk": "jeongho", "to": [30, 51], "run": true },
+    { "hide": "jeongho" },
+    { "goal": { "ko": "TODO", "en": "Follow Jeongho to the bridge." } },
+    { "light": "evening" },
+    { "goal": null }
+  ]
+}

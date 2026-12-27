@@ -3,7 +3,7 @@ import sceneJson from "../../public/assets/forest/scene.json";
 import walkersJson from "../../public/assets/walkers/walkers.json";
 import { playSfx } from "../audio/sfx";
 import { FORCED_MUTE, sound } from "../audio/sound";
-import { speak, stopSpeaking } from "../audio/speech";
+import { stopSpeaking } from "../audio/speech";
 import { clock } from "../clock";
 import { moves, script, spirits, type Line, type Trouble } from "../rules/content";
 import { breathMax, fullBreath } from "../rules/engine";
@@ -28,14 +28,15 @@ import { wakingPatch } from "../world/rustle";
 import { ChainBadge, ClueBox, ClueRecap } from "../ui/huntUi";
 import { clueKey, logAnswer } from "../rules/answers";
 import { GoalLine } from "../ui/goalUi";
-import { HelpPanel, SettingsPanel } from "../ui/help";
+import { HelpPanel, SaidPanel, SettingsPanel } from "../ui/help";
 import { bindSettings } from "../ui/settings";
 import { tip, TIPS } from "../ui/tips";
-import { currentGoal, GOALS } from "../rules/goals";
+import { currentGoal, GOALS, type Goal } from "../rules/goals";
 import { noticeHtml } from "../ui/screens";
 import { bi } from "../ui/lang";
 import type { WildEnd, WildStart } from "./WildScene";
 import { Road } from "./road";
+import { SCENES, StoryPlayer } from "./story";
 import { addRiceBalls } from "../rules/people";
 import { NightLight } from "./nightFx";
 import { sleep, type Time } from "../rules/night";
@@ -188,6 +189,11 @@ export class ForestScene extends Phaser.Scene {
   private chainBadge!: ChainBadge;
   private goalLine!: GoalLine;
   private goalClock = 0;
+  /** A story scene's goal line, while it says one (plan 04). */
+  private storyGoal?: Line;
+  private story!: StoryPlayer;
+  /** A story scene's fight is on: called with true if you won. */
+  private sceneFight?: (won: boolean) => void;
   /** Where the kitten walks next: the tiles you left, or the way to the goal and back. */
   private catQueue: { x: number; y: number; jump: boolean; ms: number }[] = [];
   /** The tiles the kitten walked while showing you the way, starting where it stood. */
@@ -233,7 +239,7 @@ export class ForestScene extends Phaser.Scene {
     this.chainBadge = new ChainBadge(this.ui);
     this.chainBadge.set(this.save.chain);
     this.goalLine = new GoalLine(this.ui);
-    this.goalLine.set(currentGoal(this.save));
+    this.goalLine.set(this.goalNow());
     this.say = new SayBox(this.ui);
     this.mountDev();
 
@@ -276,6 +282,36 @@ export class ForestScene extends Phaser.Scene {
     const j = this.map.find("j")!;
     this.jeongho = new Walker(this, "jeongho", j.x, j.y);
     this.jeongho.face("down");
+    this.story = new StoryPlayer({
+      ui: this.ui,
+      save: this.save,
+      map: this.map,
+      walkMs: WALK_MS,
+      runMs: RUN_MS,
+      you: this.you,
+      cat: this.kitten,
+      walker: (name, x, y) => new Walker(this, name, x, y),
+      sheetImage: (name) => (this.textures.exists(`w-${name}`) ? (this.textures.get(`w-${name}`).getSourceImage() as CanvasImageSource) : undefined),
+      talk: (line, who, voice, vars, portrait) => this.talk(line, who, voice, vars, portrait),
+      setBusy: (on) => {
+        this.busy = on;
+        this.held = [];
+        this.buffered = undefined;
+      },
+      light: (mode, fadeMs) => this.night.setMode(mode, fadeMs),
+      restoreLight: () => this.setTime(),
+      goal: (line) => {
+        this.storyGoal = line ?? undefined;
+        this.goalLine.set(this.goalNow());
+      },
+      shake: (amp) => this.cameras.main.shake(260, amp * 0.003),
+      fight: (_who, team, shouts, name, voice) => new Promise<boolean>((resolve) => {
+        this.sceneFight = resolve;
+        const foes = team.map(([id, level]) => ({ id, level }));
+        void this.intoMatch({ who: { ...foes[0], rare: false }, jeongho: { team: foes, again: false, scene: { name, voice, shouts } } });
+      }),
+      store: () => this.store(),
+    });
     this.road = new Road({
       ui: this.ui,
       save: this.save,
@@ -388,7 +424,11 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     if (this.say.open) {
-      if (!e.repeat && ["Enter", "Space", "KeyE", "NumpadEnter"].includes(e.code)) this.say.next();
+      if (e.repeat) return;
+      if (e.code === "Escape" && this.story?.canSkip()) this.story.skip();
+      if (["Enter", "Space", "KeyE", "NumpadEnter", "Escape"].includes(e.code) && (e.code !== "Escape" || this.story?.skipping)) this.say.next();
+      else if (e.code === "KeyR") this.say.hearAgain();
+      else if (e.code === "KeyH") this.say.reveal();
       return;
     }
     const dir = KEY_DIR[e.code];
@@ -470,6 +510,7 @@ export class ForestScene extends Phaser.Scene {
     this.kitten.update(delta);
     this.jeongho?.update(delta);
     this.road.update(delta);
+    this.story.update(delta);
     this.night.update(delta, this.you.feet);
     this.devLabels();
     if (done) this.arrived();
@@ -479,7 +520,7 @@ export class ForestScene extends Phaser.Scene {
     this.goalClock += delta;
     if (this.goalClock > 400) {
       this.goalClock = 0;
-      this.goalLine.set(currentGoal(this.save));
+      this.goalLine.set(this.goalNow());
     }
     if (!this.you.moving && !this.kitten.moving && !this.catQueue.length) {
       this.idleMs += delta;
@@ -712,7 +753,7 @@ export class ForestScene extends Phaser.Scene {
     this.chainBadge = new ChainBadge(this.ui);
     this.chainBadge.set(this.save.chain);
     this.goalLine = new GoalLine(this.ui);
-    this.goalLine.set(currentGoal(this.save));
+    this.goalLine.set(this.goalNow());
     this.say = new SayBox(this.ui);
     this.mountDev();
     this.held = [];
@@ -724,6 +765,15 @@ export class ForestScene extends Phaser.Scene {
       playSfx("learn");
       await this.talk(forestScript.hunt.unlocked);
       tip(this.save, "huntUnlocked");
+    }
+    if (this.sceneFight) {
+      // A story scene's fight: the scene goes on, on its win or lose branch. Nobody is left worn out.
+      const resolve = this.sceneFight;
+      this.sceneFight = undefined;
+      if (end !== "beat") healAll(this.save.team);
+      this.store();
+      resolve(end === "beat");
+      return;
     }
     if (this.road.pending) await this.road.after(end === "beat");
     else if (end === "beat" && !this.save.flags.shortcut) await this.openShortcut();
@@ -745,6 +795,16 @@ export class ForestScene extends Phaser.Scene {
     await clock.wait(400);
     for (const line of forestScript.aloy.wake as Line[]) await this.talk(line, forestScript.aloy.name as Line, "aloy");
     this.busy = false;
+  }
+
+  /** The goal line: a story scene's, while it says one; else the first goal not done. */
+  private goalNow(): Goal | undefined {
+    return this.storyGoal ? { id: "story", done: "story", line: this.storyGoal } : currentGoal(this.save);
+  }
+
+  /** Dev and drivers: play a story scene here. */
+  playScene(id: string): Promise<void> {
+    return this.story.play(id);
   }
 
   /** Evening or night: the light and who's about follow `save.time`. */
@@ -790,7 +850,7 @@ export class ForestScene extends Phaser.Scene {
     this.road.home();
     this.setTime();
     this.store();
-    this.goalLine.set(currentGoal(this.save));
+    this.goalLine.set(this.goalNow());
     await clock.wait(600);
     cam.fadeIn(1200, 0, 0, 0);
     await clock.wait(1000);
@@ -903,14 +963,12 @@ export class ForestScene extends Phaser.Scene {
   }
 
   /** A line in the box; spoken first when someone says it. */
-  private async talk(line: Line, who?: Line, voice?: string, vars?: Record<string, string | number>): Promise<void> {
+  private async talk(line: Line, who?: Line, voice?: string, vars?: Record<string, string | number>, portrait?: HTMLElement | null): Promise<void> {
     this.busy = true;
     this.held = [];
-    const shown = this.say.show(line, who, vars);
+    const shown = this.say.show(line, who, vars, { voice, portrait });
     if (who) tip(this.save, "talk");
-    if (voice && !sound.isMuted()) void speak(line.ko, { voice }).catch(() => undefined);
     await shown;
-    stopSpeaking();
     this.talkEnded = performance.now();
     this.busy = false;
   }
@@ -1012,6 +1070,8 @@ export class ForestScene extends Phaser.Scene {
         this.store();
         notice(this.ui, `${m.id}: lv ${m.level}, one XP short of ${target}`, 1400);
       },
+      scenes: Object.keys(SCENES).sort(),
+      playScene: (id) => void this.story.play(id),
       resetPeople: () => {
         this.road.reset();
         this.store();
@@ -1197,17 +1257,17 @@ export class ForestScene extends Phaser.Scene {
     const m = forestScript.menu;
     this.ui.classList.add("panel-open");
     const pick = await choose(this.ui, null, [
-      { id: "resume", line: m.resume }, { id: "help", line: m.help }, { id: "settings", line: m.settings }, { id: "title", line: m.toTitle },
+      { id: "resume", line: m.resume }, { id: "said", line: m.said }, { id: "help", line: m.help }, { id: "settings", line: m.settings }, { id: "title", line: m.toTitle },
     ]);
     this.ui.classList.remove("panel-open");
-    if (pick === "help" || pick === "settings") {
+    if (pick === "help" || pick === "settings" || pick === "said") {
       playSfx("pick");
       const done = () => {
         this.overlay = undefined;
         this.store();
         void this.pauseMenu();
       };
-      this.overlay = pick === "help" ? new HelpPanel(this.ui, this.save, done) : new SettingsPanel(this.ui, done);
+      this.overlay = pick === "help" ? new HelpPanel(this.ui, this.save, done) : pick === "said" ? new SaidPanel(this.ui, done) : new SettingsPanel(this.ui, done);
       return;
     }
     this.busy = false;

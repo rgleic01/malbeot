@@ -383,3 +383,12 @@ body.show-en .learn-ui .lp-name .en { display: inline; font-size: 13px; font-wei
 .grow-stay b { color: #ffd56a; margin-right: 6px; }
 @keyframes grow-stay-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 body.growing .tip-box { display: none; }
+
+/* Plan 04: a portrait in the talk box, and the read-back of what was said. */
+.say.has-portrait { padding-left: 176px; }
+.say .portrait { position: absolute; left: 22px; bottom: 16px; image-rendering: pixelated; background: #e8dcc4; border: 3px solid var(--ink); border-radius: 8px; }
+.say .veiled { color: var(--soft); letter-spacing: 6px; }
+.said .said-list { max-height: 470px; overflow-y: auto; padding-right: 8px; }
+.said .said-row { display: flex; gap: 14px; align-items: baseline; padding: 7px 0; border-bottom: 1px dashed var(--rule); font-size: 19px; font-weight: 600; }
+.said .said-who { flex: 0 0 150px; font-size: 14px; color: #7a6450; display: flex; flex-direction: column; }
+.said .said-line { display: flex; flex-direction: column; }

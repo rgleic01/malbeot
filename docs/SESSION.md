@@ -1,8 +1,22 @@
 # Session log
 
-**Now (27 Dec 2026): plan 03 is built and played through (step 8).** Next: Rob and his wife play it ("What the
-players will judge" in the plan); then plan 04. Recordings: day 1 rendered 84 lines (223 of 332 now, committed);
-108 left, two more days, then `audio:check` writes `scratchpad/check4.log`.
+**Now (27 Dec 2026): plan 04, step 1 done (the scene player).** Next: step 2 (the book voice: Rob delegated casting,
+so it stays Erinome unless he wants the audition), then step 3, a still picture of the village at dusk, which needs
+`docs/DESIGN.md` (not on this machine: ask Rob). Plan 03 is built and played through. Recordings: day 1 rendered 84
+lines (223 of 332, committed); 108 left, two more days, then `audio:check` writes `scratchpad/check4.log`.
+
+**Plan 04 step 1, the scene player.** A scene is a JSON list of steps (`content/story/s*.json`, neutral ids): say, ask
+(two or three answers; an answer may set a flag and run its own steps), walk, face, show and hide someone, give rice
+balls / charms / money, flag, if, goal (sets or clears the goal line), sound, light (afternoon, dusk, dark, evening),
+wait, shake, fight (win and lose branches; a lost scene fight heals you and goes on), map. `src/rules/scene.ts` checks
+a scene (every person in `content/story/cast.json`, every sound, spirit, place) and plays it through a host; tested
+with a fake host, and a test walks every scene's tiles on the forest map. `src/scenes/story.ts` is the forest's host.
+The talk box now has a portrait (a close-up of the person's figure until real portraits exist), starts the voice
+itself, follows the "words" setting (H shows the words), and R hears the line again, slower the second time in a row.
+Esc → "What was said" reads back the last 30 lines. A scene seen before can be skipped with Esc: the rest runs fast,
+so flags, gifts and light still happen; fights are never skipped. A scene is saved at its end (`scenesSeen`, `story`
+flags and `money` are new save fields, old saves load with them empty). The dev panel plays `s00`, a test scene by the
+inn: 정호 walks up, you answer, the light goes afternoon → dusk → dark, he runs off. Checked silently with screenshots.
 
 **Step 8, the playthrough.** One silent run per kitten from a new game (`scratchpad/playthrough.mjs`; dev hooks only skip
 walks, make the first two catches certain and force 티오 once): first fight, catches, three hunts, soup, 정호, the bed
@@ -120,6 +134,9 @@ but in the wrong order. Every other row lands (wild fight 4.2 turns, 6→8 in 8 
 20% heal being of what was lost, or the run being the walk out through all patches)?
 
 ## Missing or doubtful Korean
+- TODO for the content session: `content/story/s00.json` (the test scene: 9 lines, English given; it is never shown
+  in play, so this is low priority) and `menu.said` / `menu.saidNone` in `content/forest/script.json` ("What was
+  said", "Nobody has said anything yet.").
 - PR #6 filled every TODO up to plan 03 step 4, named the 15 placeholder moves (`renamed` in moves.json carries old
   saves over) and wrote spellings for every grown form. Its doubts, for Rob: the taffy seller's "엿 받으세요" (harmless,
   and his lines never say "엿 먹어"); the woodcutter speaks plain 해라 to a fourteen-year-old (right for him, but blunt).

@@ -1,3 +1,4 @@
+// The light over a map: plan 03's night, and plan 04's late afternoon and dusk for scenes.
 // The forest at night (plan 03 step 6): the same map, relit. An ink-blue wash with a soft circle of about six tiles
 // around you, the inn's lamp warm on top of it, moonlight on the stream, and fireflies as points of light.
 // Everything is drawn here, in code: no art file changes between evening and night.
@@ -18,6 +19,8 @@ export type NightSetup = {
   spots: { x: number; y: number }[];
 };
 
+export type LightMode = "off" | "afternoon" | "dusk" | "dark";
+
 type Fly = { img: Phaser.GameObjects.Image; x: number; y: number; t: number; speed: number; blink: number };
 
 export class NightLight {
@@ -37,26 +40,48 @@ export class NightLight {
     return this.on;
   }
 
+  /** Night or not: the plan-03 switch (evening is the map as drawn). */
   set(on: boolean): void {
-    if (on === this.on) return;
-    this.on = on;
-    if (!on) {
-      for (const o of [this.wash, this.moon, this.lampGlow, this.windows]) o?.destroy();
-      for (const f of this.flies) f.img.destroy();
-      this.wash = this.moon = this.lampGlow = this.windows = undefined;
-      this.flies = [];
-      return;
-    }
+    this.setMode(on ? "dark" : "off");
+  }
+
+  private mode: LightMode = "off";
+
+  /**
+   * The light (plan 04's scenes): off (the evening as drawn), late afternoon, dusk or dark. `fadeMs`: crossfade from the
+   * light before. The moon on the stream, the fireflies and the warm windows come with the dark; the windows glow at dusk too.
+   */
+  setMode(mode: LightMode, fadeMs = 0): void {
+    if (mode === this.mode) return;
+    this.mode = mode;
+    this.on = mode === "dark";
     const s = this.scene;
-    this.wash = s.add.image(0, 0, "night-wash").setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(DEPTH);
+    const old = this.wash;
+    this.wash = undefined;
+    if (old) {
+      if (fadeMs) s.tweens.add({ targets: old, alpha: 0, duration: fadeMs, onComplete: () => old.destroy() });
+      else old.destroy();
+    }
+    for (const o of [this.moon, this.lampGlow, this.windows]) o?.destroy();
+    for (const f of this.flies) f.img.destroy();
+    this.moon = this.lampGlow = this.windows = undefined;
+    this.flies = [];
+    if (mode === "off") return;
+    this.wash = s.add.image(0, 0, `night-wash-${mode}`).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(DEPTH);
+    if (fadeMs) {
+      this.wash.setAlpha(0);
+      s.tweens.add({ targets: this.wash, alpha: 1, duration: fadeMs });
+    }
+    const inn = this.setup.inn;
+    if (mode === "afternoon") return;
+    if (inn && windowTexture(s, inn)) {
+      this.windows = s.add.image(inn.x, inn.y, "night-windows").setOrigin(inn.originX, inn.originY).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH + 2).setAlpha(mode === "dusk" ? 0.45 : 0.9);
+    }
+    if (mode === "dusk") return;
     const w = this.setup.water;
     this.moon = s.add.sprite(w.x, w.y, w.texture.key, 0).setOrigin(0).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb4c2e4).setAlpha(0.2).setDepth(DEPTH + 1);
     if (this.setup.lamp) {
       this.lampGlow = s.add.image(this.setup.lamp.x, this.setup.lamp.y, "night-lamp").setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH + 2);
-    }
-    const inn = this.setup.inn;
-    if (inn && windowTexture(s, inn)) {
-      this.windows = s.add.image(inn.x, inn.y, "night-windows").setOrigin(inn.originX, inn.originY).setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH + 2);
     }
     const rng = new Phaser.Math.RandomDataGenerator(["fireflies"]);
     const spots = this.setup.spots;
@@ -70,12 +95,12 @@ export class NightLight {
 
   /** Each frame: the circle follows you, the moonlit water follows the stream's frame, the fireflies drift and blink. */
   update(dt: number, you: { x: number; y: number }): void {
-    if (!this.on || !this.wash) return;
+    if (!this.wash) return;
     this.t += dt;
     this.wash.setPosition(Math.round(you.x), Math.round(you.y - 8));
     if (this.moon) this.moon.setFrame(this.setup.water.frame.name);
     if (this.lampGlow) this.lampGlow.setAlpha(0.85 + Math.sin(this.t / 700) * 0.1);
-    if (this.windows) this.windows.setAlpha(0.9 + Math.sin(this.t / 900) * 0.08);
+    if (this.windows && this.mode === "dark") this.windows.setAlpha(0.9 + Math.sin(this.t / 900) * 0.08);
     for (const f of this.flies) {
       f.t += (dt / 1000) * f.speed;
       f.img.setPosition(Math.round(f.x + Math.sin(f.t * 1.3) * 7), Math.round(f.y + Math.sin(f.t * 0.9 + 1) * 4));
@@ -112,9 +137,23 @@ function windowTexture(scene: Phaser.Scene, inn: Phaser.GameObjects.Image): bool
 }
 
 function makeTextures(scene: Phaser.Scene): void {
-  if (scene.textures.exists("night-wash")) return;
-  // The wash is multiplied over the map: pale moonlight in the middle, deep ink blue beyond about six tiles.
-  const c = scene.textures.createCanvas("night-wash", W, H)!;
+  if (scene.textures.exists("night-wash-dark")) return;
+  // Late afternoon: the whole map a little golden. Dusk: warm in the middle, violet at the edges of the screen.
+  const wash = (key: string, stops: [number, string][], r0: number, r1: number, edge: string) => {
+    const c = scene.textures.createCanvas(key, W, H)!;
+    const g = c.getContext();
+    g.fillStyle = edge;
+    g.fillRect(0, 0, W, H);
+    const grad = g.createRadialGradient(W / 2, H / 2, r0, W / 2, H / 2, r1);
+    for (const [at, col] of stops) grad.addColorStop(at, col);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+    c.refresh();
+  };
+  wash("night-wash-afternoon", [[0, "rgb(255,244,222)"], [1, "rgb(242,222,196)"]], 60, 300, "rgb(242,222,196)");
+  wash("night-wash-dusk", [[0, "rgb(236,196,176)"], [0.6, "rgb(196,150,160)"], [1, "rgb(132,104,140)"]], 40, 260, "rgb(132,104,140)");
+  // The dark is multiplied over the map: pale moonlight in the middle, deep ink blue beyond about six tiles.
+  const c = scene.textures.createCanvas("night-wash-dark", W, H)!;
   const g = c.getContext();
   g.fillStyle = "rgb(30,40,80)";
   g.fillRect(0, 0, W, H);

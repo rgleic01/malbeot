@@ -1,5 +1,6 @@
 // Esc → 도움말 (plan 03): the keys, the eight types as a picture, and every tip seen so far. And Esc → settings: how
 // fast people talk, and when the words of a spoken line appear. Both are panels that take the keys while open.
+import { recent } from "./talkLog";
 import { playSfx } from "../audio/sfx";
 import { types, type Line } from "../rules/content";
 import { forestScript } from "../world/forestContent";
@@ -77,6 +78,38 @@ export class HelpPanel {
     playSfx("back");
     this.root.remove();
     this.onClose();
+  }
+}
+
+/** The last 30 things said, to read back (plan 04): who, the Korean, and the English under it when T is on. */
+export class SaidPanel {
+  private root = document.createElement("div");
+
+  constructor(ui: HTMLElement, private onClose: () => void) {
+    this.root.className = "book said";
+    ui.append(this.root);
+    const said = recent();
+    const rows = said.map((s) => `<div class="said-row">${s.who ? `<span class="said-who">${bi(s.who)}</span>` : ""}<span class="said-line">${bi(s.line, s.vars, s.vars)}</span></div>`).join("");
+    this.root.innerHTML =
+      `<div class="book-head">${bi(M.said)}</div>` +
+      `<div class="said-list">${rows || `<div class="help-empty">${bi(M.saidNone)}</div>`}</div>` +
+      `<div class="book-keys"><b>↑ ↓</b> scroll · <b>Esc</b> close</div>`;
+    requestAnimationFrame(() => {
+      this.root.classList.add("open");
+      const list = this.root.querySelector(".said-list");
+      if (list) list.scrollTop = list.scrollHeight;
+    });
+  }
+
+  key(code: string): void {
+    const list = this.root.querySelector(".said-list");
+    if (code === "ArrowUp" || code === "KeyW") list?.scrollBy({ top: -60 });
+    else if (code === "ArrowDown" || code === "KeyS") list?.scrollBy({ top: 60 });
+    else if (code === "Escape" || code === "Enter" || code === "KeyE") {
+      playSfx("back");
+      this.root.remove();
+      this.onClose();
+    }
   }
 }
 

@@ -60,6 +60,10 @@ export type SaveData = {
   people: Record<string, PersonState>;
   /** The herb woman's rumour: the patch where the rarely-seen turn up twice as often, until you sleep; and the last told. */
   rumour: { patch?: string; last?: string };
+  /** Plan 04: the story scenes seen (Esc skips those), the story's flags (answers, wins), and the purse. */
+  scenesSeen: string[];
+  story: Record<string, boolean>;
+  money: number;
   savedAt: number;
 };
 
@@ -79,6 +83,9 @@ export function newSave(name: string, kitten: string, at: { x: number; y: number
     time: "evening",
     people: {},
     rumour: {},
+    scenesSeen: [],
+    story: {},
+    money: 0,
     savedAt: Date.now(),
   };
 }
@@ -177,6 +184,9 @@ function check(raw: Raw): SaveData | null {
       return [k, { wins: num(p.wins, 0), fights: num(p.fights, 0), ready: p.ready !== false, met: !!p.met || num(p.fights, 0) > 0 }];
     })),
     rumour: { patch: typeof r.rumour?.patch === "string" ? r.rumour.patch : undefined, last: typeof r.rumour?.last === "string" ? r.rumour.last : undefined },
+    scenesSeen: Array.isArray(r.scenesSeen) ? r.scenesSeen.filter((x: unknown) => typeof x === "string") : [],
+    story: r.story && typeof r.story === "object" ? Object.fromEntries(Object.entries(r.story).filter(([, v]) => typeof v === "boolean")) as Record<string, boolean> : {},
+    money: Math.max(0, num(r.money, 0)),
     savedAt: num(r.savedAt, 0),
   };
 }

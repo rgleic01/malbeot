@@ -68,12 +68,8 @@ function wobble(c: BaseAudioContext, out: AudioNode, type: OscillatorType, from:
   lfo.stop(at + attack + decay + 0.05);
 }
 
-export type Sfx =
-  | "whoosh" | "swish" | "hit" | "thud" | "crit" | "ember" | "fireball" | "puff" | "shout" | "bite" | "leaves"
-  | "crouch" | "glare" | "boing" | "splash" | "snore" | "dream" | "roar" | "sparkle" | "wave" | "faint" | "heal"
-  | "levelUp" | "learn" | "move" | "pick" | "back" | "hop" | "step" | "whistle" | "readRight" | "spring" | "burnTick"
-  | "drop" | "blip" | "win" | "rustle" | "bell" | "burst" | "brush" | "run"
-  | "paper" | "drum" | "breath" | "inkRun" | "drawn";
+export type { Sfx } from "./sfxNames";
+import type { Sfx } from "./sfxNames";
 
 /** `pan` −1 (left) to 1 (right) and `gain` 0–1 place a sound in the world: the grass to your left, far away. */
 export function playSfx(name: Sfx, power = 0.5, { pan = 0, gain = 1 }: { pan?: number; gain?: number } = {}): void {

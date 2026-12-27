@@ -24,6 +24,9 @@ export type ForestDevHost = {
   allTips(): void;
   /** The people on the road: up for a match, never met. */
   resetPeople(): void;
+  /** Plan 04: play a story scene here. */
+  playScene(id: string): void;
+  scenes: string[];
   /** The front spirit one XP short of the next level that teaches a move or grows it up. */
   ready(): void;
   state(): { chain: number; charms: number; level: number; catchMode: CatchMode; overlay: boolean; time: "evening" | "night"; personality: string };
@@ -53,6 +56,7 @@ export function mountForestDev(parent: HTMLElement, h: ForestDevHost, open = fal
     <b>goal</b><select data-k="goal">${GOALS.filter((g) => g.at).map((g) => `<option>${g.id}</option>`).join("")}</select><button data-k="goto">Go</button><button data-k="tips">All tips</button>
     <b>front</b><button data-k="ready" class="wide2">Learn / grow on next win</button><span></span>
     <b>people</b><button data-k="people" class="wide2">Reset the people</button><span></span>
+    <b>scene</b><select data-k="scene">${h.scenes.map((s) => `<option>${s}</option>`).join("")}</select><button data-k="play">Play</button><span></span>
     <div class="wide"><button data-k="wipe">Wipe save</button><small>\` hides this panel</small></div>`;
   const q = <T extends HTMLElement = HTMLInputElement & HTMLSelectElement>(k: string) => box.querySelector(`[data-k="${k}"]`) as unknown as T & HTMLInputElement & HTMLSelectElement;
   const num = (k: string) => Number(q(k).value) || 0;
@@ -76,6 +80,7 @@ export function mountForestDev(parent: HTMLElement, h: ForestDevHost, open = fal
   q("tips").onclick = () => h.allTips();
   q("ready").onclick = () => h.ready();
   q("people").onclick = () => h.resetPeople();
+  q("play").onclick = () => h.playScene(q("scene").value);
   q("wipe").onclick = () => confirm("Wipe this save slot?") && h.wipe();
   for (const b of box.querySelectorAll("button")) b.addEventListener("click", () => b.blur());
   parent.append(box);

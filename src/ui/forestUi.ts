@@ -1,7 +1,11 @@
 // The forest's words on screen: the speech box, the title screen's two slots, the name prompt and the Esc menu.
 import type { Line } from "../rules/content";
 import { forestScript } from "../world/forestContent";
-import { bi, escapeHtml, type Vars } from "./lang";
+import { bi, escapeHtml, isTodo, koText, type Vars } from "./lang";
+import { sound } from "../audio/sound";
+import { speak, stopSpeaking } from "../audio/speech";
+import { wordsDelay } from "./settings";
+import { remember } from "./talkLog";
 
 const el = <K extends keyof HTMLElementTagNameMap = "div">(cls: string, html = "", tag = "div" as K): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -10,10 +14,22 @@ const el = <K extends keyof HTMLElementTagNameMap = "div">(cls: string, html = "
   return e;
 };
 
-/** A line at the bottom of the screen: who says it, typed out, then waits for Enter, E, Space or a click. */
+/** How a line is said: in whose voice, with whose portrait (plan 04). */
+export type SayOptions = { voice?: string; portrait?: HTMLElement | null };
+
+/**
+ * The talk box: a name, a portrait when there is one, a line. With a voice, the voice starts and the words follow by
+ * the player's setting (at once, a second later, or only when H is pressed). R hears it again, slower the second time
+ * in a row. Enter, E, Space or a click goes on. Everything said is kept for reading back (talkLog).
+ */
 export class SayBox {
   private root = el("box say hidden");
   private resolve?: () => void;
+  private words = "";
+  private veiled = false;
+  private spoken?: { text: string; voice: string };
+  private again = 0;
+  private timer?: number;
 
   constructor(parent: HTMLElement) {
     parent.append(this.root);
@@ -24,21 +40,61 @@ export class SayBox {
     return !!this.resolve;
   }
 
-  show(line: Line, who?: Line, vars?: Vars): Promise<void> {
-    this.root.innerHTML = (who ? `<div class="who">${bi(who)}</div>` : "") + `<div class="text">${bi(line, vars, vars)}</div><div class="more">▼</div>`;
+  show(line: Line, who?: Line, vars?: Vars, opts: SayOptions = {}): Promise<void> {
+    remember({ who, line, vars });
+    this.words = bi(line, vars, vars);
+    this.again = 0;
+    this.spoken = undefined;
+    window.clearTimeout(this.timer);
+    const text = koText(line, vars);
+    const voiced = !!opts.voice && !sound.isMuted() && !isTodo(line);
+    const delay = wordsDelay();
+    this.veiled = voiced && delay !== 0;
+    this.root.innerHTML =
+      (who ? `<div class="who">${bi(who)}</div>` : "") +
+      `<div class="text">${this.veiled ? `<span class="veiled">· · ·</span>` : this.words}</div><div class="more">▼</div>`;
+    this.root.classList.toggle("has-portrait", !!opts.portrait);
+    if (opts.portrait) {
+      opts.portrait.classList.add("portrait");
+      this.root.prepend(opts.portrait);
+    }
     this.root.classList.remove("hidden");
+    if (voiced) {
+      this.spoken = { text, voice: opts.voice! };
+      void speak(text, { voice: opts.voice }).catch(() => this.reveal());
+      if (delay !== undefined && delay > 0) this.timer = window.setTimeout(() => this.reveal(), delay);
+    }
     return new Promise((r) => (this.resolve = r));
+  }
+
+  /** H: the words now, if they're still hidden. */
+  reveal(): void {
+    if (!this.veiled || !this.open) return;
+    this.veiled = false;
+    const t = this.root.querySelector(".text");
+    if (t) t.innerHTML = this.words;
+  }
+
+  /** R: hear it again; the second time in a row, slower. */
+  hearAgain(): void {
+    if (!this.spoken || !this.open) return;
+    this.again += 1;
+    stopSpeaking();
+    void speak(this.spoken.text, { voice: this.spoken.voice, rate: this.again >= 2 ? 0.7 : 0.95 }).catch(() => undefined);
   }
 
   /** Enter, E, Space or a click. */
   next(): void {
     const r = this.resolve;
     this.resolve = undefined;
+    window.clearTimeout(this.timer);
+    if (this.spoken) stopSpeaking();
     this.root.classList.add("hidden");
     r?.();
   }
 
   destroy(): void {
+    window.clearTimeout(this.timer);
     this.root.remove();
   }
 }

@@ -1,0 +1,14 @@
+{
+  "$comment": "Who can be in a scene (plan 04). name: shown over their lines (\"player\" = the name you typed, \"kitten\" = your kitten's name). voice: their recorded voice in content/voices.json (\"kitten\" = your kitten's own). walker: their figure in public/assets/walkers (\"kitten\" = yours). portrait: public/assets/portraits/<id>.png when it exists, else a close-up of their figure. places: where a scene can happen.",
+  "cast": {
+    "you": { "name": "player", "walker": "you" },
+    "cat": { "name": "kitten", "voice": "kitten", "walker": "kitten" },
+    "aloy": { "name": { "ko": "에일로이", "en": "Aloy" }, "voice": "aloy", "walker": "aloy" },
+    "jeongho": { "name": { "ko": "정호", "en": "Jeongho" }, "voice": "jeongho", "walker": "jeongho" },
+    "bamjumneun": { "name": { "ko": "밤 줍는 아이", "en": "Child gathering chestnuts" }, "voice": "bamjumneun", "walker": "bamjumneun" },
+    "namukkun": { "name": { "ko": "나무꾼", "en": "Woodcutter" }, "voice": "namukkun", "walker": "namukkun" },
+    "yakcho": { "name": { "ko": "약초 캐는 아주머니", "en": "Woman digging herbs" }, "voice": "yakcho", "walker": "yakcho" },
+    "yeotjangsu": { "name": { "ko": "길 잃은 엿장수", "en": "Taffy seller who’s lost" }, "voice": "yeotjangsu", "walker": "yeotjangsu" }
+  },
+  "places": ["forest"]
+}
