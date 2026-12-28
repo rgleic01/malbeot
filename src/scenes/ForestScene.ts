@@ -1,5 +1,4 @@
 import Phaser from "phaser";
-import sceneJson from "../../public/assets/forest/scene.json";
 import walkersJson from "../../public/assets/walkers/walkers.json";
 import { playSfx } from "../audio/sfx";
 import { FORCED_MUTE, sound } from "../audio/sound";
@@ -11,7 +10,8 @@ import { loadSlot, writeSlot, type SaveData } from "../state/save";
 import { choose, SayBox, vignette } from "../ui/forestUi";
 import { showEnglish } from "../ui/lang";
 import { notice } from "../ui/screens";
-import { ForestMap, STEP, type Dir, type Landmark } from "../world/forest";
+import { ForestMap, STEP, type Dir, type Exit, type Landmark } from "../world/forest";
+import { PLACES, placeMap } from "../world/maps";
 import { forestScript, places } from "../world/forestContent";
 import { Rustling, THEO, type Spot } from "../world/rustle";
 import { addCaught, allOut, capHp, healAll, knewAt, maxHp, movesAt, xpToNext } from "../rules/wild";
@@ -43,14 +43,17 @@ import { sleep, type Time } from "../rules/night";
 
 type Item = { s: string; x: number; y: number; f?: number; tile?: [number, number]; tag?: string };
 type WalkerSheet = { frameWidth: number; frameHeight: number; feet: { x: number; y: number }; poses: Record<string, number[]> };
-const SCENE = sceneJson as { width: number; height: number; tile: number; water: { x: number; y: number; w: number; h: number; frames: number }; items: Item[] };
+type Pack = { width: number; height: number; tile: number; water?: { x: number; y: number; w: number; h: number; frames: number }; items: Item[] };
+/** Each map's painted pack (public/assets/<id>/scene.json): what stands where. */
+const PACKS = Object.fromEntries(Object.entries(import.meta.glob("../../public/assets/*/scene.json", { eager: true, import: "default" }) as Record<string, Pack>)
+  .map(([path, pack]) => [path.split("/").at(-2)!, pack])) as Record<string, Pack>;
 const WALKERS = walkersJson.walkers as Record<string, WalkerSheet>;
-const T = SCENE.tile;
+const T = 16;
 const WALK_MS = 160;
 const RUN_MS = 95;
 const ZOOM = 3;
 /** Things short enough never to hide you, so they never fade. */
-const LOW = /^(grass|fern|bush|stones|stump|rock|platform|jars|ricechest|branches|broom)/;
+const LOW = /^(grass|fern|bush|stones|stump|rock|platform|jars|ricechest|branches|broom|wall|fence|cabbage|sheaves|peppers|haystack|bell)/;
 const KEY_DIR: Record<string, Dir> = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
 const LOOK: Record<string, Landmark> = { R: "rock", B: "tree", U: "stump", O: "stones", "=": "bridge", w: "water", s: "water" };
 
@@ -144,7 +147,13 @@ export class Walker {
 }
 
 export class ForestScene extends Phaser.Scene {
-  private map = new ForestMap();
+  private map: ForestMap = placeMap("forest");
+  /** Which map this is (save.place), and its pack. Only the forest has grass, the inn, the road and 정호. */
+  private place = "forest";
+  private pack!: Pack;
+  private get forest(): boolean {
+    return this.place === "forest";
+  }
   private save!: SaveData;
   private slot = 0;
   private ui!: HTMLElement;
@@ -157,7 +166,7 @@ export class ForestScene extends Phaser.Scene {
   private swaying: { it: Item; img: Phaser.GameObjects.Image }[] = [];
   private grass = new Map<string, Phaser.GameObjects.Image[]>();
   private parted: Phaser.GameObjects.Image[] = [];
-  private water!: Phaser.GameObjects.Sprite;
+  private water?: Phaser.GameObjects.Sprite;
   private glow?: Phaser.GameObjects.Image;
   private lampAt?: { x: number; y: number };
   private night!: NightLight;
@@ -208,9 +217,13 @@ export class ForestScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.image("forest-ground", "assets/forest/ground.png");
-    this.load.spritesheet("forest-water", "assets/forest/water.png", { frameWidth: SCENE.water.w, frameHeight: SCENE.water.h });
-    this.load.atlas("forest", "assets/forest/atlas.png", "assets/forest/atlas.json");
+    for (const id of PLACES) {
+      const pack = PACKS[id];
+      if (!pack) continue;
+      this.load.image(`${id}-ground`, `assets/${id}/ground.png`);
+      if (pack.water) this.load.spritesheet(`${id}-water`, `assets/${id}/water.png`, { frameWidth: pack.water.w, frameHeight: pack.water.h });
+      this.load.atlas(id, `assets/${id}/atlas.png`, `assets/${id}/atlas.json`);
+    }
     for (const [name, s] of Object.entries(WALKERS)) this.load.spritesheet(`w-${name}`, `assets/walkers/${name}.png`, { frameWidth: s.frameWidth, frameHeight: s.frameHeight });
   }
 
@@ -222,9 +235,32 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     this.save = saved;
+    // Everyone worn out away from the forest can't happen in play; if it does, you wake at the inn as ever.
+    if (!PACKS[this.save.place] || !PLACES.includes(this.save.place) || (allOut(this.save.team) && this.save.place !== "forest")) {
+      this.save.place = "forest";
+      const p = placeMap("forest").find("P")!;
+      this.save.at = { x: p.x, y: p.y + 2, dir: "up" };
+    }
+    this.place = this.save.place;
+    this.map = placeMap(this.place);
+    this.pack = PACKS[this.place];
     capHp(this.save.team);
     capHp(this.save.jars);
     bindSettings(this.save.settings);
+    // The scene restarts for each map (leave()): nothing of the last map's may carry over.
+    this.busy = false;
+    this.buffered = undefined;
+    this.hunt = undefined;
+    this.catQueue = [];
+    this.catTrail = [];
+    this.stillMs = 0;
+    this.catLed = false;
+    this.sceneFight = undefined;
+    this.openPanel = undefined;
+    this.parted = [];
+    this.glow = undefined;
+    this.lampAt = undefined;
+    this.lastJump = false;
     this.held = [];
     this.items = [];
     this.tall = [];
@@ -243,13 +279,14 @@ export class ForestScene extends Phaser.Scene {
     this.say = new SayBox(this.ui);
     this.mountDev();
 
-    this.add.image(0, 0, "forest-ground").setOrigin(0).setDepth(0);
-    this.water = this.add.sprite(SCENE.water.x, SCENE.water.y, "forest-water", 0).setOrigin(0).setDepth(1);
-    for (const it of SCENE.items) {
+    this.add.image(0, 0, `${this.place}-ground`).setOrigin(0).setDepth(0);
+    const w = this.pack.water;
+    this.water = w ? this.add.sprite(w.x, w.y, `${this.place}-water`, 0).setOrigin(0).setDepth(1) : undefined;
+    for (const it of this.pack.items) {
       if (it.tag === "branches" && this.save.flags.shortcut) continue;
       if (it.tag === "broom" && this.save.flags.broom) continue;
       if (it.tag === "trunk" && this.save.flags.clearing) continue;
-      const img = this.add.image(it.x, it.y, "forest", `${it.s}/0`);
+      const img = this.add.image(it.x, it.y, this.place, `${it.s}/0`);
       const fr = img.frame;
       img.setOrigin(Math.round(fr.width / 2) / fr.width, 1).setDepth(it.y);
       const entry = { it, img };
@@ -279,9 +316,9 @@ export class ForestScene extends Phaser.Scene {
     const behind = this.behind(x, y, dir);
     this.kitten = new Walker(this, this.save.kitten, behind.x, behind.y);
     this.kitten.face(dir);
-    const j = this.map.find("j")!;
-    this.jeongho = new Walker(this, "jeongho", j.x, j.y);
-    this.jeongho.face("down");
+    const j = this.map.find("j");
+    this.jeongho = this.forest && j ? new Walker(this, "jeongho", j.x, j.y) : undefined;
+    this.jeongho?.face("down");
     this.story = new StoryPlayer({
       ui: this.ui,
       save: this.save,
@@ -332,7 +369,7 @@ export class ForestScene extends Phaser.Scene {
     });
 
     const cam = this.cameras.main;
-    cam.setZoom(ZOOM).setBounds(0, 0, SCENE.width, SCENE.height).setRoundPixels(true);
+    cam.setZoom(ZOOM).setBounds(0, 0, this.pack.width, this.pack.height).setRoundPixels(true);
     cam.startFollow(this.you.sprite, true, 1, 1, 0, 8);
     cam.fadeIn(500, 14, 17, 25);
 
@@ -599,7 +636,7 @@ export class ForestScene extends Phaser.Scene {
       return;
     }
     this.stillMs += dt;
-    if (this.catLed || this.stillMs < 6000) return;
+    if (this.catLed || this.stillMs < 6000 || !this.forest) return;
     this.catLed = true;
     const to = this.map.point(currentGoal(this.save)?.at);
     if (!to) return;
@@ -617,6 +654,8 @@ export class ForestScene extends Phaser.Scene {
   private arrived(): void {
     this.save.at = { x: this.you.tx, y: this.you.ty, dir: this.you.dir };
     if (this.lastJump) playSfx("drop");
+    const exit = this.map.exitAt(this.you.tx, this.you.ty);
+    if (exit) return void this.leave(exit);
     if (this.map.isGrass(this.you.tx, this.you.ty)) this.part(this.you.tx, this.you.ty);
     if (this.hunt) {
       const hs = this.hunt.shown.find((s) => s.x === this.you.tx && s.y === this.you.ty);
@@ -892,7 +931,7 @@ export class ForestScene extends Phaser.Scene {
   private animate(dt: number): void {
     this.swayClock += dt;
     const now = this.swayClock;
-    this.water.setFrame(Math.floor(now / 260) % SCENE.water.frames);
+    if (this.water && this.pack.water) this.water.setFrame(Math.floor(now / 260) % this.pack.water.frames);
     if (this.glow) this.glow.setAlpha(0.85 + 0.15 * Math.sin(now / 420) + 0.05 * Math.sin(now / 97));
     const cam = this.cameras.main;
     const view = cam.worldView;
@@ -923,8 +962,9 @@ export class ForestScene extends Phaser.Scene {
     const c = this.map.at(x, y);
     if (this.jeongho && this.jeongho.tx === x && this.jeongho.ty === y) return this.meetJeongho();
     if (await this.road.look(x, y)) return;
+    if (LOOK[c] && (this.forest || c === "R" || c === "B")) return this.talk(places[LOOK[c]].look);
+    if (!this.forest) return;
     if (c === "k") return this.talk(forestScript.clearing.trunk);
-    if (LOOK[c]) return this.talk(places[LOOK[c]].look);
     if (c === "S") {
       await this.talk(forestScript.map.shrineLocked);
       if (this.jeongho) await this.talk(forestScript.jeongho.door, script.rival.name, "jeongho");
@@ -1242,9 +1282,27 @@ export class ForestScene extends Phaser.Scene {
     this.store();
   }
 
+  // ── other maps ───────────────────────────────────────────────────────────
+
+  /** Off the edge of the map or through a door: the screen fades, and you're on the other map with your cat behind you. */
+  private async leave(exit: Exit): Promise<void> {
+    this.busy = true;
+    this.held = [];
+    this.endHunt();
+    const cam = this.cameras.main;
+    cam.fadeOut(320, 14, 17, 25);
+    await clock.wait(340);
+    this.save.place = exit.to;
+    const [x, y] = exit.arrive;
+    this.save.at = { x, y, dir: exit.dir };
+    writeSlot(this.slot, this.save);
+    this.scene.restart({ slot: this.slot });
+  }
+
   // ── saving and the menu ──────────────────────────────────────────────────
 
   private store(): void {
+    this.save.place = this.place;
     this.save.at = { x: this.you.tx, y: this.you.ty, dir: this.you.dir };
     writeSlot(this.slot, this.save);
     this.sinceSave = 0;

@@ -1,0 +1,9 @@
+{
+  "$comment": "The village (plan 04). layout.txt is the ground, one character per 16-pixel tile: T trees, . grass, , road, y swept yard, F harvested paddy (you can walk on it), c cabbage field, W stone wall, f twig fence, K the school, L home, h a house, d a door (walk up into it), Q the well, J the big jars, p peppers drying on a mat, P persimmon tree, Y haystack, b the school bell, R rock, B the big old tree by the well, @ where you come in from the station. walk = the letters you can stand on. exits: stepping onto one of `at` takes you to `to`, standing on `arrive` and facing `dir`. A door's exit is the d tile.",
+  "tile": 16,
+  "walk": ".,y@dF",
+  "exits": [
+    {"at": [[29, 0], [30, 0]], "to": "forest", "arrive": [36, 52], "dir": "up"}
+  ],
+  "people": {}
+}

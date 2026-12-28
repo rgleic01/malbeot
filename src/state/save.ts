@@ -32,7 +32,9 @@ export type SaveData = {
   version: number;
   name: string;
   kitten: string;
-  /** Where you stand on the forest map, in tiles. */
+  /** Which map you're on (plan 04: forest, village, station or a room; older saves are all in the forest). */
+  place: string;
+  /** Where you stand on that map, in tiles. */
   at: { x: number; y: number; dir: Dir };
   team: SpiritSave[];
   jars: SpiritSave[];
@@ -70,7 +72,7 @@ export type SaveData = {
 /** A fresh game, right after the first fight. */
 export function newSave(name: string, kitten: string, at: { x: number; y: number }, level = 6, hp = 0): SaveData {
   return {
-    version: SAVE_VERSION, name, kitten, at: { ...at, dir: "up" },
+    version: SAVE_VERSION, name, kitten, place: "forest", at: { ...at, dir: "up" },
     team: [{ id: kitten, level, xp: 0, hp, rare: false, personality: personalityOf(kitten), breath: fullBreath(kitten), trouble: null, moves: [...spirits[kitten].moves], knew: [...spirits[kitten].moves] }], jars: [],
     book: { [kitten]: { seen: 1, caught: 1 } },
     charms: 10, chain: 0, tab: 0,
@@ -162,6 +164,7 @@ function check(raw: Raw): SaveData | null {
     version: SAVE_VERSION,
     name: r.name,
     kitten: r.kitten,
+    place: typeof r.place === "string" && r.place ? r.place : "forest",
     at: { x: num(r.at.x, 0), y: num(r.at.y, 0), dir: (["up", "down", "left", "right"] as Dir[]).includes(r.at.dir) ? r.at.dir : "down" },
     team: r.team.slice(0, 6).map(spirit),
     jars: (r.jars ?? []).map(spirit),

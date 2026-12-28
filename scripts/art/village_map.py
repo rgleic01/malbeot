@@ -2,6 +2,7 @@
 the village at dusk, to agree the look before the whole map is built.
 
   ~/artvenv/bin/python scripts/art/village_map.py --still out.png     one screen at 3x, at dusk
+  ~/artvenv/bin/python scripts/art/village_map.py --build [--preview out.png]   content/village/layout.txt -> public/assets/village/
 
 Layout: T trees, , road, y swept yard, F harvested paddy, c cabbage field, W stone wall, f twig fence, . grass.
 """
@@ -17,7 +18,7 @@ from scipy import ndimage as ndi
 import map_props as props
 import village_props as vp
 import walkers
-from forest_map import grade, paint
+from forest_map import grade, paint, write_pack
 from map_kit import RAMPS, T, composite, darken, fbm, np_rgba, oval_shadow, ramp, save_scaled
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -191,6 +192,53 @@ def still(path):
     print("wrote", path, img.shape)
 
 
+# Letters in content/village/layout.txt that stand for a thing: the thing stands at the bottom middle of its block.
+BLOCKS = {"K": "school", "L": "house_lit", "h": "house", "Q": "well", "J": "jars", "p": "peppers"}
+SINGLE = {"B": "bigtree", "P": "persimmon", "Y": "haystack", "R": "rock", "b": "bell"}
+# What the ground under each letter is painted as (the painter knows T , y . and the hook paints F and c).
+GROUND = {**{c: "y" for c in "KLhdQJp"}, **{c: "." for c in "BPYRb"}, "@": ","}
+
+
+def blocks(L):
+    """Each block of a BLOCKS letter (the d of a door counts as part of its building) -> (name, centre x - 0.5, bottom y)."""
+    grid = L.grid.copy()
+    for x, y in L.where("d"):
+        grid[y, x] = grid[y - 1, x]
+    out = []
+    for ch, name in BLOCKS.items():
+        lab, n = ndi.label(grid == ch)
+        for i in range(1, n + 1):
+            ys, xs = np.nonzero(lab == i)
+            out.append((name, (xs.min() + xs.max() + 1) / 2 - 0.5, int(ys.max())))
+    for ch, name in SINGLE.items():
+        out += [(name, x, y) for x, y in L.where(ch)]
+    return out
+
+
+def build(preview_path=None):
+    rows = [r for r in (ROOT / "content/village/layout.txt").read_text().split("\n") if r]
+    L0 = props_layout = __import__("map_kit").Layout(rows)
+    prop_list = blocks(props_layout)
+    ground_rows = ["".join(GROUND.get(c, c) for c in r) for r in rows]
+    rng = np.random.default_rng(1942)
+    L, img, sprites, items, sizes, _ = paint(ground_rows, prop_list, rng, extra=extra_sprites(), ground_hook=fields)
+    L.grid = L0.grid  # walls, fences and fields are read from the real letters
+    R = np.random.default_rng(7)
+    items = items + wall_items(L, R) + field_items(L, R)
+    out = ROOT / "public/assets/village"
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(grade(img)).save(out / "ground.png")
+    write_pack(out, L, sprites, items)
+    if preview_path:
+        pic = grade(img).copy()
+        for n, x, y in sorted(items, key=lambda it: it[2]):
+            composite(pic, grade(sprites[n]), x, y)
+        Image.fromarray(pic).save(preview_path)
+        print("preview", preview_path)
+
+
 if __name__ == "__main__":
+    if "--build" in sys.argv:
+        build(sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None)
     if "--still" in sys.argv:
         still(sys.argv[sys.argv.index("--still") + 1])

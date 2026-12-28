@@ -17,6 +17,17 @@ export type Patch = {
   tiles: string[];
 };
 export type Flags = { shortcut: boolean; clearing?: boolean };
+/** A way out of a map (plan 04): step onto one of `at` and you're on `to`, standing on `arrive`, facing `dir`. */
+export type Exit = { at: [number, number][]; to: string; arrive: [number, number]; dir: Dir };
+/** A map's map.json: only `tile` is needed. The forest's has the grass patches, the broom and the people on the road. */
+export type MapData = {
+  tile: number;
+  walk?: string;
+  exits?: Exit[];
+  broom?: { id: string; level: number };
+  patches?: { id: string; at: number[]; levels: number[]; landmarks: Record<string, number[] | undefined> }[];
+  people?: Record<string, { at: [number, number]; dir: Dir }>;
+};
 
 const WALK = new Set([".", ",", "g", "=", "s", "y", "@", "j", "v"]);
 const BRANCHES = "x";
@@ -31,18 +42,23 @@ export class ForestMap {
   readonly patches: Patch[];
   /** Who the old broom really is. */
   readonly broom: { id: string; level: number };
+  /** The ways out to other maps. */
+  readonly exits: Exit[];
+  private readonly walk: Set<string>;
   /** Where each person on the road stands, and which way they look (plan 03). */
   readonly people: Record<string, { at: [number, number]; dir: Dir }>;
 
-  constructor(text: string = layoutText, data: typeof mapJson = mapJson) {
+  constructor(text: string = layoutText, data: MapData = mapJson as unknown as MapData) {
     this.rows = text.split("\n").filter((r) => r.length > 0);
     this.width = this.rows[0].length;
     this.height = this.rows.length;
     if (this.rows.some((r) => r.length !== this.width)) throw new Error("layout.txt: every row must be the same length");
     this.tile = data.tile;
-    this.broom = { id: data.broom.id, level: data.broom.level };
-    this.people = ((data as { people?: unknown }).people ?? {}) as ForestMap["people"];
-    this.patches = data.patches.map((p) => ({ ...p, at: p.at as [number, number], levels: p.levels as [number, number], landmarks: p.landmarks as Patch["landmarks"], tiles: [] }));
+    this.broom = data.broom ? { id: data.broom.id, level: data.broom.level } : { id: "", level: 0 };
+    this.people = data.people ?? {};
+    this.exits = data.exits ?? [];
+    this.walk = data.walk ? new Set([...data.walk]) : WALK;
+    this.patches = (data.patches ?? []).map((p) => ({ ...p, at: p.at as [number, number], levels: p.levels as [number, number], landmarks: p.landmarks as Patch["landmarks"], tiles: [] }));
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         if (this.at(x, y) !== "g") continue;
@@ -91,7 +107,12 @@ export class ForestMap {
   walkable(c: string, flags: Flags): boolean {
     if (c === BRANCHES) return flags.shortcut;
     if (c === TRUNK) return !!flags.clearing;
-    return WALK.has(c);
+    return this.walk.has(c);
+  }
+
+  /** The way out you'd take by standing here, if any. */
+  exitAt(x: number, y: number): Exit | undefined {
+    return this.exits.find((e) => e.at.some(([ex, ey]) => ex === x && ey === y));
   }
 
   isGrass(x: number, y: number): boolean {

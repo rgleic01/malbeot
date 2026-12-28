@@ -1,8 +1,21 @@
 # Session log
 
-**Now (27 Dec 2026): plan 04, step 3: waiting for Rob** on the village still (`docs/stills/village-dusk.png`) before
-building the village (step 4). Step 2: the book voice stays Erinome, as Rob delegated casting (he can still ask for
-the audition). Steps 4 on need `docs/DESIGN.md` ("The first 45 minutes"), which isn't on this machine: ask Rob.
+**Now (28 Dec 2026): plan 04, step 4: places.** Rob approved the village still and put `docs/DESIGN.md` on this
+machine (git ignores it). Done so far: **the village map** (`content/village/layout.txt` + `map.json`, 60 × 48: the
+school with its bell, home inside a stone wall with the jars and peppers, eight more houses behind twig fences, the well
+under a big old tree, cabbages, paddies, the road from the forest in the north down to the station road in the south).
+`python3 scripts/art/village_map.py --build` paints it into `public/assets/village/` (the forest painter's `paint()` and
+a shared `write_pack()`). Every map is a folder in `/content` (`src/world/maps.ts`); a map.json can say which letters you
+can walk on and its `exits` (step on one and you're on the other map). The forest has a new opening at the bottom, below
+the inn, down to the village. The save has a new `place` field (old saves: the forest). ForestScene is now the scene
+for every map: it restarts with the new map's pack, and the grass, the inn, the road people and 정호 only happen in the
+forest; the cat only shows the way in the forest. `src/world/maps.test.ts`: exits lead somewhere real, there's a way back, you
+can walk from every arrival to every exit, and nothing in the village you could stand on is cut off.
+Next: the station (a small map, the train leaving), doors into three rooms (home, the school, one very small one), then
+the light (late afternoon, dusk, dark) and villagers in step 5. A story `map` step to another map is still a no-op.
+
+The recording job (`scratchpad/record3.sh`) now waits by the wall clock: macOS's `sleep` stops while the laptop sleeps,
+which is why day 2 hadn't started at 09:10. Day 2 started at 10:55 on 28 Dec. Don't commit `public/audio` until it's done.
 
 **Step 3, the village at dusk (one still).** Drawn from the plan's description alone: the school (long, wooden, tiled
 roof, glass windows, a bell post), two thatched houses (one with lit paper doors, strings of 곶감 under the eaves, chimney

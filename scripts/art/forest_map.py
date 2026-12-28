@@ -361,32 +361,9 @@ def layout_props(L):
     return out
 
 
-def build(preview_path=None):
-    rows = (ROOT / "content/forest/layout.txt").read_text().split("\n")
-    meta = json.loads((ROOT / "content/forest/map.json").read_text())
-    L0 = Layout(rows)
-    marks = layout_props(L0)
-    # The painter stands props at (tile x + 0.5, tile y + 14/16); layout_props gives block centres.
-    prop_list = [(n, x - 0.5, y) for n, x, y in marks]
-    for cx, cy in ((28, 48), (46, 48), (29, 44)):
-        if L0.grid[cy, cx] == ".":
-            prop_list.append(("persimmon", cx, cy))
-    rng = np.random.default_rng(1942)
-    L, img, sprites, items, sizes, (water_sheet, wet_mask) = paint(rows, prop_list, rng, meta.get("grove"), water_frames=4)
-    out = ROOT / "public/assets/forest"
-    out.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(grade(img)).save(out / "ground.png")
-    ys, xs = np.nonzero(wet_mask)
-    wy0, wy1, wx0, wx1 = int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
-    wh = wy1 - wy0
-    sheet = np.zeros((wh * len(water_sheet), wx1 - wx0, 4), np.uint8)
-    for f, fr in enumerate(water_sheet):
-        g = grade(fr)
-        sheet[f * wh:(f + 1) * wh, :, :3] = g[wy0:wy1, wx0:wx1]
-        sheet[f * wh:(f + 1) * wh, :, 3] = wet_mask[wy0:wy1, wx0:wx1] * 255
-    Image.fromarray(sheet).save(out / "water.png")
-
-    # The atlas: every sprite used, graded like the ground, with sway frames for trees and grass.
+def write_pack(out, L, sprites, items, extra=None, tags=()):
+    """The atlas (every sprite used, graded like the ground, with sway frames for trees and grass) and scene.json (what
+    stands where). Shared by every painted map."""
     used = sorted({n for n, _, _ in items})
     frames = {}
     for n in used:
@@ -417,13 +394,42 @@ def build(preview_path=None):
             it["f"] = len(frames[n])
         if n.startswith("grass"):
             it["tile"] = [int(x // T), int((y - 1) // T)]
-        if n in ("branches", "broom", "trunk"):
+        if n in tags:
             it["tag"] = n
         scene_items.append(it)
-    scene = {"width": L.W, "height": L.H, "tile": T, "water": {"x": wx0, "y": wy0, "w": wx1 - wx0, "h": wh, "frames": len(water_sheet)},
-             "items": scene_items}
+    scene = {"width": L.W, "height": L.H, "tile": T, **(extra or {}), "items": scene_items}
     (out / "scene.json").write_text(json.dumps(scene, separators=(",", ":")))
     print(len(scene_items), "things,", len(frames), "sprites, atlas", AW, AH, [(p.name, p.stat().st_size // 1024) for p in sorted(out.iterdir())])
+    return scene
+
+
+def build(preview_path=None):
+    rows = (ROOT / "content/forest/layout.txt").read_text().split("\n")
+    meta = json.loads((ROOT / "content/forest/map.json").read_text())
+    L0 = Layout(rows)
+    marks = layout_props(L0)
+    # The painter stands props at (tile x + 0.5, tile y + 14/16); layout_props gives block centres.
+    prop_list = [(n, x - 0.5, y) for n, x, y in marks]
+    for cx, cy in ((28, 48), (46, 48), (29, 44)):
+        if L0.grid[cy, cx] == ".":
+            prop_list.append(("persimmon", cx, cy))
+    rng = np.random.default_rng(1942)
+    L, img, sprites, items, sizes, (water_sheet, wet_mask) = paint(rows, prop_list, rng, meta.get("grove"), water_frames=4)
+    out = ROOT / "public/assets/forest"
+    out.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(grade(img)).save(out / "ground.png")
+    ys, xs = np.nonzero(wet_mask)
+    wy0, wy1, wx0, wx1 = int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
+    wh = wy1 - wy0
+    sheet = np.zeros((wh * len(water_sheet), wx1 - wx0, 4), np.uint8)
+    for f, fr in enumerate(water_sheet):
+        g = grade(fr)
+        sheet[f * wh:(f + 1) * wh, :, :3] = g[wy0:wy1, wx0:wx1]
+        sheet[f * wh:(f + 1) * wh, :, 3] = wet_mask[wy0:wy1, wx0:wx1] * 255
+    Image.fromarray(sheet).save(out / "water.png")
+
+    scene = write_pack(out, L, sprites, items, {"water": {"x": wx0, "y": wy0, "w": wx1 - wx0, "h": wh, "frames": len(water_sheet)}},
+                       tags=("branches", "broom", "trunk"))
     if preview_path:
         pic = grade(img).copy()
         for n, x, y in sorted(items, key=lambda it: it[2]):

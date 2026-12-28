@@ -11,7 +11,7 @@ const W = 960, H = 560;
 const DEPTH = 9000;
 
 export type NightSetup = {
-  water: Phaser.GameObjects.Sprite;
+  water?: Phaser.GameObjects.Sprite;
   lamp?: { x: number; y: number };
   /** The inn: its paper windows glow warm at night. */
   inn?: Phaser.GameObjects.Image;
@@ -79,7 +79,7 @@ export class NightLight {
     }
     if (mode === "dusk") return;
     const w = this.setup.water;
-    this.moon = s.add.sprite(w.x, w.y, w.texture.key, 0).setOrigin(0).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb4c2e4).setAlpha(0.2).setDepth(DEPTH + 1);
+    if (w) this.moon = s.add.sprite(w.x, w.y, w.texture.key, 0).setOrigin(0).setBlendMode(Phaser.BlendModes.ADD).setTint(0xb4c2e4).setAlpha(0.2).setDepth(DEPTH + 1);
     if (this.setup.lamp) {
       this.lampGlow = s.add.image(this.setup.lamp.x, this.setup.lamp.y, "night-lamp").setBlendMode(Phaser.BlendModes.ADD).setDepth(DEPTH + 2);
     }
@@ -98,7 +98,7 @@ export class NightLight {
     if (!this.wash) return;
     this.t += dt;
     this.wash.setPosition(Math.round(you.x), Math.round(you.y - 8));
-    if (this.moon) this.moon.setFrame(this.setup.water.frame.name);
+    if (this.moon && this.setup.water) this.moon.setFrame(this.setup.water.frame.name);
     if (this.lampGlow) this.lampGlow.setAlpha(0.85 + Math.sin(this.t / 700) * 0.1);
     if (this.windows && this.mode === "dark") this.windows.setAlpha(0.9 + Math.sin(this.t / 900) * 0.08);
     for (const f of this.flies) {
