@@ -16,8 +16,14 @@ across the top (not walkable; `:` is the grass beyond it, out of reach), a long 
 lamp and a blank name board (no lettering on the map), the station building at the platform's west end with its ticket
 window, a yard, and the road south to the village. You get off at `@` in the middle of the platform. Village ↔ station
 by the road at the bottom of the village.
-Next: doors into three rooms (home, the school, one very small one), then
-the light (late afternoon, dusk, dark) and villagers in step 5. A story `map` step to another map is still a no-op.
+**Two rooms** (`content/home/`, `content/school/`, `scripts/art/room_map.py`, furniture in `room_props.py`): home is an
+ondol room of oiled paper with paper doors on the back wall, quilts stacked, a chest with brass fittings, a low table
+and an oil lamp; the school has a plank floor, glass windows, a clean blackboard, the teacher's desk, twelve desks, a
+stove and a shelf. A room smaller than the screen is centred on the dark. Only home's and the school's doors (`d`)
+open; the other houses have none. **Waiting for Rob:** what "one very small" room in the plan means (asked 28 Dec).
+Step 4 is otherwise done. Next, step 5: scenes up to the forest with the platform fight; the light per map
+(late afternoon, dusk, dark); villagers. A story `map` step to another map is still a no-op: it needs to carry the
+scene across the restart.
 
 The recording job (`scratchpad/record3.sh`) now waits by the wall clock: macOS's `sleep` stops while the laptop sleeps,
 which is why day 2 hadn't started at 09:10. Day 2 started at 10:55 on 28 Dec. Don't commit `public/audio` until it's done.

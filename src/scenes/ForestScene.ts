@@ -369,7 +369,11 @@ export class ForestScene extends Phaser.Scene {
     });
 
     const cam = this.cameras.main;
-    cam.setZoom(ZOOM).setBounds(0, 0, this.pack.width, this.pack.height).setRoundPixels(true);
+    // A room smaller than the screen sits in the middle of it, with the dark round it.
+    const vw = this.scale.width / ZOOM, vh = this.scale.height / ZOOM;
+    const bx = Math.min(0, (this.pack.width - vw) / 2), by = Math.min(0, (this.pack.height - vh) / 2);
+    cam.setZoom(ZOOM).setBounds(bx, by, Math.max(this.pack.width, vw), Math.max(this.pack.height, vh)).setRoundPixels(true);
+    cam.setBackgroundColor(bx < 0 || by < 0 ? 0x08080c : 0x000000);
     cam.startFollow(this.you.sprite, true, 1, 1, 0, 8);
     cam.fadeIn(500, 14, 17, 25);
 

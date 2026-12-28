@@ -1,0 +1,9 @@
+{
+  "$comment": "Inside home (plan 04). layout.txt: # wall, . floor, D the door out; the rest is furniture (see scripts/art/room_map.py).",
+  "tile": 16,
+  "walk": ".D",
+  "exits": [
+    {"at": [[6, 8], [7, 8]], "to": "village", "arrive": [43, 18], "dir": "down"}
+  ],
+  "people": {}
+}
