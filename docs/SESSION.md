@@ -11,7 +11,12 @@ the inn, down to the village. The save has a new `place` field (old saves: the f
 for every map: it restarts with the new map's pack, and the grass, the inn, the road people and 정호 only happen in the
 forest; the cat only shows the way in the forest. `src/world/maps.test.ts`: exits lead somewhere real, there's a way back, you
 can walk from every arrival to every exit, and nothing in the village you could stand on is cut off.
-Next: the station (a small map, the train leaving), doors into three rooms (home, the school, one very small one), then
+**The station** (`content/station/`, 40 × 18, `scripts/art/station_map.py`, pieces in `station_props.py`): the railway
+across the top (not walkable; `:` is the grass beyond it, out of reach), a long platform with a stone kerb, a bench, a
+lamp and a blank name board (no lettering on the map), the station building at the platform's west end with its ticket
+window, a yard, and the road south to the village. You get off at `@` in the middle of the platform. Village ↔ station
+by the road at the bottom of the village.
+Next: doors into three rooms (home, the school, one very small one), then
 the light (late afternoon, dusk, dark) and villagers in step 5. A story `map` step to another map is still a no-op.
 
 The recording job (`scratchpad/record3.sh`) now waits by the wall clock: macOS's `sleep` stops while the laptop sleeps,

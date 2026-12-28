@@ -3,7 +3,8 @@
   "tile": 16,
   "walk": ".,y@dF",
   "exits": [
-    {"at": [[29, 0], [30, 0]], "to": "forest", "arrive": [36, 52], "dir": "up"}
+    {"at": [[29, 0], [30, 0]], "to": "forest", "arrive": [36, 52], "dir": "up"},
+    {"at": [[29, 47], [30, 47]], "to": "station", "arrive": [24, 16], "dir": "up"}
   ],
   "people": {}
 }

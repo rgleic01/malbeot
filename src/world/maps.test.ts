@@ -38,9 +38,9 @@ describe("the maps", () => {
     });
   }
 
-  it("the village: every tile you can stand on is reachable from the road", () => {
-    const map = placeMap("village");
-    const start = map.find("@")!;
+  it.each(PLACES.filter((p) => p !== "forest"))("%s: every tile you can stand on is reachable from where you come in", (id) => {
+    const map = placeMap(id);
+    const start = map.find("@") ?? { x: map.exits[0].at[0][0], y: map.exits[0].at[0][1] };
     const seen = new Set([`${start.x},${start.y}`]);
     const todo = [start];
     while (todo.length) {

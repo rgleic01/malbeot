@@ -61,7 +61,7 @@ export class ForestMap {
     this.patches = (data.patches ?? []).map((p) => ({ ...p, at: p.at as [number, number], levels: p.levels as [number, number], landmarks: p.landmarks as Patch["landmarks"], tiles: [] }));
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
-        if (this.at(x, y) !== "g") continue;
+        if (this.at(x, y) !== "g" || !this.patches.length) continue;
         let best = this.patches[0];
         for (const p of this.patches) if (dist(p.at, [x, y]) < dist(best.at, [x, y])) best = p;
         best.tiles.push(`${x},${y}`);

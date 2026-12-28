@@ -1,0 +1,9 @@
+{
+  "$comment": "The little mountain station (plan 04), at dusk. layout.txt: T trees, . grass, : grass beyond the rails (out of reach), , road, y swept yard, r the railway (you can't walk on it), m the platform, f twig fence, S the station building, d its door, n bench, l lamp post, N the name board (blank), R rock, Y haystack, P persimmon tree, @ where you get off the train. The road south goes down to the village.",
+  "tile": 16,
+  "walk": ".,y@dm",
+  "exits": [
+    {"at": [[24, 17], [25, 17]], "to": "village", "arrive": [29, 46], "dir": "up"}
+  ],
+  "people": {}
+}
